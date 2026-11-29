@@ -13,7 +13,30 @@ export type DashboardStats = {
   galleries: { total: number };
   knowledge_base: { total: number; active: number };
   spmb: { is_active: boolean; active_academic_year: string | null };
-  website_traffic: { total_page_views: number };
+  website_traffic: {
+    total_page_views: number;
+    unique_visitors?: number;
+    daily?: Array<{
+      date: string;
+      label: string;
+      sub_label: string;
+      views: number;
+      unique_visitors: number;
+    }>;
+    by_page?: Array<{
+      page_path: string;
+      label: string;
+      views: number;
+      unique_visitors: number;
+    }>;
+    monthly?: Array<{
+      month: string;
+      label: string;
+      year: string;
+      views: number;
+      unique_visitors: number;
+    }>;
+  };
 };
 
 async function readResponse<T>(response: Response): Promise<ApiResponse<T>> {

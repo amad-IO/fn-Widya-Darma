@@ -20,7 +20,17 @@ export function useAdminDashboardStats() {
   }, []);
 
   useEffect(() => {
-    void refreshStats();
+    const initialLoad = window.setTimeout(() => {
+      void refreshStats();
+    }, 0);
+    const interval = window.setInterval(() => {
+      void refreshStats();
+    }, 60_000);
+
+    return () => {
+      window.clearTimeout(initialLoad);
+      window.clearInterval(interval);
+    };
   }, [refreshStats]);
 
   return { stats, isLoading, refreshStats };
