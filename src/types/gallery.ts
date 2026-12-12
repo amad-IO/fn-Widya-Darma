@@ -2,6 +2,7 @@ export type GalleryPhoto = {
   cropConfig?: CropConfig;
   id: string;
   url: string;
+  storedUrl?: string;
   caption?: string;
   order: number;
 };
@@ -21,7 +22,9 @@ export type GalleryActivity = {
   authorName: string; // MANDATORY: Penulis / Penanggung Jawab Artikel
   category: string;
   content: string;
+  excerpt?: string;
   photos: GalleryPhoto[];
+  photosChanged?: boolean;
   coverPhotoId: string;
   cropConfig: CropConfig;
   status: "Terbit" | "Draf";

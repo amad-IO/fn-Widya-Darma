@@ -1,6 +1,5 @@
 import { getAdminSession } from "@/lib/admin-auth";
 import type { GalleryActivity } from "@/types/gallery";
-import { normalizeGalleryCategory } from "@/lib/gallery-categories";
 
 export type SaveStage =
   "idle" | "preparing" | "uploading" | "saving" | "success" | "error";
@@ -29,6 +28,7 @@ export type NewsRecord = {
   author_name?: string;
   category: string;
   content: string;
+  excerpt?: string | null;
   activity_date?: string;
   status?: string;
   created_at?: string;
@@ -119,6 +119,7 @@ export function fromNews(record: NewsRecord): GalleryActivity {
   const photos = (record.galleries || []).map((photo, index) => ({
     id: String(photo.gallery_id),
     url: mediaUrl(photo.image_url),
+    storedUrl: photo.image_url,
     caption: photo.caption || "",
     order: index + 1,
   }));
@@ -126,6 +127,7 @@ export function fromNews(record: NewsRecord): GalleryActivity {
     photos.push({
       id: `cover-${record.news_id}`,
       url: mediaUrl(record.image_url),
+      storedUrl: record.image_url,
       caption: record.title,
       order: 1,
     });
@@ -136,13 +138,14 @@ export function fromNews(record: NewsRecord): GalleryActivity {
     title: record.title,
     slug: record.slug,
     authorName: record.author_name || "",
-    category: normalizeGalleryCategory(record.category),
+    category: record.category || "Galeri Kegiatan",
     content: record.content,
+    excerpt: record.excerpt ?? undefined,
     date: record.activity_date || "",
     photos,
     coverPhotoId: cover ? String(cover.gallery_id) : photos[0]?.id || "",
     cropConfig: { zoom: 1, x: 0, y: 0 },
-    status: ["Draf", "draft"].includes(record.status || "") ? "Draf" : "Terbit",
+    status: ["Terbit", "published"].includes(record.status || "") ? "Terbit" : "Draf",
     createdAt: record.created_at,
   };
 }
@@ -180,8 +183,16 @@ export async function saveNews(
   const ordered = cover
     ? [cover, ...activity.photos.filter((photo) => photo.id !== cover.id)]
     : [];
-  const photos: { url: string; caption: string; order: number }[] = [];
-  for (const [index, photo] of ordered.entries()) {
+  const photos: { id?: number; url: string; caption: string; order: number }[] = [];
+  const updatePhotos = !activity.backendId || activity.photosChanged !== false;
+  for (const [index, photo] of (updatePhotos ? ordered : []).entries()) {
+    const crop = photo.cropConfig;
+    const changedCrop = crop && (crop.zoom !== 1 || crop.x !== 0 || crop.y !== 0);
+    const id = /^\d+$/.test(photo.id) ? Number(photo.id) : undefined;
+    if (photo.storedUrl && !changedCrop) {
+      photos.push({ id, url: photo.storedUrl, caption: photo.caption || "", order: index + 1 });
+      continue;
+    }
     onStage("preparing");
     const response = await fetch(photo.url);
     if (!response.ok)
@@ -189,16 +200,17 @@ export async function saveNews(
         "Salah satu foto tidak dapat dibaca. Pilih ulang foto tersebut.",
       );
     let blob = await response.blob();
-    if (index === 0 || photo.cropConfig) {
+    if (index === 0 || changedCrop) {
       const { cropBlob } = await import("@/lib/image-crop");
       blob = await cropBlob(
         blob,
-        photo.cropConfig || activity.cropConfig,
+        crop || activity.cropConfig,
         16 / 10,
       );
     }
     onStage("uploading");
     photos.push({
+      id,
       url: await uploadPhoto(blob),
       caption: photo.caption || "",
       order: index + 1,
@@ -217,10 +229,13 @@ export async function saveNews(
         category: activity.category,
         activity_date: activity.date,
         content: activity.content,
+        excerpt: activity.excerpt?.trim() || null,
         status: activity.status,
-        image_url: photos[0]?.url,
-        crop_config: { zoom: 1, x: 0, y: 0 },
-        photos,
+        ...(updatePhotos && {
+          image_url: photos[0]?.url,
+          crop_config: { zoom: 1, x: 0, y: 0 },
+          photos,
+        }),
       }),
     },
   );

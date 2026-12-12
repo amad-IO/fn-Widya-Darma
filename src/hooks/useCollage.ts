@@ -37,7 +37,7 @@ export function useCollageText() {
   return { text, saveText };
 }
 
-export function useCollage(enabled = true) {
+export function useCollage(enabled = true, photoIds?: string[]) {
   const [slots, setSlots] = useState<CollageSlot[]>([]);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState("");
@@ -57,9 +57,13 @@ export function useCollage(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    setLoading(true);
-    setError("");
-    fetchAll<NewsRecord>("/api/content/news", false)
+    void Promise.resolve()
+      .then(() => {
+        if (!active) return [];
+        setLoading(true);
+        setError("");
+        return fetchAll<NewsRecord>("/api/content/news", false);
+      })
       .then((records) => {
         if (!active) return;
         const photos = records
@@ -75,8 +79,11 @@ export function useCollage(enabled = true) {
               (first.collage_order ?? Number.MAX_SAFE_INTEGER) -
               (second.collage_order ?? Number.MAX_SAFE_INTEGER),
           );
+        const selected = photoIds?.length
+          ? [...new Set(photoIds)].flatMap((id) => photos.filter((photo) => String(photo.gallery_id) === id))
+          : photos;
         setSlots(
-          photos.slice(0, collageSlotAspects.length).map((photo, index) => ({
+          selected.slice(0, collageSlotAspects.length).map((photo, index) => ({
             id: index,
             image: mediaUrl(photo.image_url),
             aspect: collageSlotAspects[index] || 1,
@@ -97,7 +104,7 @@ export function useCollage(enabled = true) {
     return () => {
       active = false;
     };
-  }, [enabled, revision]);
+  }, [enabled, revision, photoIds]);
   function updateSlot(next: CollageSlot) {
     setSlots((current) =>
       current.map((slot) => (slot.id === next.id ? next : slot)),

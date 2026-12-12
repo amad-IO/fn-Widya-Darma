@@ -4,9 +4,13 @@ import type { Staff } from "@/lib/school";
 export default function StaffCard({
   person,
   teacher = false,
+  photoAlt,
+  photoPosition,
 }: {
   person: Staff;
   teacher?: boolean;
+  photoAlt?: string;
+  photoPosition?: string;
 }) {
   const roleLabel =
     teacher && !person.role.toLowerCase().startsWith("guru")
@@ -25,10 +29,11 @@ export default function StaffCard({
       <div className="relative z-10 aspect-[4/4.5] w-full overflow-hidden rounded-[24px_0_24px_0] bg-gradient-to-tr from-blue-100 to-blue-50 shadow-[0_10px_24px_-14px_rgba(32,44,69,0.28)] ring-1 ring-slate-900/5 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
         <Image
           src={person.image}
-          alt={`${person.name} — ${roleLabel}`}
+          alt={photoAlt ?? `${person.name} — ${roleLabel}`}
           fill
           sizes="(max-width: 640px) 42vw, 190px"
-          unoptimized={person.image.startsWith("/api/media?")}
+          unoptimized={person.image.startsWith("/api/media?") || /^https?:\/\//i.test(person.image)}
+          style={{ objectPosition: photoPosition }}
           className="object-cover object-top"
         />
         <div

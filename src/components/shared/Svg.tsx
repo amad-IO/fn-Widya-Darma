@@ -1,27 +1,5 @@
 import type { SVGProps } from "react";
 type Props = SVGProps<SVGSVGElement>;
-export function Ticket({ className = "h-5 w-5", ...props }: Props) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
-      <path
-        d="m3.5 15.5 12-12 2 2a2.12 2.12 0 0 0 3 3l2 2-12 12-2-2a2.12 2.12 0 0 0-3-3l-2-2Z"
-        fill="currentColor"
-      />
-      <path
-        d="m13 8 3 3m-6-1 4 4m-6-1 3 3"
-        stroke="white"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 export function Sparkle({ className = "h-5 w-5", ...props }: Props) {
   return (
     <svg

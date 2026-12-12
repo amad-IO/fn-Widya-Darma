@@ -3,9 +3,13 @@ import Link from "next/link";
 import SectionLabel from "@/components/shared/SectionLabel";
 import Reveal from "@/components/shared/Reveal";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
-import { copy } from "@/lib/constants";
-export const revalidate = 3600;
-export const metadata = { title: "Informasi SPMB" };
+import { cmsLink, cmsMediaUrl } from "@/lib/site-content";
+import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
+import { siteContact } from "@/lib/site-content-core";
+import { admissionDefaults, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
+export function generateMetadata() {
+  return sitePageMetadata("spmb", "SPMB");
+}
 
 // ─── Static barcode pattern (server/client safe) ───────────────────────────
 const barcode = [
@@ -13,142 +17,64 @@ const barcode = [
   2, 1, 3, 2, 1, 4, 1, 2, 1, 1, 3,
 ];
 
-const passDetails = [
-  { label: "Penumpang", value: "Calon Siswa Baru" },
-  { label: "Kelas", value: "X (Sepuluh)" },
-  { label: "Dari", value: "SMP / MTs" },
-  { label: "Tujuan", value: "SMA Widya Darma" },
-];
-
-// ─── Section 01: Jadwal ─────────────────────────────────────────────────────
-const jadwalGelombang = [
-  {
-    gelombang: "Gelombang 1",
-    date: "01 Jan – 28 Feb 2026",
-    status: "Selesai",
-    statusColor: "text-slate-400",
-    dotColor: "bg-slate-300",
-  },
-  {
-    gelombang: "Gelombang 2",
-    date: "01 Mar – 30 Apr 2026",
-    status: "Sedang Berjalan",
-    statusColor: "text-emerald-600",
-    dotColor: "bg-emerald-400",
-  },
-  {
-    gelombang: "Pengumuman",
-    date: "15 Mei 2026",
-    status: "Akan Datang",
-    statusColor: "text-amber-500",
-    dotColor: "bg-amber-400",
-  },
-  {
-    gelombang: "Daftar Ulang",
-    date: "20 – 31 Mei 2026",
-    status: "Akan Datang",
-    statusColor: "text-amber-500",
-    dotColor: "bg-amber-400",
-  },
-];
-
-const persyaratan = [
-  "Lulusan SMP/MTs atau sederajat",
-  "Berusia maksimal 21 tahun saat pendaftaran",
-  "Nilai rata-rata rapor minimal 7.00",
-  "Berkelakuan baik dan tidak sedang dalam masalah hukum",
-  "Berbadan sehat jasmani dan rohani",
-  "Mengisi formulir pendaftaran secara lengkap",
-];
-
-const dokumen = [
-  "Fotokopi ijazah / surat keterangan lulus (dilegalisir)",
-  "Fotokopi SKHUN / nilai ujian (dilegalisir)",
-  "Fotokopi KK dan KTP orang tua / wali",
-  "Fotokopi akta kelahiran",
-  "Pas foto terbaru ukuran 3×4 (4 lembar, latar biru)",
-  "Fotokopi rapor semester 1–5 (dilegalisir)",
-  "Surat keterangan sehat dari dokter / puskesmas",
-];
-
-// ─── Section 02: Alur Pendaftaran ───────────────────────────────────────────
-const steps = [
-  {
-    num: "01",
-    title: "Ambil Formulir",
-    desc: "Datang ke kantor TU sekolah atau unduh formulir pendaftaran melalui tautan yang tersedia di halaman ini. Isi dengan lengkap dan benar.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+const stepIcons = [
+  (
+      <svg key="form" viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
         <path d="M9 12h6M9 16h4M7 4H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2M9 4h6a1 1 0 010 2H9a1 1 0 010-2z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    ),
-  },
-  {
-    num: "02",
-    title: "Siapkan Dokumen",
-    desc: "Lengkapi seluruh dokumen yang dipersyaratkan. Pastikan semua fotokopi telah dilegalisir dan pas foto sesuai ketentuan.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+  ),
+  (
+      <svg key="documents" viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
         <path d="M9 17v-2a4 4 0 014-4h0a4 4 0 014 4v2M9 11a4 4 0 114 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx="12" cy="7" r="4" stroke="currentColor" strokeWidth="1.7" />
       </svg>
-    ),
-  },
-  {
-    num: "03",
-    title: "Serahkan Berkas",
-    desc: "Kumpulkan berkas pendaftaran ke kantor TU SMA Widya Darma pada jam kerja (07.00–14.00 WIB). Anda akan menerima bukti penerimaan berkas.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+  ),
+  (
+      <svg key="send" viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
         <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    ),
-  },
-  {
-    num: "04",
-    title: "Verifikasi & Seleksi",
-    desc: "Panitia melakukan verifikasi kelengkapan berkas. Jika diperlukan, calon siswa akan dipanggil untuk mengikuti tes seleksi atau wawancara.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+  ),
+  (
+      <svg key="verify" viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
         <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    ),
-  },
-  {
-    num: "05",
-    title: "Pengumuman Hasil",
-    desc: "Hasil seleksi diumumkan melalui papan pengumuman sekolah dan halaman resmi website. Calon siswa yang diterima wajib melakukan daftar ulang.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+  ),
+  (
+      <svg key="announce" viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
         <path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    ),
-  },
-  {
-    num: "06",
-    title: "Daftar Ulang",
-    desc: "Calon siswa yang dinyatakan diterima wajib melakukan daftar ulang sesuai jadwal yang ditentukan dengan membawa dokumen asli.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+  ),
+  (
+      <svg key="register" viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
         <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    ),
-  },
+  ),
 ];
 
-// ─── Section 03: Biaya Pendidikan ────────────────────────────────────────────
-const biayaItems = [
-  { label: "Uang Pangkal (sekali bayar)", value: "Rp X.XXX.XXX", note: "Dibayar saat daftar ulang" },
-  { label: "SPP per Bulan", value: "Rp XXX.XXX", note: "Dibayar tiap bulan" },
-  { label: "Uang Gedung", value: "Rp X.XXX.XXX", note: "Dibayar saat daftar ulang" },
-  { label: "Seragam Sekolah", value: "Rp XXX.XXX", note: "Paket lengkap 3 seragam" },
-  { label: "Buku & Modul", value: "Rp XXX.XXX", note: "Per tahun ajaran" },
-  { label: "Kegiatan Ekskul", value: "Rp XXX.XXX", note: "Per semester" },
-];
-
-
-
-export default function SpmbPage() {
+export default async function SpmbPage() {
+  const content = await getSiteContent();
+  const t = (key: string) => publicText(content, `spmb.${key}`);
+  const year = t("period.year");
+  const firstYear = year.split("/")[0];
+  const status = t("period.status");
+  const contact = siteContact(content);
+  const admissionsNumber = t("help.whatsapp").replace(/\D/g, "").replace(/^0/, "62");
+  const admissionsWhatsApp = /^62\d{8,13}$/.test(admissionsNumber)
+    ? `https://wa.me/${admissionsNumber}`
+    : contact.whatsappUrl;
+  const passDetails = publicList(content, "spmb.ticket.details", admissionDefaults.ticket);
+  const jadwalGelombang = publicList(content, "spmb.schedule.rows", admissionDefaults.schedule);
+  const persyaratan = publicList(content, "spmb.requirements.items", admissionDefaults.requirements);
+  const dokumen = publicList(content, "spmb.documents.items", admissionDefaults.documents);
+  const steps = publicList(content, "spmb.workflow.steps", admissionDefaults.steps);
+  const biayaItems = publicList(content, "spmb.fees.items", admissionDefaults.fees);
+  const faq = publicList(content, "spmb.faq.items", admissionDefaults.faq).filter(
+    (item) => item.question.trim() && item.answer.trim(),
+  );
+  const downloadUrl = cmsMediaUrl(t("documents.url"));
+  const brochureUrl = cmsMediaUrl(t("documents.brochure"));
+  const email = t("help.email").trim();
+  const image = (key: string, fallback: string) => publicImage(t(key), fallback);
   return (
     <>
       {/* ════════════════════════════════════════════════════════════════════
@@ -160,33 +86,35 @@ export default function SpmbPage() {
           aria-hidden="true"
           className="pointer-events-none absolute -right-6 top-4 select-none text-[9rem] font-black leading-none tracking-tighter text-primary/[0.04] sm:text-[14rem] lg:text-[18rem]"
         >
-          2026
+          {firstYear}
         </p>
 
         <div className="container-width relative">
           <div className="flex items-center gap-3 text-xs text-muted">
             <Link href="/" className="transition hover:text-primary">
-              Beranda
+              {t("breadcrumbs.home")}
             </Link>
             <span>/</span>
-            <span className="text-ink">SPMB</span>
+            <span className="text-ink">{t("breadcrumbs.page")}</span>
           </div>
 
           {/* Headline dengan foto inline di tengah kalimat */}
           <h1 className="spmb-rise mt-8 max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl lg:text-[4rem]">
-            Tiket menuju{" "}
+            {t("hero.prefix")}{" "}
             <span className="relative mx-1 inline-block h-[0.85em] w-[1.9em] -rotate-3 overflow-hidden rounded-full border-[3px] border-white align-middle shadow-lg shadow-blue-950/15">
               <Image
-                src="/images/34.webp"
+                src={image("hero.inlineImage", "/images/34.webp")}
+                unoptimized
+                style={{ objectPosition: publicPosition(t("hero.inlinePosition")) }}
                 alt=""
                 fill
                 sizes="140px"
-                className="object-cover object-[60%_30%]"
+                className="object-cover"
               />
             </span>{" "}
-            masa depanmu{" "}
+            {t("hero.suffix")}{" "}
             <span className="relative whitespace-nowrap text-primary">
-              sudah dibuka.
+              {t("hero.accent")}
               <svg
                 aria-hidden="true"
                 viewBox="0 0 300 12"
@@ -210,20 +138,22 @@ export default function SpmbPage() {
               {/* Bagian utama tiket: foto */}
               <div className="relative min-h-[280px] flex-1 sm:min-h-[340px] lg:min-h-[400px]">
                 <Image
-                  src="/images/33.webp"
-                  alt="Guru dan siswa SMA Widya Darma belajar bersama di perpustakaan"
+                  src={image("hero.ticketImage", "/images/33.webp")}
+                  alt={t("hero.ticketAlt")}
+                  unoptimized
+                  style={{ objectPosition: publicPosition(t("hero.ticketPosition")) }}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 65vw"
-                  className="object-cover object-[50%_30%]"
+                  className="object-cover"
                 />
                 <div className="absolute left-4 top-4 flex flex-wrap gap-2 sm:left-6 sm:top-6">
                   <span className="rounded-full bg-white/95 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-primary shadow-sm">
-                    Admission Pass
+                    {t("ticket.label")}
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-sm">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                    Pendaftaran Dibuka
+                    {status}
                   </span>
                 </div>
               </div>
@@ -241,14 +171,14 @@ export default function SpmbPage() {
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
-                        Tahun Ajaran
+                        {t("ticket.yearLabel")}
                       </p>
                       <p className="mt-1 text-2xl font-black tracking-tight text-ink">
-                        2026<span className="text-primary">/</span>2027
+                        {year}
                       </p>
                     </div>
                     <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-primary">
-                      Gel. 01
+                      {t("period.wave")}
                     </span>
                   </div>
 
@@ -281,14 +211,14 @@ export default function SpmbPage() {
                     ))}
                   </div>
                   <p className="mt-1.5 font-mono text-[10px] tracking-[0.3em] text-muted">
-                    SMAWD-SPMB-2026
+                    {t("ticket.code")}-{firstYear}
                   </p>
 
                   <a
-                    href="#jadwal-syarat"
+                    href={cmsLink(t("ticket.url"), "#jadwal-syarat")}
                     className="group mt-5 flex items-center justify-between rounded-2xl bg-primary px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-primary-dark"
                   >
-                    Lihat syarat &amp; jadwal
+                    {t("ticket.button")}
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 transition group-hover:translate-y-0.5">
                       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-4 w-4">
                         <path
@@ -331,7 +261,7 @@ export default function SpmbPage() {
       ════════════════════════════════════════════════════════════════════ */}
       <section id="jadwal-syarat" className="school-section scroll-mt-24 py-16 sm:py-24">
         <div className="container-width">
-          <SectionLabel number="01">Jadwal &amp; persyaratan SPMB</SectionLabel>
+          <SectionLabel number="01">{t("schedule.section")}</SectionLabel>
 
           <div className="grid gap-6 lg:grid-cols-3">
 
@@ -339,22 +269,25 @@ export default function SpmbPage() {
             <Reveal className="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm">
               <p className="text-[11px] font-bold uppercase tracking-widest text-primary/40">01</p>
               <h2 className="mt-4 text-xs font-semibold uppercase tracking-widest text-primary">
-                Jadwal Penerimaan
+                {t("schedule.label")}
               </h2>
               <h3 className="mt-3 text-xl font-bold tracking-tight text-ink">
-                Tahun Ajaran 2026/2027
+                {t("schedule.yearLabel")} {year}
               </h3>
-              <p className="mt-2 text-xs text-muted">{copy.short}</p>
+              <p className="mt-2 text-xs text-muted">{t("schedule.intro")}</p>
 
               <ul className="mt-6 space-y-3">
-                {jadwalGelombang.map((row) => (
-                  <li key={row.gelombang} className="flex items-center gap-3">
-                    <span className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${row.dotColor}`} />
+                {jadwalGelombang.map((row, index) => (
+                  <li key={`${index}-${row.gelombang}`} className="flex items-center gap-3">
+                    <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary/50" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-ink">{row.gelombang}</p>
                       <p className="text-xs text-muted">{row.date}</p>
+                      {(row.quota || row.discount) && (
+                        <p className="mt-1 text-xs text-muted">{[row.quota, row.discount].filter(Boolean).join(" · ")}</p>
+                      )}
                     </div>
-                    <span className={`shrink-0 text-xs font-medium ${row.statusColor}`}>
+                    <span className="shrink-0 text-xs font-medium text-primary">
                       {row.status}
                     </span>
                   </li>
@@ -362,7 +295,7 @@ export default function SpmbPage() {
               </ul>
 
               <div className="mt-6 rounded-xl bg-blue-50 px-4 py-3 text-xs text-primary/80">
-                <span className="font-semibold">Catatan:</span> {copy.short}
+                <span className="font-semibold">{t("schedule.noteLabel")}</span> {t("schedule.note")}
               </div>
             </Reveal>
 
@@ -370,12 +303,12 @@ export default function SpmbPage() {
             <Reveal className="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm">
               <p className="text-[11px] font-bold uppercase tracking-widest text-primary/40">02</p>
               <h2 className="mt-4 text-xs font-semibold uppercase tracking-widest text-primary">
-                Persyaratan Calon Siswa
+                {t("requirements.label")}
               </h2>
               <h3 className="mt-3 text-xl font-bold tracking-tight text-ink">
-                Akademis &amp; Non-Akademis
+                {t("requirements.title")}
               </h3>
-              <p className="mt-2 text-xs text-muted">{copy.short}</p>
+              <p className="mt-2 text-xs text-muted">{t("requirements.intro")}</p>
 
               <ul className="mt-6 space-y-3">
                 {persyaratan.map((item, i) => (
@@ -393,12 +326,12 @@ export default function SpmbPage() {
             <Reveal className="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm">
               <p className="text-[11px] font-bold uppercase tracking-widest text-primary/40">03</p>
               <h2 className="mt-4 text-xs font-semibold uppercase tracking-widest text-primary">
-                Dokumen Pendaftaran
+                {t("documents.label")}
               </h2>
               <h3 className="mt-3 text-xl font-bold tracking-tight text-ink">
-                Berkas yang Harus Disiapkan
+                {t("documents.title")}
               </h3>
-              <p className="mt-2 text-xs text-muted">{copy.short}</p>
+              <p className="mt-2 text-xs text-muted">{t("documents.intro")}</p>
 
               <ul className="mt-6 space-y-3">
                 {dokumen.map((item, i) => (
@@ -413,16 +346,22 @@ export default function SpmbPage() {
                 ))}
               </ul>
 
-              <a
-                href="#"
+              {downloadUrl && <a
+                href={downloadUrl}
+                download={downloadUrl.startsWith("/api/documents/") ? true : undefined}
                 className="mt-6 inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-blue-50 px-4 py-2.5 text-xs font-semibold text-primary transition hover:bg-blue-100"
               >
                 <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-4 w-4">
                   <path d="M8 2v8M8 10l-3-3M8 10l3-3M3 14h10" stroke="currentColor"
                     strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Unduh Formulir Pendaftaran
-              </a>
+                {t("documents.button")}
+              </a>}
+              {brochureUrl && (
+                <a href={brochureUrl} className="mt-4 block">
+                  <Image src={brochureUrl} alt={t("documents.brochureAlt")} width={320} height={200} unoptimized className="h-auto w-full rounded-xl" />
+                </a>
+              )}
             </Reveal>
 
           </div>
@@ -434,39 +373,40 @@ export default function SpmbPage() {
       ════════════════════════════════════════════════════════════════════ */}
       <section id="alur-pendaftaran" className="school-section scroll-mt-24 bg-white/55 py-16 sm:py-24">
         <div className="container-width">
-          <SectionLabel number="02">Alur pendaftaran</SectionLabel>
+          <SectionLabel number="02">{t("workflow.label")}</SectionLabel>
 
           <div className="mt-2 max-w-xl">
-            <h2 className="school-heading">Enam langkah menuju kursi impianmu</h2>
-            <p className="body-copy mt-4">{copy.body}</p>
+            <h2 className="school-heading">{t("workflow.title")}</h2>
+            <p className="body-copy mt-4">{t("workflow.intro")}</p>
           </div>
 
           {/* Steps grid */}
           <div className="mt-12 grid gap-x-8 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
-            {steps.map((step, idx) => (
-              <Reveal key={step.num}>
+            {steps.map((step, idx) => {
+              const number = String(idx + 1).padStart(2, "0");
+              return <Reveal key={`${idx}-${step.title}`}>
                 <div className="relative flex gap-5 border-t border-blue-100 py-8">
                   {/* Nomor besar latar */}
                   <p aria-hidden="true"
                     className="absolute right-0 top-6 select-none text-6xl font-black leading-none tracking-tighter text-slate-100">
-                    {step.num}
+                    {number}
                   </p>
 
                   {/* Icon lingkaran */}
                   <div className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                    {step.icon}
+                    {stepIcons[idx % stepIcons.length]}
                   </div>
 
                   <div className="relative z-10">
                     <p className="text-[11px] font-bold uppercase tracking-widest text-primary/40">
-                      Langkah {step.num}
+                      {t("workflow.stepLabel")} {number}
                     </p>
                     <h3 className="mt-1.5 text-base font-bold text-ink">{step.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-muted">{step.desc}</p>
                   </div>
                 </div>
-              </Reveal>
-            ))}
+              </Reveal>;
+            })}
           </div>
 
           {/* Info box */}
@@ -477,10 +417,13 @@ export default function SpmbPage() {
               </svg>
             </div>
             <p className="text-sm text-ink/80">
-              <span className="font-semibold text-primary">Butuh bantuan?</span>{" "}
-              {copy.body} Hubungi kami melalui WhatsApp atau kunjungi langsung kantor TU pada jam kerja.
+              <span className="font-semibold text-primary">{t("help.title")}</span>{" "}
+              {t("help.body")}
+              {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && (
+                <> <a className="underline" href={`mailto:${email}`}>{email}</a></>
+              )}
             </p>
-            <WhatsAppButton className="shrink-0" />
+            <WhatsAppButton className="shrink-0" href={admissionsWhatsApp} label={t("help.button") || contact.whatsappLabel} />
           </Reveal>
         </div>
       </section>
@@ -490,24 +433,26 @@ export default function SpmbPage() {
       ════════════════════════════════════════════════════════════════════ */}
       <section id="biaya-pendidikan" className="school-section scroll-mt-24 py-16 sm:py-24">
         <div className="container-width">
-          <SectionLabel number="03">Biaya pendidikan</SectionLabel>
+          <SectionLabel number="03">{t("fees.label")}</SectionLabel>
 
           <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:items-start">
             {/* Kiri: teks pengantar + foto */}
             <Reveal className="space-y-6">
-              <h2 className="school-heading">Investasi terbaik untuk masa depan</h2>
-              <p className="body-copy">{copy.body} {copy.long}</p>
+              <h2 className="school-heading">{t("fees.title")}</h2>
+              <p className="body-copy">{t("fees.intro")}</p>
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                 <Image
-                  src="/images/32.webp"
-                  alt="Suasana kegiatan siswa SMA Widya Darma"
+                  src={image("fees.image", "/images/32.webp")}
+                  alt={t("fees.alt")}
+                  unoptimized
+                  style={{ objectPosition: publicPosition(t("fees.position")) }}
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover"
                 />
                 <div className="absolute inset-0 flex items-end p-5">
                   <span className="rounded-xl bg-white/90 px-4 py-2 text-xs font-semibold text-ink shadow">
-                    * Biaya dapat berubah. Konfirmasi ke TU untuk info terkini.
+                    {t("fees.photoNote")}
                   </span>
                 </div>
               </div>
@@ -515,12 +460,18 @@ export default function SpmbPage() {
 
             {/* Kanan: tabel biaya */}
             <Reveal className="rounded-3xl border border-slate-100 bg-white p-8 shadow-sm">
-              <h3 className="text-lg font-bold text-ink">Rincian Biaya Masuk</h3>
-              <p className="mt-1 text-sm text-muted">Tahun Ajaran 2026/2027 — estimasi, belum termasuk seragam opsional</p>
+              <h3 className="text-lg font-bold text-ink">{t("fees.tableTitle")}</h3>
+              <p className="mt-1 text-sm text-muted">{t("ticket.yearLabel")} {year} {t("fees.tableNote") && `· ${t("fees.tableNote")}`}</p>
 
               <div className="mt-6 divide-y divide-slate-100">
-                {biayaItems.map((item) => (
-                  <div key={item.label} className="flex items-center justify-between py-4">
+                {t("fees.registration") && (
+                  <div className="flex items-center justify-between gap-3 py-4 text-sm font-semibold">
+                    <span>{t("fees.registrationLabel")}</span>
+                    <span className="text-primary">{t("fees.registration")}</span>
+                  </div>
+                )}
+                {biayaItems.map((item, index) => (
+                  <div key={`${index}-${item.label}`} className="flex items-center justify-between py-4">
                     <div>
                       <p className="text-sm font-semibold text-ink">{item.label}</p>
                       <p className="text-xs text-muted">{item.note}</p>
@@ -535,17 +486,17 @@ export default function SpmbPage() {
               {/* Beasiswa callout */}
               <div className="mt-6 rounded-2xl bg-primary p-5 text-white">
                 <p className="text-xs font-bold uppercase tracking-widest opacity-70">
-                  Program Beasiswa
+                  {t("scholarship.label")}
                 </p>
                 <p className="mt-2 text-base font-bold leading-snug">
-                  Tersedia keringanan biaya &amp; beasiswa prestasi
+                  {t("scholarship.title")}
                 </p>
-                <p className="mt-2 text-sm opacity-80">{copy.short}</p>
+                <p className="mt-2 text-sm opacity-80">{t("scholarship.body")}</p>
                 <a
-                  href="#alur-pendaftaran"
+                  href={cmsLink(t("scholarship.url"), "#alur-pendaftaran")}
                   className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-xs font-semibold transition hover:bg-white/30"
                 >
-                  Pelajari selengkapnya
+                  {t("scholarship.button")}
                   <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-3.5 w-3.5">
                     <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6"
                       strokeLinecap="round" strokeLinejoin="round" />
@@ -557,6 +508,21 @@ export default function SpmbPage() {
         </div>
       </section>
 
+      {faq.length > 0 && (
+        <section className="school-section py-16">
+          <div className="container-width max-w-3xl">
+            <h2 className="school-heading mb-6">{t("faq.title")}</h2>
+            <div className="space-y-3">
+              {faq.map((item, index) => (
+                <details key={`${index}-${item.question}`} className="rounded-2xl border border-blue-100 bg-white p-5">
+                  <summary className="cursor-pointer font-semibold text-ink">{item.question}</summary>
+                  <p className="mt-3 whitespace-pre-line text-sm text-muted">{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ════════════════════════════════════════════════════════════════════
           SECTION 05 — CTA Daftar Sekarang
@@ -572,33 +538,33 @@ export default function SpmbPage() {
               </p>
               <p aria-hidden="true"
                 className="pointer-events-none absolute -bottom-6 -left-4 select-none text-[10rem] font-black leading-none tracking-tighter text-white/[0.04] sm:text-[16rem]">
-                2026
+                {firstYear}
               </p>
 
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" />
-                Pendaftaran Sedang Dibuka
+                {status}
               </span>
 
               <h2 className="relative mt-5 text-3xl font-bold leading-snug tracking-tight text-white sm:text-4xl lg:text-5xl">
-                Jangan lewatkan kesempatan<br className="hidden sm:block" /> bergabung bersama kami.
+                {t("cta.title")}<br className="hidden sm:block" /> {t("cta.titleSecond")}
               </h2>
               <p className="relative mt-4 text-base text-white/70 sm:text-lg">
-                {copy.body}
+                {t("cta.body")}
               </p>
 
               <div className="relative mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <a
-                  href="#jadwal-syarat"
+                  href={cmsLink(t("cta.url"), "#jadwal-syarat")}
                   className="inline-flex items-center gap-2 rounded-2xl bg-white px-7 py-4 text-sm font-bold text-primary shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
                 >
-                  Daftar Sekarang
+                  {t("cta.button")}
                   <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-4 w-4">
                     <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8"
                       strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </a>
-                <WhatsAppButton className="border border-white/40 bg-white/10 text-white hover:bg-white/20" />
+                <WhatsAppButton className="border border-white/40 bg-white/10 text-white hover:bg-white/20" href={admissionsWhatsApp} label={t("cta.whatsapp") || contact.whatsappLabel} />
               </div>
             </div>
           </Reveal>

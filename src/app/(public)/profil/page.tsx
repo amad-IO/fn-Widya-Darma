@@ -2,47 +2,78 @@ import Image from "next/image";
 import Reveal from "@/components/shared/Reveal";
 import { SchoolIntro } from "@/components/sections/SchoolSections";
 import StaffSection from "@/components/sections/StaffSection";
+import { coreImage, coreText, coreUnoptimized, getMissionPoints } from "@/lib/site-content-core";
+import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 
-export const metadata = { title: "Profil & Visi Misi — SMA Widya Darma" };
+export function generateMetadata() {
+  return sitePageMetadata("profil", "Profil Sekolah");
+}
 
-export default function ProfilPage() {
+const photoLayouts = [
+  "relative h-60 w-28 overflow-hidden rounded-[2rem] border-2 border-white shadow-lg shadow-blue-950/10 sm:h-72 sm:w-36 lg:h-80 lg:w-44",
+  "relative h-72 w-32 -translate-y-3 overflow-hidden rounded-[2.2rem] border-2 border-white shadow-xl shadow-blue-950/15 sm:h-84 sm:w-44 sm:-translate-y-4 lg:h-[23rem] lg:w-52",
+  "relative h-60 w-28 translate-y-3 overflow-hidden rounded-[2rem] border-2 border-white shadow-lg shadow-blue-950/10 sm:h-72 sm:w-36 lg:h-80 lg:w-44",
+];
+
+function ProfilePhotos({ photos }: { photos: ReturnType<typeof coreImage>[] }) {
+  return (
+    <div className="flex items-center justify-center gap-2.5 py-4 sm:gap-3.5">
+      {photos.map((photo, index) => (
+        <div key={index} className={photoLayouts[index]}>
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            quality={95}
+            unoptimized={coreUnoptimized(photo.src)}
+            style={{ objectPosition: photo.position }}
+            sizes="(max-width: 640px) 240px, (max-width: 1024px) 360px, 480px"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-blue-950/30 to-transparent" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default async function ProfilPage() {
+  const content = await getSiteContent();
+  const photo = coreImage(content, "profile.hero.photo");
+  const visionPhotos = [1, 2, 3].map((index) => coreImage(content, `profile.vision.photo${index}`));
+  const missionPhotos = [1, 2, 3].map((index) => coreImage(content, `profile.mission.photo${index}`));
+
   return (
     <>
-      {/* HERO —  */}
       <section className="relative flex min-h-[70vh] items-center justify-center overflow-hidden">
-        {/* Background foto */}
         <Image
-          src="/images/01.webp"
-          alt="Foto kampus SMA Widya Darma"
+          src={photo.src}
+          alt={photo.alt}
           fill
           priority
+          unoptimized={coreUnoptimized(photo.src)}
+          style={{ objectPosition: photo.position }}
           sizes="100vw"
           className="object-cover"
         />
-        {/* Overlay gelap netral */}
         <div className="absolute inset-0 bg-black/40" />
-
-        {/* Konten teks */}
         <div className="relative z-10 px-6 text-center text-white">
           <p
             className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-white"
             style={{ animation: "fadeSlideUp 0.7s ease both" }}
           >
-            PROFIL
+            {coreText(content, "profile.hero.label")}
           </p>
           <h1
             className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl md:text-6xl lg:text-7xl"
             style={{ animation: "fadeSlideUp 0.85s 0.15s ease both" }}
           >
-            SMA Widya Darma
+            {coreText(content, "profile.hero.title") || coreText(content, "school.shortName")}
           </h1>
         </div>
-
-        {/* Garis dekoratif bawah */}
         <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#f5f7fb] to-transparent" />
       </section>
 
-      {/* Keyframes animasi */}
       <style>{`
         @keyframes fadeSlideUp {
           from { opacity: 0; transform: translateY(28px); }
@@ -50,190 +81,84 @@ export default function ProfilPage() {
         }
       `}</style>
 
-      {/* Paragraf perkenalan */}
       <section className="school-section py-16 sm:py-20">
         <div className="container-width max-w-3xl">
-          <p className="body-copy leading-8 text-gray-600">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt
-            ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-            ullamco laboris nisi ut aliquip ex ea commodo consequat.
+          <p className="body-copy whitespace-pre-line leading-8 text-gray-600">
+            {coreText(content, "profile.hero.paragraph1")}
           </p>
-          <p className="body-copy mt-5 leading-8 text-gray-600">
-            Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat
-            nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
-            deserunt mollit anim id est laborum. Nemo enim ipsam voluptatem quia voluptas sit
-            aspernatur aut odit aut fugit.
+          <p className="body-copy mt-5 whitespace-pre-line leading-8 text-gray-600">
+            {coreText(content, "profile.hero.paragraph2")}
           </p>
         </div>
       </section>
-      {/* 01 — Identitas & Sejarah Sekolah */}
-      <SchoolIntro profile />
 
-      {/* 02 — Visi & Misi Sekolah */}
+      <SchoolIntro content={content} profile />
+
       <section id="visi-misi" className="school-section py-20 sm:py-28">
         <div className="container-width">
-          {/* Section Heading dengan garis aksen biru */}
           <Reveal className="mb-20 text-center">
             <h2 className="relative inline-block text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
-              Visi &amp; Misi
+              {coreText(content, "profile.vision.heading")}
               <span className="absolute -bottom-3 left-1/2 h-1 w-20 -translate-x-1/2 rounded-full bg-primary" />
             </h2>
           </Reveal>
 
           <div className="space-y-24 sm:space-y-32">
-            {/* ROW 1: 3 KARTU DI KIRI, VISI DI KANAN */}
             <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-              {/* Kiri: 3 Kartu Foto Vertikal */}
               <Reveal className="flex justify-center lg:col-span-6">
-                <div className="flex items-center justify-center gap-2.5 py-4 sm:gap-3.5">
-                  <div className="relative h-60 w-28 overflow-hidden rounded-[2rem] border-2 border-white shadow-lg shadow-blue-950/10 sm:h-72 sm:w-36 lg:h-80 lg:w-44">
-                    <Image
-                      src="/images/32.webp"
-                      alt="Siswa SMA Widya Darma"
-                      fill
-                      quality={95}
-                      sizes="(max-width: 640px) 240px, (max-width: 1024px) 360px, 480px"
-                      className="object-cover object-[35%_20%]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-blue-950/30 to-transparent" />
-                  </div>
-                  <div className="relative h-72 w-32 -translate-y-3 overflow-hidden rounded-[2.2rem] border-2 border-white shadow-xl shadow-blue-950/15 sm:h-84 sm:w-44 sm:-translate-y-4 lg:h-[23rem] lg:w-52">
-                    <Image
-                      src="/images/14.webp"
-                      alt="Kampus SMA Widya Darma"
-                      fill
-                      quality={95}
-                      sizes="(max-width: 640px) 240px, (max-width: 1024px) 360px, 480px"
-                      className="object-cover object-[50%_65%]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-blue-950/30 to-transparent" />
-                  </div>
-                  <div className="relative h-60 w-28 translate-y-3 overflow-hidden rounded-[2rem] border-2 border-white shadow-lg shadow-blue-950/10 sm:h-72 sm:w-36 sm:translate-y-4 lg:h-80 lg:w-44">
-                    <Image
-                      src="/images/31.webp"
-                      alt="Kelas SMA Widya Darma"
-                      fill
-                      quality={95}
-                      sizes="(max-width: 640px) 240px, (max-width: 1024px) 360px, 480px"
-                      className="object-cover object-[30%_25%]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-blue-950/30 to-transparent" />
-                  </div>
-                </div>
+                <ProfilePhotos photos={visionPhotos} />
               </Reveal>
 
-              {/* Kanan: Teks Visi */}
               <Reveal delay={0.08} className="flex flex-col justify-center lg:col-span-6">
                 <span className="text-xs font-bold uppercase tracking-widest text-primary">
-                  Visi Sekolah
+                  {coreText(content, "profile.vision.label")}
                 </span>
-                <blockquote className="mt-4 text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl lg:text-4xl">
-                  &ldquo;Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.&rdquo;
+                <blockquote className="mt-4 whitespace-pre-line text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl lg:text-4xl">
+                  &ldquo;{coreText(content, "profile.vision.quote")}&rdquo;
                 </blockquote>
-                <p className="mt-5 text-sm leading-7 text-muted sm:text-base sm:leading-8">
-                  Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat
-                  nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui
-                  officia deserunt mollit anim id est laborum.
+                <p className="mt-5 whitespace-pre-line text-sm leading-7 text-muted sm:text-base sm:leading-8">
+                  {coreText(content, "profile.vision.description")}
                 </p>
               </Reveal>
             </div>
 
-            {/* ROW 2: MISI DI KIRI, 3 KARTU DI KANAN */}
             <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-              {/* Kiri: Teks Misi */}
               <Reveal className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-6">
                 <span className="text-xs font-bold uppercase tracking-widest text-primary">
-                  Misi Sekolah
+                  {coreText(content, "profile.mission.label")}
                 </span>
                 <h3 className="mt-4 text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl lg:text-4xl">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.
+                  {coreText(content, "profile.mission.heading")}
                 </h3>
-                <div className="mt-6 space-y-4">
-                  {[
-                    {
-                      no: "01",
-                      title: "Lorem ipsum dolor sit amet",
-                      desc: "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-                    },
-                    {
-                      no: "02",
-                      title: "Sed do eiusmod tempor",
-                      desc: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-                    },
-                    {
-                      no: "03",
-                      title: "Duis aute irure dolor in reprehenderit",
-                      desc: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-                    },
-                  ].map((item) => (
-                    <div key={item.no} className="flex items-start gap-4">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 text-xs font-bold text-primary">
-                        {item.no}
+                <ol className="mt-6 space-y-4">
+                  {getMissionPoints(content).map((item, index) => (
+                    <li key={index} className="flex items-start gap-4">
+                      <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-blue-50 text-xs font-bold text-primary">
+                        {String(index + 1).padStart(2, "0")}
                       </span>
                       <div>
-                        <h4 className="text-sm font-semibold text-ink">
-                          {item.title}
-                        </h4>
-                        <p className="mt-1 text-xs leading-6 text-muted sm:text-sm">
-                          {item.desc}
-                        </p>
+                        <h4 className="text-sm font-semibold text-ink">{item.title}</h4>
+                        <p className="mt-1 whitespace-pre-line text-xs leading-6 text-muted sm:text-sm">{item.description}</p>
                       </div>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ol>
               </Reveal>
-
-              {/* Kanan: 3 Kartu Foto Vertikal */}
               <Reveal delay={0.08} className="order-1 flex justify-center lg:order-2 lg:col-span-6">
-                <div className="flex items-center justify-center gap-2.5 py-4 sm:gap-3.5">
-                  <div className="relative h-60 w-28 overflow-hidden rounded-[2rem] border-2 border-white shadow-lg shadow-blue-950/10 sm:h-72 sm:w-36 lg:h-80 lg:w-44">
-                    <Image
-                      src="/images/33.webp"
-                      alt="Perpustakaan SMA Widya Darma"
-                      fill
-                      quality={95}
-                      sizes="(max-width: 640px) 240px, (max-width: 1024px) 360px, 480px"
-                      className="object-cover object-[50%_25%]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-blue-950/30 to-transparent" />
-                  </div>
-                  <div className="relative h-72 w-32 -translate-y-3 overflow-hidden rounded-[2.2rem] border-2 border-white shadow-xl shadow-blue-950/15 sm:h-84 sm:w-44 sm:-translate-y-4 lg:h-[23rem] lg:w-52">
-                    <Image
-                      src="/images/34.webp"
-                      alt="Aktivitas Siswa SMA Widya Darma"
-                      fill
-                      quality={95}
-                      sizes="(max-width: 640px) 240px, (max-width: 1024px) 360px, 480px"
-                      className="object-cover object-[70%_25%]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-blue-950/30 to-transparent" />
-                  </div>
-                  <div className="relative h-60 w-28 translate-y-3 overflow-hidden rounded-[2rem] border-2 border-white shadow-lg shadow-blue-950/10 sm:h-72 sm:w-36 sm:translate-y-4 lg:h-80 lg:w-44">
-                    <Image
-                      src="/images/41.webp"
-                      alt="Fasilitas Belajar SMA Widya Darma"
-                      fill
-                      quality={95}
-                      sizes="(max-width: 640px) 240px, (max-width: 1024px) 360px, 480px"
-                      className="object-cover object-[65%_35%]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-blue-950/30 to-transparent" />
-                  </div>
-                </div>
+                <ProfilePhotos photos={missionPhotos} />
               </Reveal>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 03 — Profil Guru */}
       <StaffSection
+        content={content}
         id="guru"
         limit={7}
         showButton
         className="school-section bg-white/55 py-16 sm:py-24"
       />
-
     </>
   );
 }

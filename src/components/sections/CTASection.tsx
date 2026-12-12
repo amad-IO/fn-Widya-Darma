@@ -3,23 +3,36 @@ import Reveal from "@/components/shared/Reveal";
 import { ArrowUpRight, Flower } from "@/components/shared/Svg";
 import { Button } from "@/components/ui/button";
 import { copy } from "@/lib/constants";
-export default function CTASection() {
+export default function CTASection({
+  label = "Lorem ipsum dolor",
+  title = "Lorem ipsum.",
+  accent = "Dolor sit amet?",
+  body = copy.body,
+  button = "Lorem ipsum dolor",
+  href = "/kontak",
+}: {
+  label?: string;
+  title?: string;
+  accent?: string;
+  body?: string;
+  button?: string;
+  href?: string;
+}) {
   return (
     <section className="panel -mt-12 overflow-hidden bg-[#dceaff]">
       <div className="container-width relative">
         <Flower className="rotate-slow absolute -right-8 top-0 hidden h-64 w-64 text-blue-200/80 sm:block" />
         <Reveal className="relative">
-          <p className="eyebrow mb-6 text-primary">Lorem ipsum dolor</p>
+          <p className="eyebrow mb-6 text-primary">{label}</p>
           <h2 className="section-heading max-w-2xl">
-            Lorem ipsum.
+            {title}
             <br />
-            Dolor{" "}
-            <span className="font-normal italic text-primary">sit amet?</span>
+            <span className="font-normal italic text-primary">{accent}</span>
           </h2>
-          <p className="body-copy mt-6 max-w-md">{copy.body}</p>
+          <p className="body-copy mt-6 max-w-md">{body}</p>
           <Button asChild size="lg" className="mt-8">
-            <Link href="/kontak">
-              Lorem ipsum dolor
+            <Link href={href}>
+              {button}
               <ArrowUpRight className="ml-3 h-4 w-4" />
             </Link>
           </Button>

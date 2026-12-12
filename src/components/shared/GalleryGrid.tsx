@@ -1,11 +1,18 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { gallery } from "@/lib/constants";
+import type { CmsContent } from "@/lib/site-content";
+import { legacyGalleryDefaults, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
 import { Button } from "@/components/ui/button";
 import { Arrow, Close, Plus } from "./Svg";
 import { cn } from "@/lib/utils";
-export default function GalleryGrid() {
+export default function GalleryGrid({ content = {} }: { content?: CmsContent }) {
+  const t = (key: string) => publicText(content, `galeri.${key}`);
+  const gallery = publicList(content, "galeri.photos", legacyGalleryDefaults).map((item, index) => ({
+    ...item,
+    id: String(index),
+    src: publicImage(item.image),
+  })).filter((item) => item.src);
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -40,6 +47,7 @@ export default function GalleryGrid() {
     };
   }, [selected]);
   function move(direction: number) {
+    if (!filtered.length || index < 0) return;
     setSelected(
       filtered[(index + direction + filtered.length) % filtered.length].id,
     );
@@ -47,29 +55,29 @@ export default function GalleryGrid() {
   return (
     <>
       <header className="mx-auto mb-10 max-w-2xl text-center md:hidden">
-        <p className="eyebrow justify-center text-primary">Galeri sekolah</p>
+        <p className="eyebrow justify-center text-primary">{t("header.label")}</p>
         <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Momen belajar, berkarya, dan berprestasi
+          {t("header.title")}
         </h1>
         <p className="body-copy mx-auto mt-4 max-w-lg">
-          Cerita keseharian dan kegiatan siswa SMA Widya Darma.
+          {t("header.intro")}
         </p>
       </header>
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 lg:grid-cols-8 lg:auto-rows-[125px] lg:gap-4 xl:auto-rows-[145px]">
         <div className="col-span-2 mb-2 text-center lg:col-span-4 lg:col-start-3 lg:row-span-2 lg:row-start-3 lg:flex lg:flex-col lg:items-center lg:justify-center lg:px-8">
-          <p className="eyebrow justify-center text-primary">Galeri sekolah</p>
+          <p className="eyebrow justify-center text-primary">{t("header.label")}</p>
           <h1 className="mt-5 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2.6rem]">
-            Momen belajar, berkarya, dan berprestasi
+            {t("header.title")}
           </h1>
           <p className="body-copy mt-4 max-w-md">
-            Cerita keseharian dan kegiatan siswa SMA Widya Darma.
+            {t("header.intro")}
           </p>
         </div>
         {filtered.map((image, i) => (
           <button
             key={image.id}
             onClick={() => setSelected(image.id)}
-            aria-label={`Perbesar: ${image.alt}`}
+            aria-label={`${t("expand")}: ${image.alt}`}
             className={cn(
               "group relative w-full overflow-hidden rounded-3xl bg-mist text-left shadow-sm shadow-blue-950/10 md:aspect-auto",
               ["aspect-[4/5]", "aspect-square", "aspect-[5/4]", "aspect-[2/3]"][
@@ -83,6 +91,8 @@ export default function GalleryGrid() {
               src={image.src}
               alt={image.alt}
               fill
+              unoptimized
+              style={{ objectPosition: publicPosition(image.position) }}
               sizes="(max-width: 640px) 44vw, (max-width: 1024px) 20vw, 220px"
               className="image-zoom object-cover"
             />
@@ -96,28 +106,25 @@ export default function GalleryGrid() {
           </button>
         ))}
       </div>
+      {!filtered.length && <p className="mt-8 text-center text-muted" role="status">{t("empty")}</p>}
       <div
         className="mt-10 flex flex-wrap justify-center gap-2"
         role="group"
         aria-label="Filter galeri"
       >
-        {[
-          { id: "all", label: "Lorem ipsum" },
-          { id: "lorem", label: "Lorem" },
-          { id: "ipsum", label: "Ipsum" },
-        ].map((tab) => (
+        {["all", "lorem", "ipsum"].map((tab) => (
           <Button
-            key={tab.id}
+            key={tab}
             variant="outline"
             className={cn(
               "h-10 text-xs",
-              category === tab.id &&
+              category === tab &&
                 "border-primary bg-primary text-white hover:bg-primary-dark",
             )}
-            onClick={() => setCategory(tab.id)}
-            aria-pressed={category === tab.id}
+            onClick={() => setCategory(tab)}
+            aria-pressed={category === tab}
           >
-            {tab.label}
+            {t(`filters.${tab}`)}
           </Button>
         ))}
       </div>
@@ -137,7 +144,7 @@ export default function GalleryGrid() {
           </p>
           <button
             onClick={() => setSelected(null)}
-            aria-label="Tutup foto"
+            aria-label={t("close")}
             className="round-link"
           >
             <Close />
@@ -150,6 +157,7 @@ export default function GalleryGrid() {
             width={1400}
             height={1000}
             loading="eager"
+            unoptimized
             className="h-auto max-h-[65dvh] w-full rounded-3xl object-contain"
             sizes="90vw"
           />
@@ -157,7 +165,7 @@ export default function GalleryGrid() {
         <div className="mt-4 flex items-center justify-between">
           <button
             onClick={() => move(-1)}
-            aria-label="Foto sebelumnya"
+            aria-label={t("previous")}
             className="round-link"
           >
             <Arrow className="h-5 w-5 rotate-180" />
@@ -167,7 +175,7 @@ export default function GalleryGrid() {
           </span>
           <button
             onClick={() => move(1)}
-            aria-label="Foto berikutnya"
+            aria-label={t("next")}
             className="round-link"
           >
             <Arrow />

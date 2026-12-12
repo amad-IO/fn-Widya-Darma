@@ -6,7 +6,8 @@ import { HeadCircuitIcon } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
 import { navigation } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { ArrowUpRight, Close, Ticket, Menu } from "@/components/shared/Svg";
+import SchoolLogo from "@/components/shared/SchoolLogo";
+import { ArrowUpRight, Close, Menu } from "@/components/shared/Svg";
 
 function subscribeToScroll(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
@@ -85,7 +86,7 @@ export default function Navbar() {
             aria-label="SMA Widya Darma — beranda"
             className="flex shrink-0 items-center gap-1.5"
           >
-            <Ticket className="h-5 w-5" />
+            <SchoolLogo size={34} />
             <span className="text-xs font-bold tracking-tight">
               SMA Widya Darma
             </span>
@@ -209,7 +210,7 @@ export default function Navbar() {
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 text-sm font-bold"
           >
-            <Ticket className="h-5 w-5" />
+            <SchoolLogo size={34} />
             SMA Widya Darma
           </Link>
           <button

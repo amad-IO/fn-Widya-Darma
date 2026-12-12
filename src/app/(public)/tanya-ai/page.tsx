@@ -1,12 +1,11 @@
-import type { Metadata } from "next";
-import ChatExperience from "@/components/chatbot/ChatExperience";
+import SchoolChat from "@/components/chatbot/SchoolChat";
+import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 import "./chat.css";
 
-export const metadata: Metadata = {
-  title: "Tanya AI",
-  description: "Asisten informasi SMA Widya Darma.",
-};
+export function generateMetadata() {
+  return sitePageMetadata("tanya-ai", "Tanya AI");
+}
 
-export default function AskAiPage() {
-  return <ChatExperience />;
+export default async function AskAiPage() {
+  return <SchoolChat content={await getSiteContent()} />;
 }

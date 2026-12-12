@@ -8,101 +8,83 @@ import { ArrowUpRight } from "@/components/shared/Svg";
 import { Button } from "@/components/ui/button";
 import { copy } from "@/lib/constants";
 import { getPublicTeachers } from "@/lib/public-teachers";
+import type { CmsContent } from "@/lib/site-content";
+import { coreImage, coreLink, coreList, coreNumber, coreText, coreUnoptimized } from "@/lib/site-content-core";
 
 const sectionClass = "school-section relative py-16 sm:py-24";
 
-export async function SchoolIntro({ profile = false }: { profile?: boolean }) {
+export async function SchoolIntro({ content, profile = false }: { content: CmsContent; profile?: boolean }) {
   const teachers = await getPublicTeachers();
-  const pillars = [
-    {
-      tag: "01 · Akademik",
-      title: "Kurikulum Terstruktur & Adaptif",
-      desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.",
-    },
-    {
-      tag: "02 · Karakter",
-      title: "Pembinaan Minat, Bakat & Etika",
-      desc: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.",
-    },
-    {
-      tag: "03 · Fasilitas",
-      title: "Lingkungan Belajar Nyaman & Modern",
-      desc: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.",
-    },
-  ];
+  const photo = coreImage(content, "home.intro.photo");
+  const period = coreText(content, "school.statsPeriod");
+  const title = (
+    <h2 className="text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.65rem]">
+      {coreText(content, "intro.title")}{" "}
+      <span className="text-primary">{coreText(content, "intro.accent")}</span>
+    </h2>
+  );
+  const stats = (
+    <div className="mt-8 border-t border-black/10 pt-6 sm:pt-8">
+      <dl className="flex flex-wrap items-center gap-6 sm:gap-8">
+        {[
+          { key: "Accreditation", value: coreText(content, "school.accreditation") },
+          { key: "Teachers", value: teachers.length },
+          { key: "Students", value: coreNumber(content, "school.students") },
+        ].map((item, index) => (
+          <div key={item.key} className={index > 0 ? "flex flex-col border-l border-black/10 pl-6 sm:pl-8" : "flex flex-col"}>
+            <dt className="order-last text-[11px] text-muted">{coreText(content, `school.label${item.key}`)}</dt>
+            <dd className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              {item.value === "A+" ? <>A<span className="text-primary">+</span></> : item.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {period && <p className="mt-2 text-xs text-muted">{period}</p>}
+    </div>
+  );
+  const pillars = [1, 2, 3].map((position, index) => (
+    <Reveal key={position} delay={0.12 + index * 0.06}>
+      <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+        0{position} · {coreText(content, `intro.pillars.${position}.label`)}
+      </span>
+      <h3 className="mt-2.5 text-base font-semibold tracking-tight text-ink sm:text-lg">
+        {coreText(content, `intro.pillars.${position}.title`)}
+      </h3>
+      <p className="mt-2 text-xs leading-6 text-muted">
+        {coreText(content, `intro.pillars.${position}.description`)}
+      </p>
+    </Reveal>
+  ));
 
   if (profile) {
     return (
       <section
         id="sekilas-sekolah"
         className={`${sectionClass} relative`}
-        aria-label="Tentang SMA Widya Darma"
+        aria-label={`Tentang ${coreText(content, "school.shortName")}`}
       >
         <div className="container-width">
           {/* Top Row: Grid 2 Kolom (Kiri: Judul & Statistik, Kanan: Paragraf Penjelasan) */}
           <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
             {/* Kolom Kiri: Judul & Statistik */}
             <Reveal className="flex flex-col justify-between lg:col-span-5">
-              <div>
-                <h2 className="text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.65rem]">
-                  Membangun generasi unggul melalui{" "}
-                  <span className="text-primary">pendidikan berkualitas.</span>
-                </h2>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-black/10 pt-6 sm:gap-8">
-                <div>
-                  <p className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                    A<span className="text-primary">+</span>
-                  </p>
-                  <p className="text-[11px] text-muted">Akreditasi</p>
-                </div>
-                <div className="h-8 w-px bg-black/10" />
-                <div>
-                  <p className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                    {teachers.length}
-                  </p>
-                  <p className="text-[11px] text-muted">Jumlah Guru</p>
-                </div>
-                <div className="h-8 w-px bg-black/10" />
-                <div>
-                  <p className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                    153
-                  </p>
-                  <p className="text-[11px] text-muted">Jumlah Murid</p>
-                </div>
-              </div>
+              {title}
+              {stats}
             </Reveal>
 
             {/* Kolom Kanan: Paragraf Penjelasan */}
             <Reveal delay={0.06} className="flex flex-col gap-5 lg:col-span-7">
-              <p className="body-copy leading-8">
-                {copy.body}
-              </p>
-              <p className="body-copy leading-8">
-                {copy.short}
-              </p>
-              <p className="body-copy leading-8">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-                incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-                exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-              </p>
+              {["history", "progress", "present"].map((key) => (
+                <p key={key} className="body-copy whitespace-pre-line leading-8">
+                  {coreText(content, `profile.intro.${key}`)}
+                </p>
+              ))}
             </Reveal>
           </div>
 
           {/* Bottom Row — 3 Pillars (Open Editorial, Tanpa Card) */}
           <div className="mt-14 grid gap-8 border-t border-black/10 pt-10 md:grid-cols-3">
-            {pillars.map((item, idx) => (
-              <Reveal key={item.tag} delay={0.12 + idx * 0.06}>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                  {item.tag}
-                </span>
-                <h3 className="mt-2.5 text-base font-semibold tracking-tight text-ink sm:text-lg">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-xs leading-6 text-muted">{item.desc}</p>
-              </Reveal>
-            ))}
+            {pillars}
           </div>
         </div>
       </section>
@@ -113,7 +95,7 @@ export async function SchoolIntro({ profile = false }: { profile?: boolean }) {
     <section
       id="sekilas-sekolah"
       className={`${sectionClass} relative`}
-      aria-label="Tentang SMA Widya Darma"
+      aria-label={`Tentang ${coreText(content, "school.shortName")}`}
     >
       <div className="container-width">
         {/* Top Row: Open Editorial Text + Visual Showcase */}
@@ -121,36 +103,12 @@ export async function SchoolIntro({ profile = false }: { profile?: boolean }) {
           {/* Main Story */}
           <Reveal className="flex flex-col justify-between lg:col-span-7">
             <div>
-              <h2 className="text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.65rem]">
-                Membangun generasi unggul melalui{" "}
-                <span className="text-primary">pendidikan berkualitas.</span>
-              </h2>
-              <p className="body-copy mt-5 max-w-2xl">{copy.body}</p>
-              <p className="body-copy mt-3 max-w-2xl">{copy.short}</p>
+              {title}
+              <p className="body-copy mt-5 max-w-2xl whitespace-pre-line">{coreText(content, "home.intro.paragraph1")}</p>
+              <p className="body-copy mt-3 max-w-2xl whitespace-pre-line">{coreText(content, "home.intro.paragraph2")}</p>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-black/10 pt-6 sm:gap-8">
-              <div>
-                <p className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                  A<span className="text-primary">+</span>
-                </p>
-                <p className="text-[11px] text-muted">Akreditasi</p>
-              </div>
-              <div className="h-8 w-px bg-black/10" />
-              <div>
-                <p className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                  {teachers.length}
-                </p>
-                <p className="text-[11px] text-muted">Jumlah Guru</p>
-              </div>
-              <div className="h-8 w-px bg-black/10" />
-              <div>
-                <p className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                  153
-                </p>
-                <p className="text-[11px] text-muted">Jumlah Murid</p>
-              </div>
-            </div>
+            {stats}
           </Reveal>
 
           {/* Visual Showcase — hanya tampil di beranda */}
@@ -159,8 +117,10 @@ export async function SchoolIntro({ profile = false }: { profile?: boolean }) {
             className="group relative min-h-[340px] overflow-hidden rounded-[2rem] border-2 border-white bg-white shadow-[0_12px_30px_-18px_rgba(32,44,69,0.2)] lg:col-span-5"
           >
             <Image
-              src="/images/14.webp"
-              alt="Lingkungan SMA Widya Darma"
+              src={photo.src}
+              alt={photo.alt}
+              unoptimized={coreUnoptimized(photo.src)}
+              style={{ objectPosition: photo.position }}
               fill
               sizes="(max-width: 1024px) 95vw, 40vw"
               className="object-cover image-zoom"
@@ -168,16 +128,15 @@ export async function SchoolIntro({ profile = false }: { profile?: boolean }) {
             <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/15 to-transparent" />
 
             <div className="absolute left-5 top-5 rounded-full border border-white/30 bg-white/85 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink backdrop-blur-md">
-              Kampus Utama
+              {coreText(content, "home.intro.badge")}
             </div>
 
             <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/25 bg-white/90 p-4 backdrop-blur-xl">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
-                Suasana Belajar
+                {coreText(content, "home.intro.captionLabel")}
               </p>
               <p className="mt-1 text-sm font-semibold text-ink">
-                Lingkungan kondusif yang mendukung tumbuh kembang akademik dan
-                karakter siswa.
+                {coreText(content, "home.intro.caption")}
               </p>
             </div>
           </Reveal>
@@ -185,24 +144,15 @@ export async function SchoolIntro({ profile = false }: { profile?: boolean }) {
 
         {/* Bottom Row — 3 Pillars (Open Editorial, Tanpa Card) */}
         <div className="mt-12 grid gap-8 border-t border-black/10 pt-10 md:grid-cols-3">
-          {pillars.map((item, idx) => (
-            <Reveal key={item.tag} delay={0.12 + idx * 0.06}>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                {item.tag}
-              </span>
-              <h3 className="mt-2.5 text-base font-semibold tracking-tight text-ink sm:text-lg">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-xs leading-6 text-muted">{item.desc}</p>
-            </Reveal>
-          ))}
+          {pillars}
         </div>
       </div>
     </section>
   );
 }
 
-export function PublicationPreview() {
+export function PublicationPreview({ content }: { content: CmsContent }) {
+  const featuredSlugs = coreList(content, "home.publications.featured").filter((value): value is string => typeof value === "string");
   return (
     <section
       className={`${sectionClass} bg-blue-50/45`}
@@ -211,21 +161,20 @@ export function PublicationPreview() {
       <div className="container-width">
         <Reveal className="mx-auto mb-12 max-w-2xl text-center">
           <p className="mx-auto inline-flex rounded-full border border-slate-300 bg-white/90 px-5 py-2 text-xs font-medium text-ink shadow-sm">
-            Publikasi &amp; Galeri
+            {coreText(content, "home.publications.label")}
           </p>
           <h2 className="mt-5 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl lg:text-[2.5rem]">
-            Momen belajar, berkarya,
-            <span className="block text-slate-400">dan berprestasi</span>
+            {coreText(content, "home.publications.title")}
+            <span className="block text-slate-400">{coreText(content, "home.publications.accent")}</span>
           </h2>
           <p className="mt-3 text-sm leading-6 text-muted">
-            Berita, jurnal, karya, prestasi, dan kegiatan ekstrakurikuler SMA
-            Widya Darma.
+            {coreText(content, "home.publications.description")}
           </p>
         </Reveal>
-        <PublicationGrid preview />
+        <PublicationGrid preview featuredSlugs={featuredSlugs} content={content} />
         <Reveal className="mt-10 flex justify-center">
           <Button asChild className="rounded-full px-6">
-            <Link href="/publikasi">Lihat semua publikasi</Link>
+            <Link href={coreLink(content, "home.publications.buttonHref")}>{coreText(content, "home.publications.button")}</Link>
           </Button>
         </Reveal>
       </div>

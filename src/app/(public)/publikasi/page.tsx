@@ -2,23 +2,36 @@ import Image from "next/image";
 import PublicationGrid, {
   PublicationMosaic,
 } from "@/components/shared/PublicationGrid";
-import { imageAsset } from "@/lib/media";
+import { cmsLink, cmsValue } from "@/lib/site-content";
+import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
+import { collageOverrideDefaults, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
 
-export const revalidate = 600;
-export const metadata = { title: "Publikasi & Galeri" };
+export function generateMetadata() {
+  return sitePageMetadata("publikasi", "Galeri Kegiatan");
+}
 
-export default function PublicationsPage() {
+export default async function PublicationsPage() {
+  const content = await getSiteContent();
+  const t = (key: string) => publicText(content, `publikasi.${key}`);
+  const photoIds = cmsValue<string[]>(content, "publikasi.collage.photoIds", []).filter((id) => typeof id === "string" && /^\d+$/.test(id));
+  const photoOverrides = publicList(content, "publikasi.collage.overrides", collageOverrideDefaults)
+    .flatMap(({ slot, image, alt, position }) => {
+      const index = Number(slot);
+      if (!Number.isInteger(index) || index < 1 || index > 14) return [];
+      return [{ slot: index, image: publicImage(image), alt, position: publicPosition(position, "") }];
+    });
   return (
     <>
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[#062f4d] px-5 pb-8 pt-32 text-white sm:px-8 sm:pb-10 lg:px-12 lg:pt-36">
         <Image
-          src={imageAsset(48)}
-          alt="Kegiatan SMA Widya Darma"
+          src={publicImage(t("hero.image"), "/images/48.webp")}
+          alt={t("hero.alt")}
           fill
           priority
+          unoptimized
           sizes="100vw"
-          quality={90}
-          className="-z-20 object-cover object-center"
+          style={{ objectPosition: publicPosition(t("hero.position")) }}
+          className="-z-20 object-cover"
         />
         <div
           aria-hidden="true"
@@ -33,20 +46,19 @@ export default function PublicationsPage() {
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-blue-100 sm:text-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />
-              Cerita sekolah
+              {t("hero.label")}
             </p>
             <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-              Publikasi &amp; Galeri
+              {t("hero.title")}
             </h1>
             <p className="mt-5 max-w-2xl text-sm leading-7 text-white/85 sm:text-base">
-              Momen belajar, berkarya, dan berprestasi dari keluarga SMA Widya
-              Darma. Lihat cerita dan kegiatan sekolah melalui dokumentasi kami.
+              {t("hero.description")}
             </p>
             <a
-              href="#galeri"
+              href={cmsLink(t("hero.url"), "#galeri")}
               className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-primary shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-blue-50"
             >
-              Jelajahi galeri
+              {t("hero.button")}
             </a>
           </div>
         </div>
@@ -58,7 +70,12 @@ export default function PublicationsPage() {
         className="relative z-20 scroll-mt-24 bg-white px-5 pt-4 pb-10 sm:px-8 sm:pt-8 sm:pb-12 lg:px-10"
       >
         <div className="mx-auto w-full max-w-[1480px]">
-          <PublicationMosaic />
+          <PublicationMosaic photoIds={photoIds} photoOverrides={photoOverrides} text={{
+            label: t("collage.label"),
+            title: t("collage.title"),
+            accent: t("collage.accent"),
+            description: t("collage.description"),
+          }} />
         </div>
       </section>
 
@@ -68,7 +85,7 @@ export default function PublicationsPage() {
         className="bg-white pt-4 pb-16 sm:pt-8 sm:pb-24"
       >
         <div className="container-width">
-          <PublicationGrid showFilters />
+          <PublicationGrid showFilters content={content} />
         </div>
       </section>
     </>

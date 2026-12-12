@@ -15,7 +15,8 @@ import AdminGallerySection, {
 } from "./AdminGallerySection";
 import SaveFeedback from "./SaveFeedback";
 import type { SaveStage } from "@/lib/gallery-api";
-import AdminSpmbSection from "./AdminSpmbSection";
+import AdminSiteContent from "./AdminSiteContent";
+import AdminKnowledgeBase from "./AdminKnowledgeBase";
 import TeacherDetailModal from "@/components/shared/TeacherDetailModal";
 import { GalleryActivity } from "@/types/gallery";
 import { Teacher } from "@/types/teacher";
@@ -26,7 +27,7 @@ import { useAdminTeachers } from "@/hooks/admin/useAdminTeachers";
 import { useAdminDashboardStats } from "@/hooks/admin/useAdminDashboardStats";
 import { validateAdminSession } from "@/lib/admin-auth";
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName: string; schoolLogo: string }) {
   const router = useRouter();
   const [isSessionChecked, setIsSessionChecked] = useState(false);
   const [section, setSection] = useState<AdminSection>("dashboard");
@@ -99,12 +100,25 @@ export default function AdminDashboard() {
     setNotice(
       editingGalleryActivity
         ? "Publikasi galeri berhasil diperbarui."
-        : "Publikasi galeri baru berhasil dipublikasikan.",
+        : saved.status === "Draf"
+          ? "Draf publikasi berhasil disimpan."
+          : "Publikasi galeri baru berhasil dipublikasikan.",
     );
   };
 
   const { teachers, isLoading: isTeachersLoading, error: teachersError, saveTeacher, removeTeacher } =
     useAdminTeachers();
+  const teacherChoices = teachers.map((teacher) => ({ value: teacher.id, label: teacher.name }));
+  const publishedActivities = galleryActivities.filter((activity) => activity.status === "Terbit");
+  const galleryPhotoChoices = publishedActivities.flatMap((activity) => activity.photos
+    .filter((photo) => /^\d+$/.test(photo.id))
+    .map((photo) => ({ value: photo.id, label: `${activity.title} — ${photo.caption || `Foto ${photo.order}`}` })));
+  const contentChoices = {
+    "home.staff.featured": teacherChoices,
+    "profile.staff.featured": teacherChoices,
+    "home.publications.featured": publishedActivities.map((activity) => ({ value: activity.slug, label: activity.title })),
+    "publikasi.collage.photoIds": galleryPhotoChoices,
+  };
   const { stats: dashboardStats } = useAdminDashboardStats();
   const [isTeacherModalOpen, setIsTeacherModalOpen] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
@@ -162,6 +176,8 @@ export default function AdminDashboard() {
 
   return (
     <AdminLayout
+      schoolName={schoolName}
+      schoolLogo={schoolLogo}
       section={section}
       galleryCount={galleryActivities.length}
       teachersCount={teachers.length}
@@ -211,6 +227,7 @@ export default function AdminDashboard() {
             activeTab={galleryTab}
             onTabChange={setGalleryTab}
           />
+          <AdminSiteContent prefixes={["publikasi", "galeri", "seo-publikasi"]} choices={contentChoices} />
         </>
       ) : section === "guru" ? (
         <AdminTeacherTable
@@ -223,17 +240,16 @@ export default function AdminDashboard() {
           onViewDetail={(t) => setViewingTeacher(t)}
         />
       ) : section === "spmb" ? (
-        <AdminSpmbSection onNotify={(msg) => setNotice(msg)} />
-      ) : section === "kelas" || section === "pengaturan" ? (
+        <AdminSiteContent prefixes={["spmb", "seo-spmb"]} canImportAdmission />
+      ) : section === "pengaturan" ? (
+        <>
+          <AdminSiteContent choices={contentChoices} />
+          <AdminKnowledgeBase />
+        </>
+      ) : section === "kelas" ? (
         <section className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-xs">
-          <h2 className="text-lg font-bold text-slate-900">
-            {section === "kelas" ? "Kelas" : "Pengaturan"}
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-            {section === "kelas"
-              ? "Menu pengelolaan kelas akan tersedia di sini."
-              : "Menu pengaturan administrasi akan tersedia di sini."}
-          </p>
+          <h2 className="text-lg font-bold text-slate-900">Kelas</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Menu pengelolaan kelas akan tersedia di sini.</p>
         </section>
       ) : null}
 

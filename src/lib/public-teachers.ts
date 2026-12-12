@@ -26,7 +26,7 @@ export async function getPublicTeachers(): Promise<Staff[]> {
   try {
     const response = await fetch(backendUrl("/teachers"), {
       headers: { Accept: "application/json" },
-      next: { revalidate: 60 },
+      cache: "no-store",
     });
     if (!response.ok) return [];
 

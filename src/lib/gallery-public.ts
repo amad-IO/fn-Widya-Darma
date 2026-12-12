@@ -19,7 +19,7 @@ export function newsToPublication(record: NewsRecord): Publication {
     )
       ? (record.category as PublicationCategory)
       : "Galeri Kegiatan",
-    excerpt: record.content,
+    excerpt: record.excerpt?.trim() || record.content,
     article: record.content.split(/\n\s*\n/),
     image: mediaUrl(
       record.image_url || record.galleries?.[0]?.image_url || "/images/32.webp",

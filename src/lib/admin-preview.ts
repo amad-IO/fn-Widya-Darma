@@ -54,9 +54,9 @@ export const adminNavigation: {
   },
   {
     id: "pengaturan",
-    label: "Pengaturan",
+    label: "Pengaturan Website",
     icon: "settings",
-    caption: "Pengaturan akun dan informasi administrasi.",
+    caption: "Kelola teks, gambar, dan informasi di website sekolah.",
   },
 ];
 

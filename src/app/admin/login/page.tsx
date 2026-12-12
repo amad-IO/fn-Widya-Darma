@@ -2,16 +2,24 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import LoginForm from "@/components/admin/LoginForm";
 import Reveal from "@/components/shared/Reveal";
+import SchoolLogo from "@/components/shared/SchoolLogo";
+import { getSiteContent } from "@/lib/site-content-server";
+import { cmsMediaUrl, cmsValue } from "@/lib/site-content";
 
 export const metadata: Metadata = { title: "Login Admin" };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const content = await getSiteContent();
+  const schoolName = cmsValue(content, "school.shortName", "SMA Widya Darma");
+  const schoolLogo = cmsMediaUrl(cmsValue(content, "school.logoAdmin", "")) || "/images/logo.webp";
+  const background = cmsMediaUrl(cmsValue(content, "admin.login.image", "")) || "/images/01.webp";
   return (
     <div className="relative isolate flex min-h-dvh flex-col justify-between overflow-hidden bg-slate-950 px-5 py-6 text-white sm:px-10 lg:px-14">
       {/* Background Image with Soft Blur & Rich Gradient Overlay */}
       <Image
-        src="/images/01.webp"
-        alt="Lingkungan SMA Widya Darma"
+        src={background}
+        alt={cmsValue(content, "admin.login.imageAlt", "Lingkungan SMA Widya Darma")}
+        unoptimized
         fill
         priority
         sizes="100vw"
@@ -41,36 +49,17 @@ export default function LoginPage() {
 
             {/* Header Icon, ADMINISTRATOR & School Name */}
             <div className="relative flex flex-col items-center text-center">
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className="h-12 w-12 text-primary/85"
-                aria-hidden="true"
-              >
-                <path
-                  d="M10 2.5 4 5v4.5c0 4.1 2.5 7.6 6 8.5 3.5-.9 6-4.4 6-8.5V5l-6-2.5Z"
-                  className="fill-primary/15"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="m7.75 10 1.5 1.5 3.25-3.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <SchoolLogo size={64} src={schoolLogo} />
 
               <p className="mt-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
-                ADMINISTRATOR
+                {cmsValue(content, "admin.login.label", "Administrator")}
               </p>
 
               <h1
                 id="login-heading"
                 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]"
               >
-                SMA Widya Darma
+                {schoolName}
               </h1>
             </div>
 
@@ -81,7 +70,7 @@ export default function LoginPage() {
 
       {/* Footer */}
       <footer className="text-center text-[11px] leading-5 text-white/60">
-        © 2026 SMA Widya Darma · Akses khusus pengelola resmi
+        {cmsValue(content, "admin.login.footer", "© 2026 SMA Widya Darma · Akses khusus pengelola resmi")}
       </footer>
     </div>
   );

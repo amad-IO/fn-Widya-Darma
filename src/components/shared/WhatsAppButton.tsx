@@ -33,9 +33,13 @@ export function WhatsAppSymbol({
 export default function WhatsAppButton({
   floating = false,
   className,
+  href = schoolContact.whatsappUrl,
+  label = floating ? "WhatsApp" : "Tanya melalui WhatsApp",
 }: {
   floating?: boolean;
   className?: string;
+  href?: string;
+  label?: string;
 }) {
   const styling = cn(
     "rounded-xl",
@@ -46,13 +50,13 @@ export default function WhatsAppButton({
   const content = (
     <>
       <WhatsAppSymbol />
-      <span>{floating ? "WhatsApp" : "Tanya melalui WhatsApp"}</span>
+      <span>{label}</span>
     </>
   );
   return (
     <Button asChild className={styling}>
       <a
-        href={schoolContact.whatsappUrl}
+        href={href}
         target="_blank"
         rel="noopener noreferrer"
       >

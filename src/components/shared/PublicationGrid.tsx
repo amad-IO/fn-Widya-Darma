@@ -14,25 +14,41 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { publicationCategories, type PublicationCategory } from "@/lib/school";
 import { cn } from "@/lib/utils";
+import type { CmsContent } from "@/lib/site-content";
+import { publicText } from "@/lib/site-content-public";
 
 export default function PublicationGrid({
   preview = false,
   showFilters = false,
   limit,
+  content = {},
+  featuredSlugs,
+  base = "/publikasi",
+  searchable = false,
 }: {
   preview?: boolean;
   showFilters?: boolean;
   limit?: number;
+  content?: CmsContent;
+  featuredSlugs?: string[];
+  base?: string;
+  searchable?: boolean;
 }) {
+  const t = (key: string) => publicText(content, `publikasi.${key}`);
+  const categoryLabel = (name: string) => t(`category.${name.replaceAll(" ", "_")}`) || name;
   const [category, setCategory] = useState<PublicationCategory | "Semua">(
     "Semua",
   );
+  const [query, setQuery] = useState("");
   const reduced = useReducedMotion();
   const { items, loading, error, reload } = usePublicGallery();
-  const ordered =
-    category === "Semua"
-      ? items
-      : items.filter((item) => item.category === category);
+  const search = query.trim().toLocaleLowerCase("id");
+  const matching = items.filter((item) =>
+    (category === "Semua" || item.category === category) &&
+    (!search || [item.title, item.excerpt].some((text) => text.toLocaleLowerCase("id").includes(search))),
+  );
+  const featured = featuredSlugs?.flatMap((slug) => matching.filter((item) => item.slug === slug)) ?? [];
+  const ordered = [...new Set([...featured, ...matching])];
   const count = limit ?? (preview ? 3 : showFilters ? ordered.length : 6);
   const visible = ordered.slice(0, count);
 
@@ -57,10 +73,20 @@ export default function PublicationGrid({
                   : "border-blue-100 bg-white/70 text-muted hover:border-primary hover:text-primary",
               )}
             >
-              {item}
+              {item === "Semua" ? t("list.all") : categoryLabel(item)}
             </button>
           ))}
         </div>
+      )}
+      {searchable && (
+        <input
+          type="search"
+          aria-label={t("list.search")}
+          placeholder={t("list.search")}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="field mb-8 max-w-sm"
+        />
       )}
       <p className="sr-only" aria-live="polite">
         {visible.length} konten ditampilkan
@@ -68,7 +94,7 @@ export default function PublicationGrid({
       </p>
       {loading && (
         <p role="status" className="py-10 text-center text-sm text-muted">
-          Memuat publikasi…
+          {t("list.loading")}
         </p>
       )}
       {error && (
@@ -76,20 +102,28 @@ export default function PublicationGrid({
           role="alert"
           className="rounded-2xl bg-slate-50 p-6 text-center text-sm text-muted"
         >
-          <p>Publikasi belum dapat dimuat.</p>
+          <p>{t("list.error")}</p>
           <button
             type="button"
             onClick={reload}
             className="mt-3 font-semibold text-primary"
           >
-            Coba lagi
+            {t("list.retry")}
           </button>
         </div>
       )}
       {!loading && !error && !visible.length && (
-        <p className="py-10 text-center text-sm text-muted">
-          Belum ada publikasi untuk kategori ini.
-        </p>
+        <div className="py-10 text-center text-sm text-muted">
+          <p>{t("list.empty")}</p>
+          {(query || category !== "Semua") && (
+            <button type="button" className="mt-3 text-primary underline" onClick={() => {
+              setQuery("");
+              setCategory("Semua");
+            }}>
+              {t("list.reset")}
+            </button>
+          )}
+        </div>
       )}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item, index) => (
@@ -118,14 +152,15 @@ export default function PublicationGrid({
             }}
           >
             <Link
-              href={`/publikasi/${item.slug}`}
-              aria-label={`${item.category}: ${item.title}`}
+              href={`${base}/${encodeURIComponent(item.slug)}`}
+              aria-label={`${categoryLabel(item.category)}: ${item.title}`}
               className="group flex h-full flex-col rounded-3xl bg-white p-3.5 shadow-sm shadow-blue-950/5 transition duration-500 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-blue-950/10"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-blue-50">
                 <Image
                   src={item.image}
                   alt={`${item.title} — kategori ${item.category}`}
+                  unoptimized={item.image.startsWith("/api/media") || /^https?:/.test(item.image)}
                   fill
                   sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
                   className="scale-[1.04] object-cover transition-transform duration-500 ease-out group-hover:scale-100"
@@ -135,7 +170,7 @@ export default function PublicationGrid({
                 <div>
                   <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] text-muted">
                     <span className="font-semibold uppercase tracking-wider text-primary">
-                      {item.category}
+                      {categoryLabel(item.category)}
                     </span>
                     {item.activityDate && <span>{item.activityDate}</span>}
                   </div>
@@ -176,6 +211,8 @@ export function PublicationMosaic({
   draggedPosition,
   onArrangeDragStart,
   onArrangeDrop,
+  photoIds,
+  photoOverrides,
 }: {
   slots?: CollageSlot[];
   text?: CollageText;
@@ -186,10 +223,12 @@ export function PublicationMosaic({
   draggedPosition?: number | null;
   onArrangeDragStart?: (position: number) => void;
   onArrangeDrop?: (position: number) => void;
+  photoIds?: string[];
+  photoOverrides?: { slot: number; image: string; alt: string; position: string }[];
 }) {
-  const { slots: remoteSlots } = useCollage(!suppliedSlots);
+  const { slots: remoteSlots } = useCollage(!suppliedSlots, photoIds);
   const slots = suppliedSlots || remoteSlots;
-  const positionFor = (slot: CollageSlot) => slot.collageOrder ?? slot.id + 1;
+  const positionFor = (slot: CollageSlot) => (suppliedSlots ? slot.collageOrder : undefined) ?? slot.id + 1;
   const text = suppliedText || defaultCollageText;
   const reduced = useReducedMotion();
   const mobileShapes = [
@@ -273,11 +312,13 @@ export function PublicationMosaic({
             {lane.items.map((itemIndex, photoIndex) => {
               const position = itemIndex + 1;
               const slot = slots.find((item) => positionFor(item) === position);
+              const override = photoOverrides?.find((photo) => photo.slot === position);
+              const image = override?.image || slot?.image;
               const hasPhotoAfter = slots.some(
                 (item) => positionFor(item) > position,
-              );
-              if (!slot && !showEmptySlots && !hasPhotoAfter) return null;
-              const isEmpty = !slot;
+              ) || photoOverrides?.some((photo) => photo.slot > position && photo.image);
+              if (!image && !showEmptySlots && !hasPhotoAfter) return null;
+              const isEmpty = !image;
               const cropClass = [
                 "object-[50%_50%]",
                 "object-[35%_50%]",
@@ -329,11 +370,12 @@ export function PublicationMosaic({
                     }}
                     onDrop={() => onArrangeDrop?.(position)}
                   >
-                    {slot?.image ? (
+                    {image ? (
                       <Image
-                        src={slot.image}
-                        alt={slot.caption || `Foto dokumentasi sekolah ${position}`}
-                        unoptimized={slot.image.startsWith("/api/media")}
+                        src={image}
+                        alt={override?.alt || slot?.caption || `Foto dokumentasi sekolah ${position}`}
+                        unoptimized={image.startsWith("/api/media") || /^https?:/.test(image)}
+                        style={override?.position ? { objectPosition: override.position } : undefined}
                         fill
                         sizes={
                           compact

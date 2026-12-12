@@ -1,15 +1,10 @@
-import PageHeader from "@/components/shared/PageHeader";
-import ArticleList from "@/components/shared/ArticleList";
-export const revalidate = 1800;
-export default function KegiatanPage() {
-  return (
-    <>
-      <PageHeader title="Lorem ipsum, dolor" label="Dolor / Sit amet" />
-      <section className="panel -mt-12 bg-white">
-        <div className="container-width">
-          <ArticleList base="/kegiatan" />
-        </div>
-      </section>
-    </>
-  );
+import PublicationArchive from "@/components/shared/PublicationArchive";
+import { sitePageMetadata } from "@/lib/site-content-server";
+
+export function generateMetadata() {
+  return sitePageMetadata("kegiatan", "Kegiatan");
+}
+
+export default function Page() {
+  return <PublicationArchive page="kegiatan" />;
 }

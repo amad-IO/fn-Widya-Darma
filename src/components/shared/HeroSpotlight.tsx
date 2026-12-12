@@ -4,7 +4,15 @@ import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion, useSpring } from "framer-motion";
 
-export default function HeroSpotlight({ children }: { children: ReactNode }) {
+export default function HeroSpotlight({
+  children,
+  background,
+  unoptimized,
+}: {
+  children: ReactNode;
+  background: { src: string; position: string };
+  unoptimized: boolean;
+}) {
   const gradientId = `hero-glow-${useId()}`;
   const active = useRef(false);
   const reducedMotion = useReducedMotion();
@@ -48,12 +56,14 @@ export default function HeroSpotlight({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute inset-0 -z-20"
       >
         <Image
-          src="/images/14.webp"
+          src={background.src}
           alt=""
+          unoptimized={unoptimized}
+          style={{ objectPosition: background.position }}
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center grayscale opacity-45 contrast-105"
+          className="object-cover grayscale opacity-45 contrast-105"
         />
         {/* Lapisan abu-abu putih transparan + gradasi halus menyatu ke section bawah */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#f6f7f9]/55 via-white/50 to-[#f6f7f9]/95" />

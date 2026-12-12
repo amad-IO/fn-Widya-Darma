@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Teacher } from "@/types/teacher";
+import type { Teacher, TeacherStatus } from "@/types/teacher";
 import AdminIcon from "./AdminIcon";
 
 interface AdminTeacherModalProps {
@@ -11,7 +11,8 @@ interface AdminTeacherModalProps {
   initialData?: Teacher | null;
 }
 
-const DEFAULT_IMAGE = "/images/teachers/teacher-1.jpg";
+const DEFAULT_IMAGE = "/images/staff-placeholder.svg";
+const teacherStatuses: TeacherStatus[] = ["Guru Tetap", "Guru Honorer", "Aktif", "Cuti"];
 
 export default function AdminTeacherModal({
   isOpen,
@@ -23,6 +24,10 @@ export default function AdminTeacherModal({
   const [description, setDescription] = useState("");
   const [education, setEducation] = useState("");
   const [subject, setSubject] = useState("");
+  const [code, setCode] = useState("");
+  const [role, setRole] = useState("");
+  const [status, setStatus] = useState<TeacherStatus>("Guru Tetap");
+  const [order, setOrder] = useState("");
   const [image, setImage] = useState(DEFAULT_IMAGE);
   const [imageFile, setImageFile] = useState<File | undefined>();
   const [isSaving, setIsSaving] = useState(false);
@@ -33,7 +38,7 @@ export default function AdminTeacherModal({
     if (initialData) {
       setName(initialData.name || "");
       setDescription(initialData.bio || "");
-      setEducation(initialData.education?.[0] || "");
+      setEducation(initialData.education?.join("\n") || "");
       setSubject(initialData.subject || "");
       setImage(initialData.image || DEFAULT_IMAGE);
     } else {
@@ -43,6 +48,10 @@ export default function AdminTeacherModal({
       setSubject("");
       setImage(DEFAULT_IMAGE);
     }
+    setCode(initialData?.code || "");
+    setRole(initialData?.role || "");
+    setStatus(initialData?.status || "Guru Tetap");
+    setOrder(initialData?.order?.toString() || "");
     setImageFile(undefined);
     setIsSaving(false);
     setErrors({});
@@ -89,13 +98,14 @@ export default function AdminTeacherModal({
           name: name.trim(),
           subject: subject.trim() || "-",
           bio: description.trim() || undefined,
-          education: education.trim() ? [education.trim()] : undefined,
+          education: education.split("\n").map((line) => line.trim()).filter(Boolean),
+          code: code.trim() || undefined,
           image: image || DEFAULT_IMAGE,
-          role: initialData?.role || "Guru Mata Pelajaran",
+          role: role.trim() || "Guru Mata Pelajaran",
           category: initialData?.category || "Lainnya",
           email: initialData?.email || "-",
-          status: initialData?.status || "Guru Tetap",
-          order: initialData?.order || Date.now(),
+          status,
+          order: order === "" ? undefined : Number(order),
         },
         imageFile,
       );
@@ -157,7 +167,7 @@ export default function AdminTeacherModal({
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Mata pelajaran
+              Mata pelajaran (data internal)
             </label>
             <input
               type="text"
@@ -166,6 +176,27 @@ export default function AdminTeacherModal({
               placeholder="Contoh: Informatika"
               className={inputClass}
             />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 text-xs font-semibold text-slate-700">
+              Kode guru
+              <input value={code} maxLength={20} onChange={(event) => setCode(event.target.value)} className={inputClass} />
+            </label>
+            <div className="space-y-1 text-xs font-semibold text-slate-700">
+              <label htmlFor="teacher-status">Status guru</label>
+              <select id="teacher-status" value={status} onChange={(event) => setStatus(event.target.value as TeacherStatus)} className={inputClass}>
+                {Array.from(new Set([...teacherStatuses, status])).map((option) => <option key={option}>{option}</option>)}
+              </select>
+            </div>
+            <label className="space-y-1 text-xs font-semibold text-slate-700">
+              Jabatan pada kartu pratinjau
+              <input value={role} maxLength={255} onChange={(event) => setRole(event.target.value)} className={inputClass} />
+            </label>
+            <label className="space-y-1 text-xs font-semibold text-slate-700">
+              Urutan tampil
+              <input type="number" min={0} value={order} onChange={(event) => setOrder(event.target.value)} className={inputClass} />
+            </label>
           </div>
 
           <div>
@@ -183,10 +214,10 @@ export default function AdminTeacherModal({
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Pendidikan S1
+              Pendidikan (entri pertama tampil di kartu publik)
             </label>
-            <input
-              type="text"
+            <textarea
+              rows={2}
               value={education}
               onChange={(event) => setEducation(event.target.value)}
               placeholder="Contoh: S1 Pendidikan Informatika — Universitas Indonesia"
@@ -241,7 +272,7 @@ export default function AdminTeacherModal({
                   {description || "Deskripsi singkat guru"}
                 </p>
                 <p className="mt-2 truncate text-xs text-slate-500">
-                  {education || "Pendidikan S1"}
+                  {education.split("\n")[0] || "Pendidikan"}
                 </p>
               </div>
             </div>

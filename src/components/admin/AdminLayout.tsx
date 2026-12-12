@@ -3,10 +3,13 @@
 import type { ReactNode, RefObject } from "react";
 import type { AdminSection } from "@/lib/admin-preview";
 import { adminTheme } from "@/lib/admin-theme";
+import SchoolLogo from "@/components/shared/SchoolLogo";
 import AdminIcon from "./AdminIcon";
 import AdminSidebar from "./AdminSidebar";
 
 interface AdminLayoutProps {
+  schoolName: string;
+  schoolLogo: string;
   children: ReactNode;
   section: AdminSection;
   galleryCount: number;
@@ -20,6 +23,8 @@ interface AdminLayoutProps {
 }
 
 export default function AdminLayout({
+  schoolName,
+  schoolLogo,
   children,
   section,
   galleryCount,
@@ -94,11 +99,9 @@ export default function AdminLayout({
           )}
 
           <div className="flex flex-col items-center justify-center pb-1 pt-2 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-blue-100 bg-white text-primary shadow-sm">
-              <AdminIcon name="school" className="h-7 w-7" />
-            </div>
+            <SchoolLogo size={56} src={schoolLogo} />
             <p className="mt-2 text-sm font-bold tracking-[0.18em] text-primary">
-              SMA WIDYA DARMA
+              {schoolName.toUpperCase()}
             </p>
           </div>
 

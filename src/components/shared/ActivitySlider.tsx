@@ -4,8 +4,10 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 export default function ActivitySlider({
   photos,
+  labels,
 }: {
   photos: { src: string; alt: string }[];
+  labels?: { section: string; previous: string; next: string };
 }) {
   const [active, setActive] = useState(0);
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -14,7 +16,7 @@ export default function ActivitySlider({
   if (!photos.length) return null;
   return (
     <section
-      aria-label="Foto kegiatan"
+      aria-label={labels?.section ?? "Foto kegiatan"}
       aria-roledescription="carousel"
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -43,6 +45,7 @@ export default function ActivitySlider({
             src={photos[active].src}
             alt={photos[active].alt}
             fill
+            unoptimized={photos[active].src.startsWith("/api/media") || /^https?:/.test(photos[active].src)}
             sizes="(max-width: 1024px) 90vw, 960px"
             className="object-contain"
           />
@@ -51,7 +54,7 @@ export default function ActivitySlider({
           <>
             <button
               type="button"
-              aria-label="Foto sebelumnya"
+              aria-label={labels?.previous ?? "Foto sebelumnya"}
               onClick={() => move(-1)}
               className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 shadow hover:bg-white"
             >
@@ -59,7 +62,7 @@ export default function ActivitySlider({
             </button>
             <button
               type="button"
-              aria-label="Foto berikutnya"
+              aria-label={labels?.next ?? "Foto berikutnya"}
               onClick={() => move(1)}
               className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 shadow hover:bg-white"
             >
@@ -93,6 +96,7 @@ export default function ActivitySlider({
                 src={photo.src}
                 alt=""
                 fill
+                unoptimized={photo.src.startsWith("/api/media") || /^https?:/.test(photo.src)}
                 sizes="80px"
                 className="object-cover"
               />

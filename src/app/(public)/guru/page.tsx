@@ -3,10 +3,14 @@ import Link from "next/link";
 import Reveal from "@/components/shared/Reveal";
 import type { Staff } from "@/lib/school";
 import { getPublicTeachers } from "@/lib/public-teachers";
+import { coreImage, coreMediaPath, coreTemplate, coreText, coreUnoptimized } from "@/lib/site-content-core";
+import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 
-export const metadata = { title: "Daftar Guru" };
+export function generateMetadata() {
+  return sitePageMetadata("guru", "Profil Guru");
+}
 
-function StaffDirectoryCard({ person }: { person: Staff }) {
+function StaffDirectoryCard({ person, codeLabel }: { person: Staff; codeLabel: string }) {
   const isTendik =
     person.badge?.toLowerCase().includes("tenaga kependidikan") ||
     person.role.toLowerCase().includes("sarana");
@@ -21,7 +25,7 @@ function StaffDirectoryCard({ person }: { person: Staff }) {
             alt={`${person.name} — ${person.role}`}
             fill
             sizes="144px"
-            unoptimized={person.image.startsWith("/api/media?")}
+            unoptimized={coreUnoptimized(person.image)}
             className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-105"
           />
         </div>
@@ -43,41 +47,46 @@ function StaffDirectoryCard({ person }: { person: Staff }) {
         </div>
       </div>
 
-      {/* Kolom Kanan: Bidang Studi, Alumni & Pengalaman Karir */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between border-l border-slate-100 pl-4">
-        <div>
-          <p className="text-xs font-semibold text-primary">
-            {person.department ?? person.role}
+      <div className="min-w-0 flex-1 border-l border-slate-100 pl-4">
+        {person.code && (
+          <p className="text-[11px] font-semibold text-ink/85 sm:text-xs">
+            {codeLabel} {person.code}
           </p>
-
-          <p className="mt-2 text-[11px] font-semibold text-ink/85 sm:text-xs">
-            Kode guru {person.code}
+        )}
+        {person.alumni && (
+          <p className="text-xs text-ink/85 [&:not(:first-child)]:mt-2">
+            {person.alumni}
           </p>
-          {person.alumni && (
-            <p className="mt-2 text-xs text-ink/85">{person.alumni}</p>
-          )}
-          {person.experience && (
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">{person.experience}</p>
-          )}
-        </div>
+        )}
+        {person.experience && (
+          <p className="text-xs leading-relaxed text-muted [&:not(:first-child)]:mt-1.5">
+            {person.experience}
+          </p>
+        )}
       </div>
     </article>
   );
 }
 
 export default async function TeachersPage() {
-  const teachers = await getPublicTeachers();
+  const [content, teachers] = await Promise.all([getSiteContent(), getPublicTeachers()]);
+  const photo = coreImage(content, "teachers.hero.photo");
+  const fallbackPhoto = coreMediaPath(content, "teachers.fallbackPhoto");
+  const codeLabel = coreText(content, "teachers.directory.code");
+  const school = coreText(content, "school.name");
   return (
     <>
       {/* HERO — Profil Guru dengan Background Image Full */}
       <section className="relative isolate flex min-h-svh flex-col justify-between overflow-hidden bg-[#062f4d] pb-20 pt-28 text-white sm:pb-24 sm:pt-32">
         <Image
-          src="/images/50.webp"
-          alt="Pendidik dan tenaga kependidikan SMA Widya Darma"
+          src={photo.src}
+          alt={photo.alt}
           fill
           priority
+          unoptimized={coreUnoptimized(photo.src)}
+          style={{ objectPosition: photo.position }}
           sizes="100vw"
-          className="-z-20 object-cover object-top"
+          className="-z-20 object-cover"
         />
         {/* Overlay gelap netral agar teks tetap terbaca jelas */}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/40" />
@@ -86,10 +95,10 @@ export default async function TeachersPage() {
           {/* Breadcrumb: Beranda / Profil Guru */}
           <div className="flex items-center gap-3 text-xs font-medium text-white/80">
             <Link href="/" className="transition hover:text-white">
-              Beranda
+              {coreText(content, "teachers.breadcrumbHome")}
             </Link>
             <span>/</span>
-            <span className="text-white">Profil Guru</span>
+            <span className="text-white">{coreText(content, "teachers.breadcrumbPage")}</span>
           </div>
 
           {/* Konten Judul Hero dengan koreografi animasi berbeda di tiap elemen */}
@@ -100,28 +109,19 @@ export default async function TeachersPage() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-300 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-300" />
               </span>
-              Direktori Guru
+              {coreText(content, "teachers.hero.label")}
             </div>
 
             {/* 2. Heading: Staggered Word Mask Slide-Up + 3. Highlight Shimmer & Underline Draw */}
             <h1 className="mt-5 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
               <span className="block">
-                <span className="inline-block overflow-hidden align-bottom pb-1">
-                  <span
-                    className="hero-anim-word inline-block"
-                    style={{ animationDelay: "0.12s" }}
-                  >
-                    Pendidik
+                {coreText(content, "teachers.hero.line1").trim().split(/\s+/).filter(Boolean).map((word, index) => (
+                  <span key={index} className="mr-[.25em] inline-block overflow-hidden align-bottom pb-1 last:mr-0">
+                    <span className="hero-anim-word inline-block" style={{ animationDelay: `${0.12 * (index + 1)}s` }}>
+                      {word}
+                    </span>{" "}
                   </span>
-                </span>{" "}
-                <span className="inline-block overflow-hidden align-bottom pb-1">
-                  <span
-                    className="hero-anim-word inline-block"
-                    style={{ animationDelay: "0.24s" }}
-                  >
-                    berdedikasi,
-                  </span>
-                </span>
+                ))}
               </span>
 
               <span className="block">
@@ -130,13 +130,13 @@ export default async function TeachersPage() {
                     className="hero-anim-word inline-block"
                     style={{ animationDelay: "0.36s" }}
                   >
-                    membimbing
+                    {coreText(content, "teachers.hero.line2")}
                   </span>
                 </span>
               </span>
 
               <span className="hero-anim-highlight relative mt-1 inline-block">
-                <span className="hero-shimmer-text">generasi berprestasi</span>
+                <span className="hero-shimmer-text">{coreText(content, "teachers.hero.accent")}</span>
                 <span
                   aria-hidden="true"
                   className="hero-anim-underline pointer-events-none absolute -bottom-1.5 left-0 h-[3px] w-full rounded-full bg-gradient-to-r from-transparent via-sky-300 to-transparent"
@@ -146,7 +146,7 @@ export default async function TeachersPage() {
 
             {/* 4. Deskripsi: Blur-to-Crisp Cinematic Fade */}
             <p className="hero-anim-desc mt-5 text-sm leading-6 text-white/85 sm:text-base">
-              Mengenal {teachers.length} guru SMA Widya Darma Surabaya.
+              {coreTemplate(content, "teachers.hero.description", { jumlah: teachers.length, sekolah: school })}
             </p>
           </div>
         </div>
@@ -258,8 +258,8 @@ export default async function TeachersPage() {
       <section className="school-section py-12 sm:py-16">
         <div className="container-width">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-2xl font-semibold text-ink">Daftar Nama Guru</h2>
-            <p className="text-sm text-muted">Jumlah: {teachers.length} guru</p>
+            <h2 className="text-2xl font-semibold text-ink">{coreText(content, "teachers.directory.heading")}</h2>
+            <p className="text-sm text-muted">{coreTemplate(content, "teachers.directory.count", { jumlah: teachers.length })}</p>
           </div>
           <div className="grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
             {teachers.map((person, index) => (
@@ -268,7 +268,10 @@ export default async function TeachersPage() {
                 delay={(index % 3) * 0.05}
                 className="h-full"
               >
-                <StaffDirectoryCard person={person} />
+                <StaffDirectoryCard
+                  codeLabel={codeLabel}
+                  person={fallbackPhoto && person.image === "/images/staff-placeholder.svg" ? { ...person, image: fallbackPhoto } : person}
+                />
               </Reveal>
             ))}
           </div>
