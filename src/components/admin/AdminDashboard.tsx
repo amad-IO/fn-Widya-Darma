@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import AdminLayout from "./AdminLayout";
 import AdminGalleryModal from "./AdminGalleryModal";
 import AdminGalleryDetailModal from "./AdminGalleryDetailModal";
@@ -15,35 +15,21 @@ import AdminGallerySection, {
 } from "./AdminGallerySection";
 import SaveFeedback from "./SaveFeedback";
 import type { SaveStage } from "@/lib/gallery-api";
-import AdminSiteContent, { type ContentArea } from "./AdminSiteContent";
-import AdminKnowledgeBase from "./AdminKnowledgeBase";
+import AdminSpmbSection from "./AdminSpmbSection";
 import TeacherDetailModal from "@/components/shared/TeacherDetailModal";
 import { GalleryActivity } from "@/types/gallery";
 import { Teacher } from "@/types/teacher";
-import { adminNavigation, type AdminSection } from "@/lib/admin-preview";
-import { updateAdminLocation } from "@/lib/admin-location";
+import { type AdminSection } from "@/lib/admin-preview";
 import { useAdminGallery } from "@/hooks/admin/useAdminGallery";
 import { useAdminNotice } from "@/hooks/admin/useAdminNotice";
 import { useAdminTeachers } from "@/hooks/admin/useAdminTeachers";
 import { useAdminDashboardStats } from "@/hooks/admin/useAdminDashboardStats";
 import { validateAdminSession } from "@/lib/admin-auth";
 
-const contentAreas: Partial<Record<AdminSection, readonly ContentArea[]>> = {
-  beranda: ["home"],
-  profil: ["profile", "additional"],
-  guru: ["teachers"],
-  spmb: ["spmb"],
-  galeri: ["publications"],
-  "tanya-ai": ["chat"],
-  kontak: ["shared"],
-};
-
-export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName: string; schoolLogo: string }) {
+export default function AdminDashboard() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [isSessionChecked, setIsSessionChecked] = useState(false);
-  const section = adminNavigation.find((item) => item.id === searchParams.get("menu"))?.id ?? "dashboard";
-  const showPageEditor = searchParams.get("tampilan") === "halaman";
+  const [section, setSection] = useState<AdminSection>("dashboard");
   const { notice, setNotice, clearNotice } = useAdminNotice();
 
   const {
@@ -83,15 +69,7 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
   }, [router]);
 
   function navigate(next: AdminSection) {
-    if (next !== section) {
-      updateAdminLocation({
-        menu: next === "dashboard" ? null : next,
-        tampilan: null,
-        area: null,
-        bagian: null,
-        kartu: null,
-      });
-    }
+    setSection(next);
     setNotice("");
     mobileDialogRef.current?.close();
   }
@@ -121,25 +99,12 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
     setNotice(
       editingGalleryActivity
         ? "Publikasi galeri berhasil diperbarui."
-        : saved.status === "Draf"
-          ? "Draf publikasi berhasil disimpan."
-          : "Publikasi galeri baru berhasil dipublikasikan.",
+        : "Publikasi galeri baru berhasil dipublikasikan.",
     );
   };
 
   const { teachers, isLoading: isTeachersLoading, error: teachersError, saveTeacher, removeTeacher } =
     useAdminTeachers();
-  const teacherChoices = teachers.map((teacher) => ({ value: teacher.id, label: teacher.name }));
-  const publishedActivities = galleryActivities.filter((activity) => activity.status === "Terbit");
-  const galleryPhotoChoices = publishedActivities.flatMap((activity) => activity.photos
-    .filter((photo) => /^\d+$/.test(photo.id))
-    .map((photo) => ({ value: photo.id, label: `${activity.title} — ${photo.caption || `Foto ${photo.order}`}` })));
-  const contentChoices = {
-    "home.staff.featured": teacherChoices,
-    "profile.staff.featured": teacherChoices,
-    "home.publications.featured": publishedActivities.map((activity) => ({ value: activity.slug, label: activity.title })),
-    "publikasi.collage.photoIds": galleryPhotoChoices,
-  };
   const { stats: dashboardStats } = useAdminDashboardStats();
   const [isTeacherModalOpen, setIsTeacherModalOpen] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
@@ -195,13 +160,8 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
     );
   }
 
-  const areas = contentAreas[section];
-  const hasDataView = section === "guru" || section === "galeri";
-
   return (
     <AdminLayout
-      schoolName={schoolName}
-      schoolLogo={schoolLogo}
       section={section}
       galleryCount={galleryActivities.length}
       teachersCount={teachers.length}
@@ -216,26 +176,6 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
       }}
       onClearNotice={clearNotice}
     >
-      {hasDataView && (
-        <div role="group" aria-label="Tampilan pengelolaan" className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            aria-pressed={!showPageEditor}
-            onClick={() => updateAdminLocation({ tampilan: null })}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white"
-          >
-            {section === "guru" ? "Data Guru" : "Artikel & Foto"}
-          </button>
-          <button
-            type="button"
-            aria-pressed={showPageEditor}
-            onClick={() => updateAdminLocation({ tampilan: "halaman" })}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white"
-          >
-            Tampilan Halaman
-          </button>
-        </div>
-      )}
       {section === "dashboard" ? (
         <AdminOverview
           teachers={teachers}
@@ -243,7 +183,7 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
           dashboardStats={dashboardStats}
           onNavigate={navigate}
         />
-      ) : section === "galeri" && !showPageEditor ? (
+      ) : section === "galeri" ? (
         <>
           {galleryLoading && (
             <SaveFeedback
@@ -272,7 +212,7 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
             onTabChange={setGalleryTab}
           />
         </>
-      ) : section === "guru" && !showPageEditor ? (
+      ) : section === "guru" ? (
         <AdminTeacherTable
           teachers={teachers}
           isLoading={isTeachersLoading}
@@ -282,22 +222,20 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
           onDelete={handleDeleteTeacher}
           onViewDetail={(t) => setViewingTeacher(t)}
         />
-      ) : section === "kelas" ? (
+      ) : section === "spmb" ? (
+        <AdminSpmbSection onNotify={(msg) => setNotice(msg)} />
+      ) : section === "kelas" || section === "pengaturan" ? (
         <section className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-xs">
-          <h2 className="text-lg font-bold text-slate-900">Kelas</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Menu pengelolaan kelas akan tersedia di sini.</p>
+          <h2 className="text-lg font-bold text-slate-900">
+            {section === "kelas" ? "Kelas" : "Pengaturan"}
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+            {section === "kelas"
+              ? "Menu pengelolaan kelas akan tersedia di sini."
+              : "Menu pengaturan administrasi akan tersedia di sini."}
+          </p>
         </section>
       ) : null}
-      {areas && (
-        <div hidden={hasDataView && !showPageEditor}>
-          <AdminSiteContent
-            areaIds={areas}
-            choices={contentChoices}
-            canImportAdmission={section === "spmb"}
-            knowledgeBase={section === "tanya-ai" ? <AdminKnowledgeBase /> : undefined}
-          />
-        </div>
-      )}
 
       {/* Admin Gallery Modal */}
       <AdminGalleryModal

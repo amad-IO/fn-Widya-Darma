@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { adminApi } from "@/lib/admin-api";
-import { fetchAll } from "@/lib/gallery-api";
 import type { Teacher, TeacherCategory, TeacherStatus } from "@/types/teacher";
 
 type TeacherRecord = {
@@ -25,7 +24,9 @@ type TeacherRecord = {
   sort_order?: number | null;
 };
 
-const DEFAULT_IMAGE = "/images/staff-placeholder.svg";
+type PaginatedTeachers = { data: TeacherRecord[] };
+
+const DEFAULT_IMAGE = "/images/teachers/teacher-1.jpg";
 
 function backendImageUrl(image?: string | null) {
   if (!image) return undefined;
@@ -53,7 +54,7 @@ function asTeacher(record: TeacherRecord, fallbackImage?: string): Teacher {
     education: record.education || undefined,
     bio: record.bio || undefined,
     status: (record.status || "Guru Tetap") as TeacherStatus,
-    order: record.sort_order ?? undefined,
+    order: record.sort_order || undefined,
   };
 }
 
@@ -68,21 +69,26 @@ function generatedEmail(teacher: Teacher) {
   return `${slug || "guru"}.${Date.now()}@widyadarma.sch.id`;
 }
 
-function teacherPayload(teacher: Teacher, imagePath: string | undefined, isUpdate: boolean) {
-  const email = teacher.email && teacher.email !== "-" ? teacher.email : undefined;
-  return {
-    name: teacher.name,
-    email: email ?? (isUpdate ? undefined : generatedEmail(teacher)),
-    code: teacher.code || null,
-    subject: teacher.subject || null,
-    bio: teacher.bio || null,
-    role: teacher.role,
-    category: teacher.category,
-    status: teacher.status,
-    sort_order: teacher.order ?? 1,
-    education: teacher.education ?? [],
-    image: imagePath,
-  };
+function teacherFormData(teacher: Teacher, imagePath?: string, isUpdate = false) {
+  const formData = new FormData();
+  if (isUpdate) formData.set("_method", "PUT");
+
+  formData.set("name", teacher.name);
+  formData.set(
+    "email",
+    teacher.email && teacher.email !== "-" ? teacher.email : generatedEmail(teacher),
+  );
+  formData.set("subject", teacher.subject || "");
+  formData.set("bio", teacher.bio || "");
+  formData.set("role", teacher.role || "Guru Mata Pelajaran");
+  formData.set("category", teacher.category || "Lainnya");
+  formData.set("status", teacher.status || "Guru Tetap");
+  formData.set("sort_order", String(teacher.order || 1));
+
+  if (teacher.education?.[0]) formData.append("education[]", teacher.education[0]);
+  if (imagePath) formData.set("image", imagePath);
+
+  return formData;
 }
 
 async function uploadTeacherImage(imageFile: File) {
@@ -107,8 +113,8 @@ export function useAdminTeachers() {
     setIsLoading(true);
     setError("");
     try {
-      const records = await fetchAll<TeacherRecord>("/api/admin/teachers");
-      setTeachers(records.map((teacher) => asTeacher(teacher)));
+      const response = await adminApi<PaginatedTeachers>("/teachers?per_page=100");
+      setTeachers(response.data.map((teacher) => asTeacher(teacher)));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Data guru gagal dimuat.");
     } finally {
@@ -127,9 +133,9 @@ export function useAdminTeachers() {
       const response = await adminApi<TeacherRecord>(
         isUpdate ? `/teachers/${teacher.id}` : "/teachers",
         {
-          method: isUpdate ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(teacherPayload(teacher, imagePath, isUpdate)),
+          // Laravel menerima multipart update lewat POST + _method=PUT.
+          method: "POST",
+          body: teacherFormData(teacher, imagePath, isUpdate),
         },
       );
       const savedTeacher = asTeacher(

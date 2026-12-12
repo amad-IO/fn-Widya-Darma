@@ -6,8 +6,10 @@ import SaveFeedback from "./SaveFeedback";
 import CropPreview from "./CropPreview";
 import { saveStageLabels, type SaveStage } from "@/lib/gallery-api";
 import { GalleryActivity, GalleryPhoto, CropConfig } from "@/types/gallery";
-import { galleryCategories } from "@/lib/gallery-categories";
-import { publicationCategories } from "@/lib/school";
+import {
+  galleryCategories,
+  normalizeGalleryCategory,
+} from "@/lib/gallery-categories";
 
 interface AdminGalleryModalProps {
   isOpen: boolean;
@@ -21,7 +23,7 @@ interface AdminGalleryModalProps {
   initialCategory?: string;
 }
 
-const DEFAULT_CATEGORIES = Array.from(new Set([...galleryCategories, ...publicationCategories]));
+const DEFAULT_CATEGORIES = galleryCategories;
 
 const INDONESIAN_MONTHS = [
   "Januari",
@@ -86,7 +88,6 @@ export default function AdminGalleryModal({
   const busy = ["preparing", "uploading", "saving"].includes(saveStage);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
-  const [excerpt, setExcerpt] = useState("");
   const [date, setDate] = useState("");
   const [authorName, setAuthorName] = useState(""); // MANDATORY field
   const [category, setCategory] = useState("Galeri Kegiatan");
@@ -139,10 +140,9 @@ export default function AdminGalleryModal({
     if (initialData) {
       setTitle(initialData.title || "");
       setSlug(initialData.slug || "");
-      setExcerpt(initialData.excerpt || "");
       setDate(toDateInputValue(initialData.date || ""));
       setAuthorName(initialData.authorName || "");
-      setCategory(initialData.category || "Galeri Kegiatan");
+      setCategory(normalizeGalleryCategory(initialData.category));
       setContent(initialData.content || "");
       const sortedPhotos = [...(initialData.photos || [])].sort(
         (a, b) => a.order - b.order,
@@ -168,7 +168,6 @@ export default function AdminGalleryModal({
       // New Activity Defaults
       setTitle("");
       setSlug("");
-      setExcerpt("");
       setDate(toDateValue(new Date()));
       setAuthorName("");
       setCategory(initialCategory);
@@ -380,16 +379,6 @@ export default function AdminGalleryModal({
     }
 
     const currentCover = photos.find((p) => p.id === coverPhotoId) || photos[0];
-    const photosChanged = !initialData ||
-      currentCover?.id !== initialData.coverPhotoId ||
-      photos.length !== initialData.photos.length ||
-      photos.some((photo, index) => {
-        const original = initialData.photos[index];
-        const crop = photoCrops[photo.id];
-        return photo.id !== original?.id || photo.url !== original.url ||
-          (photo.caption || "") !== (original.caption || "") ||
-          Boolean(crop && (crop.zoom !== 1 || crop.x !== 0 || crop.y !== 0));
-      });
 
     const savedActivity: GalleryActivity = {
       backendId: initialData?.backendId,
@@ -400,8 +389,6 @@ export default function AdminGalleryModal({
       authorName: authorName.trim(), // REQUIRED authorName
       category,
       content: content.trim(),
-      excerpt: excerpt.trim(),
-      photosChanged,
       photos: photos.map((p, idx) => ({
         ...p,
         order: idx + 1,
@@ -519,7 +506,7 @@ export default function AdminGalleryModal({
                   onChange={(e) => setCategory(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
                 >
-                  {Array.from(new Set([...DEFAULT_CATEGORIES, category])).map((cat) => (
+                  {DEFAULT_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
                       {cat}
                     </option>
@@ -527,30 +514,9 @@ export default function AdminGalleryModal({
                 </select>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-xs font-semibold text-slate-700">
-                  Alamat artikel (slug)
-                  <input
-                    aria-describedby="gallery-slug-help"
-                    value={slug}
-                    maxLength={255}
-                    onChange={(event) => setSlug(event.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                  <span id="gallery-slug-help" className="mt-1 block font-normal text-slate-500">Perubahan slug mengganti tautan artikel.</span>
-                </label>
-                <div className="text-xs font-semibold text-slate-700">
-                  <label htmlFor="publication-status">Status publikasi</label>
-                  <select id="publication-status" value={status} onChange={(event) => setStatus(event.target.value as "Terbit" | "Draf")} className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm">
-                    <option>Draf</option>
-                    <option>Terbit</option>
-                  </select>
-                </div>
-              </div>
-
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  Isi artikel
+                  Caption Kegiatan
                 </label>
                 <textarea
                   rows={4}
@@ -560,18 +526,6 @@ export default function AdminGalleryModal({
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
                 />
               </div>
-
-              <label className="block text-xs font-semibold text-slate-700">
-                Cuplikan kartu (opsional, maks. 300 karakter)
-                <textarea
-                  rows={2}
-                  maxLength={300}
-                  value={excerpt}
-                  onChange={(event) => setExcerpt(event.target.value)}
-                  placeholder="Jika kosong, kartu memakai awal artikel."
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                />
-              </label>
 
               <section className="border-t border-slate-200 pt-5">
                 <div className="mb-3 flex items-center justify-between gap-3">
@@ -630,14 +584,9 @@ export default function AdminGalleryModal({
                               />
                             </div>
                             <div className="min-w-0 truncate">
-                              <input
-                                aria-label={`Keterangan foto ${index + 1}`}
-                                value={photo.caption || ""}
-                                maxLength={255}
-                                placeholder={`Keterangan foto ${index + 1}`}
-                                onChange={(event) => setPhotos((current) => current.map((item) => item.id === photo.id ? { ...item, caption: event.target.value } : item))}
-                                className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800"
-                              />
+                              <p className="truncate text-xs font-semibold text-slate-800">
+                                {photo.caption || `Foto Kegiatan #${index + 1}`}
+                              </p>
                               <div className="mt-0.5 flex items-center gap-2">
                                 <button
                                   type="button"

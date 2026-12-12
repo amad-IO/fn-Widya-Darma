@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 
 const paths = {
   dashboard: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-  home: "m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7",
+  school: "m3 10 9-6 9 6M5 9v12h14V9M9 21v-6h6v6M9 10h.01M15 10h.01M12 4V2",
   people:
     "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75",
   calendar:

@@ -8,7 +8,7 @@ async function handle(
   const { path } = await context.params;
   const resource = path.join("/");
   if (
-    !/^(upload|documents|site-content|profile|dashboard\/(?:stats|chatbot-stats)|(?:teachers|news|galleries|spmb|knowledge-bases|extracurriculars|programs)(?:\/\d+)?)$/.test(
+    !/^(upload|dashboard\/stats|teachers(?:\/\d+)?|news(?:\/\d+)?|galleries(?:\/\d+)?)$/.test(
       resource,
     )
   ) {

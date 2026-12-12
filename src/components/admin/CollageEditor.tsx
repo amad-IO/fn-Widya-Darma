@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { PublicationMosaic } from "@/components/shared/PublicationGrid";
 import { useCollage } from "@/hooks/useCollage";
-import type { CollageSlot } from "@/lib/collage-settings";
-import { cropBlob, cropGeometry, decodePhoto } from "@/lib/image-crop";
-import { adminApi } from "@/lib/admin-api";
-import type { CmsContent } from "@/lib/site-content";
-import { collageOverrideDefaults, getPublicationCollage, publicList } from "@/lib/site-content-public";
 import {
+  type CollageSlot,
+  type CollageText,
+} from "@/lib/collage-settings";
+import { cropBlob, cropGeometry, decodePhoto } from "@/lib/image-crop";
+import {
+  apiRequest,
+  mediaUrl,
   uploadPhoto,
   saveStageLabels,
+  type GalleryRecord,
   type SaveStage,
 } from "@/lib/gallery-api";
 import type { CropConfig } from "@/types/gallery";
@@ -21,11 +24,7 @@ const buttonClass =
   "rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-60";
 
 export default function CollageEditor() {
-  const [content, setContent] = useState<CmsContent | null>(null);
-  const [contentError, setContentError] = useState("");
-  const [contentRevision, setContentRevision] = useState(0);
-  const collage = useMemo(() => getPublicationCollage(content ?? {}), [content]);
-  const { slots, loading, error, reload } = useCollage(content !== null, collage.photoIds);
+  const { slots, loading, error, reload, updateSlot, replaceSlots } = useCollage();
   const [photo, setPhoto] = useState<CollageSlot | null>(null);
   const [notice, setNotice] = useState("");
   const [arrangingSlots, setArrangingSlots] = useState<CollageSlot[] | null>(null);
@@ -33,26 +32,7 @@ export default function CollageEditor() {
   const [arrangeStage, setArrangeStage] = useState<SaveStage>("idle");
   const [arrangeError, setArrangeError] = useState("");
   const isArranging = arrangingSlots !== null;
-  const visibleSlots = arrangingSlots ?? slots.map((slot) => ({ ...slot, collageOrder: slot.id + 1 }));
-  const unavailable = contentError || error;
-
-  useEffect(() => {
-    let active = true;
-    adminApi<CmsContent>("/site-content")
-      .then((data) => { if (active) setContent(data); })
-      .catch((failure: Error) => { if (active) setContentError(failure.message); });
-    return () => { active = false; };
-  }, [contentRevision]);
-
-  async function saveContent(entries: CmsContent) {
-    const next = await adminApi<CmsContent>("/site-content", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entries }),
-    });
-    setContent(next);
-    window.dispatchEvent(new Event("website-content-updated"));
-  }
+  const visibleSlots = arrangingSlots ?? slots;
 
   function movePhotoToPosition(targetPosition: number) {
     if (!arrangingSlots || draggedPosition === null || draggedPosition === targetPosition) return;
@@ -64,7 +44,7 @@ export default function CollageEditor() {
       const target = current.find(
         (slot) => (slot.collageOrder ?? slot.id + 1) === targetPosition,
       );
-      if (!source || !target || collage.photoOverrides.some((override) => override.slot === targetPosition)) return current;
+      if (!source) return current;
       return current.map((slot) => {
         if (slot === source) return { ...slot, collageOrder: targetPosition };
         if (slot === target) return { ...slot, collageOrder: draggedPosition };
@@ -84,8 +64,22 @@ export default function CollageEditor() {
           (first.collageOrder ?? first.id + 1) -
           (second.collageOrder ?? second.id + 1),
       );
-      const photoIds = ordered.map((slot) => String(slot.backendId));
-      await saveContent({ "publikasi.collage.photoIds": photoIds });
+      await Promise.all(
+        ordered.map((slot) => {
+          if (!slot.backendId) {
+            throw new Error("Salah satu foto belum tersimpan di backend.");
+          }
+          return apiRequest<GalleryRecord>(
+            `/api/admin/galleries/${slot.backendId}`,
+            {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ collage_order: slot.collageOrder }),
+            },
+          );
+        }),
+      );
+      replaceSlots(ordered);
       setArrangingSlots(null);
       setArrangeStage("idle");
       setNotice("Susunan kolase berhasil disimpan dan akan tampil sama di halaman publik.");
@@ -109,7 +103,7 @@ export default function CollageEditor() {
             Susunan ini sama dengan kolase yang muncul di halaman publik.
           </p>
         </div>
-        {slots.length > 1 && content && !loading && !unavailable && !isArranging && (
+        {slots.length > 0 && !loading && !error && !isArranging && (
           <button
             type="button"
             onClick={() => {
@@ -117,7 +111,10 @@ export default function CollageEditor() {
               setArrangeError("");
               setArrangeStage("idle");
               setArrangingSlots(
-                visibleSlots,
+                slots.map((slot, index) => ({
+                  ...slot,
+                  collageOrder: slot.collageOrder ?? index + 1,
+                })),
               );
             }}
             className="rounded-xl border border-primary px-4 py-2 text-sm font-semibold text-primary transition hover:bg-blue-50"
@@ -126,19 +123,15 @@ export default function CollageEditor() {
           </button>
         )}
       </div>
-      {(loading || (!content && !contentError)) && (
+      {loading && (
         <SaveFeedback stage="preparing" message="Memuat foto kolase…" />
       )}
-      {unavailable && (
+      {error && (
         <div className="mb-4">
-          <SaveFeedback stage="error" error={unavailable} />
+          <SaveFeedback stage="error" error={error} />
           <button
             type="button"
-            onClick={() => {
-              setContentError("");
-              setContentRevision((current) => current + 1);
-              reload();
-            }}
+            onClick={reload}
             className="mt-2 text-sm font-semibold text-primary"
           >
             Muat ulang foto
@@ -152,12 +145,8 @@ export default function CollageEditor() {
       )}
       <PublicationMosaic
         compact
-        animated={false}
         slots={visibleSlots}
-        text={collage.text}
-        photoOverrides={collage.photoOverrides}
         showEmptySlots
-        fillEmptySlots={Boolean(content && !loading)}
         draggedPosition={isArranging ? draggedPosition : undefined}
         onArrangeDragStart={
           isArranging ? (position) => setDraggedPosition(position) : undefined
@@ -166,21 +155,27 @@ export default function CollageEditor() {
           isArranging ? (position) => movePhotoToPosition(position) : undefined
         }
         onEditPhoto={
-          content && !loading && !isArranging
+          !loading && !error && !isArranging
             ? (slot) => {
+                if (!slot.backendId) return;
                 setNotice("");
                 setPhoto(slot);
               }
             : undefined
         }
       />
+      {!loading && !error && !slots.length && (
+        <p className="mt-5 text-center text-sm text-slate-500">
+          Unggah foto melalui publikasi kegiatan terlebih dahulu. Foto yang tersimpan akan otomatis muncul sebagai slot kolase di sini.
+        </p>
+      )}
       {isArranging && arrangingSlots && (
         <section className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/50 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="font-semibold text-slate-900">Urutan slot kolase</h4>
               <p className="mt-1 text-sm text-slate-500">
-                Seret foto publikasi ke foto publikasi lainnya. Foto yang dipasang khusus per slot dapat diganti lewat tombol edit.
+                Seret foto langsung ke kotak kolase di atas, termasuk kotak yang masih kosong.
               </p>
             </div>
             <span className="text-xs font-medium text-primary">{arrangingSlots.length} foto</span>
@@ -215,15 +210,8 @@ export default function CollageEditor() {
           key={photo.id}
           slot={photo}
           onClose={() => setPhoto(null)}
-          onSaved={async (path) => {
-            const current = await adminApi<CmsContent>("/site-content");
-            const key = "publikasi.collage.overrides";
-            const position = photo.id + 1;
-            const existing = publicList(current, key, collageOverrideDefaults)
-              .filter((item) => Number(item.slot) !== position && item.image);
-            await saveContent({
-              [key]: [...existing, { slot: String(position), image: path, alt: photo.caption || "", position: "50% 50%" }],
-            });
+          onSaved={(slot) => {
+            updateSlot(slot);
             setPhoto(null);
             setNotice("Foto kolase berhasil disimpan ke backend.");
           }}
@@ -240,7 +228,7 @@ function CollagePhotoEditor({
 }: {
   slot: CollageSlot;
   onClose: () => void;
-  onSaved: (path: string) => Promise<void>;
+  onSaved: (slot: CollageSlot) => void;
 }) {
   const [blob, setBlob] = useState<Blob | null>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
@@ -314,7 +302,7 @@ function CollagePhotoEditor({
     }
   }
   async function save() {
-    if (!blob || busy) return;
+    if (!blob || busy || !slot.backendId) return;
     setError("");
     try {
       setStage("preparing");
@@ -322,7 +310,28 @@ function CollagePhotoEditor({
       setStage("uploading");
       const path = await uploadPhoto(cropped, "collage");
       setStage("saving");
-      await onSaved(path);
+      const record = await apiRequest<GalleryRecord>(
+        `/api/admin/galleries/${slot.backendId}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            image_url: path,
+          }),
+        },
+      );
+      if (slot.newsId && slot.isCover) {
+        await apiRequest(`/api/admin/news/${slot.newsId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image_url: path }),
+        });
+      }
+      onSaved({
+        ...slot,
+        image: mediaUrl(record.image_url),
+        backendId: record.gallery_id,
+      });
     } catch (error) {
       setError((error as Error).message);
       setStage("error");
@@ -424,6 +433,91 @@ function CollagePhotoEditor({
           </button>
         </div>
       </section>
+    </div>
+  );
+}
+
+function CollageTextEditor({
+  text,
+  onSave,
+  onClose,
+}: {
+  text: CollageText;
+  onSave: (text: CollageText) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState(text);
+  const [error, setError] = useState("");
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+      <form
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="collage-text-title"
+        onSubmit={(event) => {
+          event.preventDefault();
+          try {
+            onSave(draft);
+          } catch {
+            setError(
+              "Teks belum tersimpan. Penyimpanan browser tidak tersedia.",
+            );
+          }
+        }}
+        className="max-h-[90dvh] w-full max-w-xl space-y-5 overflow-y-auto rounded-3xl bg-white p-6"
+      >
+        <div className="flex items-center justify-between">
+          <h2 id="collage-text-title" className="text-xl font-semibold">
+            Edit teks kolase
+          </h2>
+          <button
+            type="button"
+            aria-label="Tutup editor teks"
+            onClick={onClose}
+          >
+            <X size={22} />
+          </button>
+        </div>
+        {(
+          [
+            ["label", "Label"],
+            ["title", "Judul utama"],
+            ["accent", "Teks penekanan"],
+            ["description", "Kalimat pendukung"],
+          ] as const
+        ).map(([key, label]) => (
+          <label key={key} className="block text-sm font-medium">
+            {label}
+            <input
+              required
+              maxLength={
+                key === "label" ? 60 : key === "description" ? 160 : 100
+              }
+              value={draft[key]}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  [key]: event.target.value,
+                }))
+              }
+              className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5"
+            />
+          </label>
+        ))}
+        <p className="rounded-xl bg-amber-50 p-3 text-sm leading-6 text-amber-800">
+          Teks sementara disimpan di browser ini. Backend belum menyediakan
+          penyimpanan teks kolase untuk semua pengunjung.
+        </p>
+        {error && <SaveFeedback stage="error" error={error} />}
+        <div className="flex justify-end gap-3">
+          <button type="button" onClick={onClose} className="px-4 text-sm">
+            Batal
+          </button>
+          <button type="submit" className={buttonClass}>
+            Simpan teks
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
