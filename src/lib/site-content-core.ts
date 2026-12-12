@@ -219,13 +219,19 @@ export const coreContentGroups: CmsGroup[] = [
   },
   {
     id: "school-profile",
-    label: "Profil Sekolah — pembuka, visi, dan misi",
+    label: "Pembuka Profil Sekolah",
     fields: [
       field("profile.hero.label", "Label pembuka", "PROFIL"),
       field("profile.hero.title", "Judul pembuka", "", "text", "Kosong memakai nama singkat sekolah."),
       ...imageFields("profile.hero.photo", "Foto kampus", "/images/01.webp", "Foto kampus SMA Widya Darma"),
       field("profile.hero.paragraph1", "Paragraf perkenalan 1", "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.", "textarea"),
       field("profile.hero.paragraph2", "Paragraf perkenalan 2", "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.", "textarea"),
+    ],
+  },
+  {
+    id: "school-profile-vision",
+    label: "Visi Sekolah",
+    fields: [
       field("profile.vision.heading", "Judul bagian visi dan misi", "Visi & Misi"),
       field("profile.vision.label", "Label visi", "Visi Sekolah"),
       field("profile.vision.quote", "Kutipan visi resmi", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", "textarea"),
@@ -233,6 +239,12 @@ export const coreContentGroups: CmsGroup[] = [
       ...imageFields("profile.vision.photo1", "Foto visi 1", "/images/32.webp", "Siswa SMA Widya Darma", "35% 20%"),
       ...imageFields("profile.vision.photo2", "Foto visi 2", "/images/14.webp", "Kampus SMA Widya Darma", "50% 65%"),
       ...imageFields("profile.vision.photo3", "Foto visi 3", "/images/31.webp", "Kelas SMA Widya Darma", "30% 25%"),
+    ],
+  },
+  {
+    id: "school-profile-mission",
+    label: "Misi Sekolah",
+    fields: [
       field("profile.mission.label", "Label misi", "Misi Sekolah"),
       field("profile.mission.heading", "Judul pengantar misi", "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor."),
       field("profile.mission.points", "Poin misi", mission, "json", "Isi judul (title) dan penjelasan (description) setiap poin. Urutan mengikuti daftar."),
@@ -243,7 +255,7 @@ export const coreContentGroups: CmsGroup[] = [
   },
   {
     id: "teacher-directory",
-    label: "Profil Guru — pembuka dan direktori",
+    label: "Pembuka Profil Guru",
     fields: [
       ...imageFields("teachers.hero.photo", "Foto latar direktori", "/images/50.webp", "Pendidik dan tenaga kependidikan SMA Widya Darma", "50% 0%"),
       field("teachers.hero.label", "Label pembuka", "Direktori Guru"),
@@ -253,6 +265,12 @@ export const coreContentGroups: CmsGroup[] = [
       field("teachers.hero.description", "Pengantar", "Mengenal {jumlah} guru {sekolah}.", "text", "Gunakan {jumlah} dan {sekolah} untuk mengisi data otomatis."),
       field("teachers.breadcrumbHome", "Label awal breadcrumb", "Beranda"),
       field("teachers.breadcrumbPage", "Label halaman pada breadcrumb", "Profil Guru"),
+    ],
+  },
+  {
+    id: "teacher-directory-list",
+    label: "Daftar Guru",
+    fields: [
       field("teachers.directory.heading", "Judul daftar", "Daftar Nama Guru"),
       field("teachers.directory.count", "Keterangan jumlah", "Jumlah: {jumlah} guru", "text", "Gunakan {jumlah} untuk mengisi jumlah otomatis."),
       field("teachers.directory.code", "Label kode pada kartu", "Kode guru"),

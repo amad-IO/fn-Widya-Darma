@@ -2,9 +2,9 @@ import Image from "next/image";
 import PublicationGrid, {
   PublicationMosaic,
 } from "@/components/shared/PublicationGrid";
-import { cmsLink, cmsValue } from "@/lib/site-content";
+import { cmsLink } from "@/lib/site-content";
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
-import { collageOverrideDefaults, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
+import { getPublicationCollage, publicImage, publicPosition, publicText } from "@/lib/site-content-public";
 
 export function generateMetadata() {
   return sitePageMetadata("publikasi", "Galeri Kegiatan");
@@ -13,13 +13,6 @@ export function generateMetadata() {
 export default async function PublicationsPage() {
   const content = await getSiteContent();
   const t = (key: string) => publicText(content, `publikasi.${key}`);
-  const photoIds = cmsValue<string[]>(content, "publikasi.collage.photoIds", []).filter((id) => typeof id === "string" && /^\d+$/.test(id));
-  const photoOverrides = publicList(content, "publikasi.collage.overrides", collageOverrideDefaults)
-    .flatMap(({ slot, image, alt, position }) => {
-      const index = Number(slot);
-      if (!Number.isInteger(index) || index < 1 || index > 14) return [];
-      return [{ slot: index, image: publicImage(image), alt, position: publicPosition(position, "") }];
-    });
   return (
     <>
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[#062f4d] px-5 pb-8 pt-32 text-white sm:px-8 sm:pb-10 lg:px-12 lg:pt-36">
@@ -70,12 +63,7 @@ export default async function PublicationsPage() {
         className="relative z-20 scroll-mt-24 bg-white px-5 pt-4 pb-10 sm:px-8 sm:pt-8 sm:pb-12 lg:px-10"
       >
         <div className="mx-auto w-full max-w-[1480px]">
-          <PublicationMosaic photoIds={photoIds} photoOverrides={photoOverrides} text={{
-            label: t("collage.label"),
-            title: t("collage.title"),
-            accent: t("collage.accent"),
-            description: t("collage.description"),
-          }} />
+          <PublicationMosaic {...getPublicationCollage(content)} />
         </div>
       </section>
 

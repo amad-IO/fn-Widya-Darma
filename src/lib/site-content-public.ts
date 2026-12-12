@@ -1,5 +1,5 @@
 import { copy, gallery } from "@/lib/constants";
-import { defaultCollageText } from "@/lib/collage-settings";
+import { collageSlotAspects, defaultCollageText } from "@/lib/collage-settings";
 import { leadership } from "@/lib/school";
 import { cmsLink, cmsMediaUrl, cmsValue, type CmsContent, type CmsField, type CmsGroup } from "@/lib/site-content";
 
@@ -371,6 +371,24 @@ export function publicList<T extends string | Record<string, string>>(
     if (!entry || typeof entry !== "object") return false;
     return Object.keys(sample).every((field) => typeof entry[field] === "string");
   }) ? value : fallback;
+}
+
+export function getPublicationCollage(content: CmsContent) {
+  const text = (key: string) => publicText(content, `publikasi.collage.${key}`);
+  const photoIds = cmsValue<string[]>(content, "publikasi.collage.photoIds", [])
+    .filter((id) => typeof id === "string" && /^\d+$/.test(id));
+  const photoOverrides = publicList(content, "publikasi.collage.overrides", collageOverrideDefaults)
+    .flatMap(({ slot, image, alt, position }) => {
+      const index = Number(slot);
+      const src = publicImage(image);
+      if (!Number.isInteger(index) || index < 1 || index > collageSlotAspects.length || !src) return [];
+      return [{ slot: index, image: src, alt, position: publicPosition(position, "") }];
+    });
+  return {
+    photoIds,
+    photoOverrides,
+    text: { label: text("label"), title: text("title"), accent: text("accent"), description: text("description") },
+  };
 }
 
 export function publicCallToAction(content: CmsContent, page: string) {

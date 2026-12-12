@@ -5,6 +5,7 @@ import { Pencil } from "lucide-react";
 import { usePublicGallery } from "@/hooks/usePublicGallery";
 import { useCollage } from "@/hooks/useCollage";
 import {
+  collageSlotAspects,
   defaultCollageText,
   type CollageSlot,
   type CollageText,
@@ -13,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { publicationCategories, type PublicationCategory } from "@/lib/school";
+import { gallery } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { CmsContent } from "@/lib/site-content";
 import { publicText } from "@/lib/site-content-public";
@@ -190,6 +192,9 @@ export default function PublicationGrid({
   );
 }
 
+const collageFallbackPhotos = [32, 31, 14, 33, 34, 9, 11, 36, 28, 38, 39, 41, 45, 48]
+  .map((number) => gallery[number - 1]);
+
 const mosaicLanes = [
   { items: [0, 1], offset: "lg:mt-[54px]", shape: "lg:aspect-[7/10]" },
   { items: [2, 3, 4], offset: "lg:mt-[28px]", shape: "lg:aspect-square" },
@@ -213,11 +218,13 @@ export function PublicationMosaic({
   onArrangeDrop,
   photoIds,
   photoOverrides,
+  fillEmptySlots = false,
+  animated = true,
 }: {
   slots?: CollageSlot[];
   text?: CollageText;
   compact?: boolean;
-  onEditPhoto?: (slot: CollageSlot) => void;
+  onEditPhoto?: (slot: CollageSlot, position: number) => void;
   onEditText?: () => void;
   showEmptySlots?: boolean;
   draggedPosition?: number | null;
@@ -225,12 +232,15 @@ export function PublicationMosaic({
   onArrangeDrop?: (position: number) => void;
   photoIds?: string[];
   photoOverrides?: { slot: number; image: string; alt: string; position: string }[];
+  fillEmptySlots?: boolean;
+  animated?: boolean;
 }) {
-  const { slots: remoteSlots } = useCollage(!suppliedSlots, photoIds);
+  const { slots: remoteSlots, loading } = useCollage(!suppliedSlots, photoIds);
   const slots = suppliedSlots || remoteSlots;
   const positionFor = (slot: CollageSlot) => (suppliedSlots ? slot.collageOrder : undefined) ?? slot.id + 1;
   const text = suppliedText || defaultCollageText;
   const reduced = useReducedMotion();
+  const animateMosaic = animated && !reduced;
   const mobileShapes = [
     "aspect-[4/5]",
     "aspect-square",
@@ -247,8 +257,8 @@ export function PublicationMosaic({
       )}
     >
       <motion.header
-        initial={reduced ? false : "hidden"}
-        whileInView="visible"
+        initial={animateMosaic ? "hidden" : false}
+        whileInView={animateMosaic ? "visible" : undefined}
         viewport={{ once: false, amount: 0.2 }}
         variants={{
           hidden: {
@@ -313,7 +323,10 @@ export function PublicationMosaic({
               const position = itemIndex + 1;
               const slot = slots.find((item) => positionFor(item) === position);
               const override = photoOverrides?.find((photo) => photo.slot === position);
-              const image = override?.image || slot?.image;
+              const fallback = (fillEmptySlots || (!suppliedSlots && !loading)) ? collageFallbackPhotos[itemIndex] : undefined;
+              const image = override?.image || slot?.image || fallback?.src;
+              const defaultAlt = `Foto dokumentasi sekolah ${position}`;
+              const alt = override ? override.alt || defaultAlt : slot?.caption || fallback?.alt || defaultAlt;
               const hasPhotoAfter = slots.some(
                 (item) => positionFor(item) > position,
               ) || photoOverrides?.some((photo) => photo.slot > position && photo.image);
@@ -330,8 +343,8 @@ export function PublicationMosaic({
               return (
                 <motion.div
                   key={`${laneIndex}-${photoIndex}-${slot?.backendId ?? position}`}
-                  initial={reduced ? false : "hidden"}
-                  whileInView="visible"
+                  initial={animateMosaic ? "hidden" : false}
+                  whileInView={animateMosaic ? "visible" : undefined}
                   viewport={{ once: false, amount: 0.12 }}
                   variants={{
                     hidden: {
@@ -354,7 +367,8 @@ export function PublicationMosaic({
                 >
                   <div
                     className={cn(
-                      "group relative block w-full overflow-hidden rounded-[1.35rem] bg-blue-50 outline-offset-4 transition-transform duration-500 ease-out hover:scale-[0.97] focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none",
+                      "group relative block w-full overflow-hidden rounded-[1.35rem] bg-blue-50 outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary",
+                      animateMosaic && "transition-transform duration-500 ease-out hover:scale-[0.97]",
                       mobileShapes[
                         (laneIndex + photoIndex) % mobileShapes.length
                       ],
@@ -363,8 +377,14 @@ export function PublicationMosaic({
                       isEmpty && !showEmptySlots && "invisible",
                       draggedPosition === position && "ring-2 ring-primary ring-offset-2 opacity-45",
                     )}
-                    draggable={Boolean(slot && onArrangeDragStart)}
-                    onDragStart={() => onArrangeDragStart?.(position)}
+                    draggable={Boolean(slot && !override && onArrangeDragStart)}
+                    onDragStart={(event) => {
+                      if (!slot || override || !onArrangeDragStart) {
+                        event.preventDefault();
+                        return;
+                      }
+                      onArrangeDragStart(position);
+                    }}
                     onDragOver={(event) => {
                       if (onArrangeDrop) event.preventDefault();
                     }}
@@ -373,7 +393,7 @@ export function PublicationMosaic({
                     {image ? (
                       <Image
                         src={image}
-                        alt={override?.alt || slot?.caption || `Foto dokumentasi sekolah ${position}`}
+                        alt={alt}
                         unoptimized={image.startsWith("/api/media") || /^https?:/.test(image)}
                         style={override?.position ? { objectPosition: override.position } : undefined}
                         fill
@@ -384,7 +404,8 @@ export function PublicationMosaic({
                         }
                         quality={85}
                         className={cn(
-                          "scale-[1.05] object-cover transition-transform duration-500 ease-out group-hover:scale-100 motion-reduce:transition-none",
+                          "scale-[1.05] object-cover",
+                          animateMosaic && "transition-transform duration-500 ease-out group-hover:scale-100",
                           cropClass,
                         )}
                       />
@@ -394,10 +415,15 @@ export function PublicationMosaic({
                         className="absolute inset-0"
                       />
                     )}
-                    {onEditPhoto && slot && (
+                    {onEditPhoto && image && (
                       <button
                         type="button"
-                        onClick={() => onEditPhoto(slot)}
+                        onClick={() => onEditPhoto({
+                          id: itemIndex,
+                          aspect: collageSlotAspects[itemIndex],
+                          image,
+                          caption: alt,
+                        }, position)}
                         aria-label={`Edit foto kolase ${position}`}
                         className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-blue-100 bg-white text-primary shadow-md hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >

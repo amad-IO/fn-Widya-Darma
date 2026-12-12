@@ -2,7 +2,7 @@ import type { AdminIconName } from "@/components/admin/AdminIcon";
 import { teachers } from "./school";
 
 export type AdminSection =
-  "dashboard" | "guru" | "spmb" | "galeri" | "kelas" | "pengaturan";
+  "dashboard" | "beranda" | "profil" | "guru" | "spmb" | "galeri" | "tanya-ai" | "kontak" | "kelas";
 export type PublicationCategory =
   "Berita" | "Jurnal" | "Karya" | "Prestasi" | "Ekstrakurikuler";
 export type PublicationStatus = "Terbit" | "Draf" | "Dalam tinjauan";
@@ -29,8 +29,20 @@ export const adminNavigation: {
     caption: "Ringkasan pengelolaan website sekolah.",
   },
   {
+    id: "beranda",
+    label: "Beranda",
+    icon: "home",
+    caption: "Kelola pembuka, kartu, dan sambutan kepala sekolah.",
+  },
+  {
+    id: "profil",
+    label: "Profil Sekolah",
+    icon: "book",
+    caption: "Kelola perkenalan, visi, dan misi sekolah.",
+  },
+  {
     id: "guru",
-    label: "Data Guru",
+    label: "Profil Guru",
     icon: "people",
     caption: "Direktori profil tenaga pendidik sekolah.",
   },
@@ -47,16 +59,22 @@ export const adminNavigation: {
     caption: "Dokumentasi foto dan artikel kegiatan sekolah.",
   },
   {
+    id: "tanya-ai",
+    label: "Tanya AI",
+    icon: "contact",
+    caption: "Kelola tampilan asisten dan basis pengetahuan.",
+  },
+  {
+    id: "kontak",
+    label: "Identitas & Kontak",
+    icon: "globe",
+    caption: "Kelola identitas sekolah, kontak, dan footer.",
+  },
+  {
     id: "kelas",
     label: "Kelas",
     icon: "book",
     caption: "Pengelolaan data kelas dan rombongan belajar.",
-  },
-  {
-    id: "pengaturan",
-    label: "Pengaturan Website",
-    icon: "settings",
-    caption: "Kelola teks, gambar, dan informasi di website sekolah.",
   },
 ];
 

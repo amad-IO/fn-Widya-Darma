@@ -38,6 +38,7 @@ export function useCollageText() {
 }
 
 export function useCollage(enabled = true, photoIds?: string[]) {
+  const selection = photoIds?.join(",") || "";
   const [slots, setSlots] = useState<CollageSlot[]>([]);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState("");
@@ -79,8 +80,8 @@ export function useCollage(enabled = true, photoIds?: string[]) {
               (first.collage_order ?? Number.MAX_SAFE_INTEGER) -
               (second.collage_order ?? Number.MAX_SAFE_INTEGER),
           );
-        const selected = photoIds?.length
-          ? [...new Set(photoIds)].flatMap((id) => photos.filter((photo) => String(photo.gallery_id) === id))
+        const selected = selection
+          ? [...new Set(selection.split(","))].flatMap((id) => photos.filter((photo) => String(photo.gallery_id) === id))
           : photos;
         setSlots(
           selected.slice(0, collageSlotAspects.length).map((photo, index) => ({
@@ -104,7 +105,7 @@ export function useCollage(enabled = true, photoIds?: string[]) {
     return () => {
       active = false;
     };
-  }, [enabled, revision, photoIds]);
+  }, [enabled, revision, selection]);
   function updateSlot(next: CollageSlot) {
     setSlots((current) =>
       current.map((slot) => (slot.id === next.id ? next : slot)),

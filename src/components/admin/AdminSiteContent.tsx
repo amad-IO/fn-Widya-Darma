@@ -1,8 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Pencil } from "lucide-react";
+import { useEffect, useId, useState, type ChangeEvent, type ReactNode } from "react";
+import { ShowcaseCard } from "@/components/sections/ShowcaseSection";
+import AdminSaveActions from "./AdminSaveActions";
 import { adminApi } from "@/lib/admin-api";
+import { updateAdminLocation } from "@/lib/admin-location";
 import { uploadPhoto } from "@/lib/gallery-api";
 import { cmsMediaUrl, type CmsContent, type CmsField, type CmsValue } from "@/lib/site-content";
 import { siteContentGroups } from "@/lib/site-content-registry";
@@ -28,14 +33,62 @@ const previewRoutes: Record<string, string> = {
   galeri: "/galeri",
 };
 
-function routeForGroup(id: string) {
+const contentAreas = [
+  { id: "home", label: "Beranda", sections: /^(home-|school-intro$|staff-preview$|principal$|seo-beranda$)/ },
+  { id: "profile", label: "Profil Sekolah", sections: /^(school-profile(?:-|$)|school-intro$|staff-preview$|seo-profil$)/ },
+  { id: "teachers", label: "Profil Guru", sections: /^(teacher-directory(?:-|$)|seo-guru$)/ },
+  { id: "spmb", label: "SPMB", sections: /^(spmb-|seo-spmb$)/ },
+  { id: "publications", label: "Galeri Kegiatan", sections: /^(publikasi-|seo-publikasi$)/ },
+  { id: "chat", label: "Tanya AI", sections: /^(tanya-ai|seo-tanya-ai)$/ },
+  { id: "shared", label: "Identitas & Kontak", sections: /^(school-identity|school-contact|footer|seo-kontak|seo-global|admin-brand)$/ },
+  { id: "additional", label: "Halaman Lain", sections: /^(halaman-|seo-(visi-misi|struktur-organisasi|ekstrakurikuler|berita|kegiatan|galeri)$)/ },
+] as const;
+
+export type ContentArea = (typeof contentAreas)[number]["id"];
+
+const sectionLabels: Record<string, string> = {
+  "home-hero": "Pembuka Beranda",
+  "home-card-profil": "Kartu kiri · Profil Sekolah",
+  "home-card-spmb": "Kartu tengah · Informasi SPMB",
+  "home-card-galeri": "Kartu kanan · Publikasi & Galeri",
+  "school-intro": "Sekilas Sekolah",
+  "staff-preview": "Pratinjau Guru",
+  principal: "Sambutan Kepala Sekolah",
+  "home-publications": "Pratinjau Publikasi",
+};
+
+const homeCardGroups = siteContentGroups.filter((group) => group.id.startsWith("home-card-"));
+const homeCardsGroup = {
+  id: "home-cards",
+  label: "Kartu Beranda",
+  fields: homeCardGroups.flatMap((group) => group.fields),
+};
+const editorGroups = siteContentGroups.flatMap((group) =>
+  group === homeCardGroups[0] ? [homeCardsGroup] : homeCardGroups.includes(group) ? [] : [group],
+);
+
+function labelForSection(id: string, label: string) {
+  if (sectionLabels[id]) return sectionLabels[id];
+  if (id.startsWith("spmb-") || id.startsWith("publikasi-") || id.startsWith("halaman-")) {
+    return label.split(" · ").at(-1) ?? label;
+  }
+  return label;
+}
+
+function routeForGroup(id: string, areaId?: string) {
   if (id.startsWith("seo-")) return previewRoutes[id.slice(4)] ?? "/";
   if (id.startsWith("spmb-")) return "/spmb";
   if (id.startsWith("publikasi-")) return "/publikasi";
   if (id === "school-contact") return "/kontak";
-  if (id === "school-profile") return "/profil";
-  if (id === "teacher-directory") return "/guru";
+  if (id.startsWith("school-profile")) return "/profil";
+  if (id.startsWith("teacher-directory")) return "/guru";
+  if (areaId === "profile") return "/profil";
   if (id === "admin-brand") return "/admin/login";
+  if (id === "halaman-visi-cta") return "/visi-misi";
+  if (id === "halaman-bagan") return "/struktur-organisasi";
+  if (id === "halaman-ekskul-kartu") return "/ekstrakurikuler";
+  if (id === "halaman-galeri-foto") return "/galeri";
+  if (id === "halaman-404") return "/halaman-tidak-ditemukan";
   if (id.startsWith("halaman-")) return previewRoutes[id.slice(8)] ?? "/";
   return previewRoutes[id] ?? "/";
 }
@@ -65,10 +118,11 @@ function propertyLabel(name: string) {
     .replace(/^./, (first) => first.toUpperCase());
 }
 
-function MediaField({ value, onChange, file }: {
+function MediaField({ value, onChange, file, label }: {
   value: string;
   onChange: (value: string) => void;
   file?: boolean;
+  label?: string;
 }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -97,17 +151,24 @@ function MediaField({ value, onChange, file }: {
 
   const preview = cmsMediaUrl(value);
   return (
-    <div className="space-y-2">
-      <input value={value} onChange={(event) => onChange(event.target.value)} className={inputClass} placeholder={file ? "Alamat PDF" : "Alamat gambar"} />
-      <label className="inline-flex cursor-pointer items-center rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium">
-        {uploading ? "Mengunggah…" : file ? "Unggah PDF" : "Unggah gambar"}
-        <input type="file" accept={file ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,image/gif"} onChange={upload} disabled={uploading} className="sr-only" />
-      </label>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    <div className="mt-2 flex flex-wrap items-start gap-3">
       {preview && !file && (
         <Image src={preview} alt="Pratinjau aset" width={192} height={112} unoptimized className="h-28 w-auto max-w-full rounded-lg border border-slate-200 object-contain" />
       )}
-      {preview && file && <a href={preview} target="_blank" rel="noreferrer" className="ml-3 text-sm text-primary underline">Buka dokumen</a>}
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="inline-flex cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-primary focus-within:ring-2 focus-within:ring-primary/30">
+            {uploading ? "Mengunggah…" : file ? "Unggah PDF" : preview ? "Ganti gambar" : "Unggah gambar"}
+            <input type="file" accept={file ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,image/gif"} onChange={upload} disabled={uploading} className="sr-only" />
+          </label>
+          {preview && file && <a href={preview} target="_blank" rel="noreferrer" className="text-sm text-primary underline">Buka dokumen</a>}
+        </div>
+        <details>
+          <summary className="w-fit cursor-pointer text-xs font-medium text-slate-600">Gunakan tautan</summary>
+          <input aria-label={label ? `Tautan ${label}` : "Tautan aset"} value={value} onChange={(event) => onChange(event.target.value)} className={inputClass} placeholder={file ? "Alamat PDF" : "Alamat gambar"} />
+        </details>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      </div>
     </div>
   );
 }
@@ -121,7 +182,7 @@ function ValueInput({ value, template, onChange, type, label, choices }: {
   choices?: ContentChoice[];
 }) {
   if (type === "file" || type === "image") {
-    return <MediaField file={type === "file"} value={typeof value === "string" ? value : ""} onChange={onChange} />;
+    return <MediaField file={type === "file"} value={typeof value === "string" ? value : ""} onChange={onChange} label={label} />;
   }
 
   if (Array.isArray(value)) {
@@ -193,16 +254,29 @@ function ValueInput({ value, template, onChange, type, label, choices }: {
     : <input aria-label={label} value={text} onChange={(event) => onChange(event.target.value)} className={inputClass} />;
 }
 
-export default function AdminSiteContent({ prefixes, choices, canImportAdmission = false }: {
-  prefixes?: string[];
+export default function AdminSiteContent({ areaIds, choices, canImportAdmission = false, knowledgeBase }: {
+  areaIds: readonly ContentArea[];
   choices?: Record<string, ContentChoice[]>;
   canImportAdmission?: boolean;
+  knowledgeBase?: ReactNode;
 }) {
-  const groups = prefixes
-    ? siteContentGroups.filter((group) => prefixes.some((prefix) => group.id.startsWith(prefix)))
-    : siteContentGroups;
-  const [selected, setSelected] = useState("");
-  const group = groups.find((item) => item.id === selected) ?? groups[0];
+  const areas = contentAreas
+    .filter((area) => areaIds.includes(area.id))
+    .map((area) => ({ ...area, groups: editorGroups.filter((group) => area.sections.test(group.id)) }))
+    .filter((area) => area.groups.length > 0);
+  const editorId = useId();
+  const searchParams = useSearchParams();
+  const selectedArea = searchParams.get("area");
+  const selected = searchParams.get("bagian");
+  const editingCard = searchParams.get("kartu");
+  const area = areas.find((item) => item.id === selectedArea) ?? areas[0];
+  const defaultGroup = area?.id === "profile" ? area.groups.find((item) => item.id === "school-profile") : area?.groups[0];
+  const group = area?.groups.find((item) => item.id === selected) ?? defaultGroup;
+  const isHomeCards = group === homeCardsGroup;
+  const formGroup = isHomeCards
+    ? homeCardGroups.find((item) => item.id === editingCard)
+    : group;
+  const previewRoute = group ? routeForGroup(group.id, area?.id) : "/";
   const [saved, setSaved] = useState<CmsContent | null>(null);
   const [pending, setPending] = useState<CmsContent>({});
   const [saving, setSaving] = useState(false);
@@ -212,7 +286,14 @@ export default function AdminSiteContent({ prefixes, choices, canImportAdmission
   const [localAdmission, setLocalAdmission] = useState<Partial<SpmbInfo> | null>(null);
   const [preview, setPreview] = useState<"desktop" | "mobile" | null>(null);
   const [previewRevision, setPreviewRevision] = useState(0);
-  const isDirty = Object.keys(pending).length > 0;
+  const pendingCount = Object.keys(pending).length;
+  const cardContent = isHomeCards ? { ...saved, ...pending } : null;
+
+  useEffect(() => {
+    const refreshContent = () => setRefresh((current) => current + 1);
+    window.addEventListener("website-content-updated", refreshContent);
+    return () => window.removeEventListener("website-content-updated", refreshContent);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -296,7 +377,7 @@ export default function AdminSiteContent({ prefixes, choices, canImportAdmission
       } else if (typeof brochure === "string" && brochure) {
         draft["spmb.documents.brochure"] = brochure;
       }
-      const registeredKeys = new Set(groups.flatMap((group) => group.fields.map((field) => field.key)));
+      const registeredKeys = new Set(areas.flatMap((area) => area.groups.flatMap((group) => group.fields.map((field) => field.key))));
       setPending((current) => ({
         ...Object.fromEntries(Object.entries(draft).filter(([key]) => registeredKeys.has(key))),
         ...current,
@@ -310,67 +391,155 @@ export default function AdminSiteContent({ prefixes, choices, canImportAdmission
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-      <div>
-        <h2 className="text-lg font-bold">Editor konten website</h2>
-        <p className="mt-1 text-sm text-slate-600">Pilih bagian, ubah isinya, lalu simpan agar perubahan tampil di website.</p>
-      </div>
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {message && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
-      {saved && localAdmission && (
-        <button type="button" disabled={saving} className={moveButton} onClick={() => void importAdmission()}>Salin draf SPMB dari browser ini</button>
-      )}
-      {!saved ? (
-        error
-          ? <button type="button" className={moveButton} onClick={() => { setError(""); setRefresh((count) => count + 1); }}>Muat ulang</button>
-          : <p role="status" className="text-sm text-slate-600">Memuat konten…</p>
-      ) : group && (
-        <>
-          <label className="block text-sm font-semibold">
-            Bagian website
-            <select value={group.id} onChange={(event) => setSelected(event.target.value)} className={inputClass}>
-              {groups.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-            </select>
-          </label>
-          <fieldset disabled={saving} className="space-y-4">
-            {group.fields.map((field) => {
-              const value = (field.key in pending ? pending[field.key] : saved[field.key]) ?? field.defaultValue;
-              return (
-                <div key={field.key} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-semibold">{field.label}</p>
-                    <button type="button" className="shrink-0 text-xs text-primary underline" onClick={() => update(field.key, null)}>Pakai bawaan</button>
+    <section className="space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-bold text-slate-900">Editor konten website</h2>
+        {saved && group && (
+          <a href={previewRoute} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary hover:underline">Buka halaman ↗</a>
+        )}
+      </header>
+      <div className="space-y-4">
+        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {message && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
+        {saved && localAdmission && (
+          <button type="button" disabled={saving} className={moveButton} onClick={() => void importAdmission()}>Salin draf SPMB dari browser ini</button>
+        )}
+        {!saved ? (
+          error
+            ? <button type="button" className={moveButton} onClick={() => { setError(""); setRefresh((count) => count + 1); }}>Muat ulang</button>
+            : <p role="status" className="text-sm text-slate-600">Memuat konten…</p>
+        ) : area && group && (
+          <>
+            {areas.length > 1 && (
+              <nav aria-label="Halaman website" className="flex flex-wrap gap-2 border-b border-slate-200 pb-4">
+                {areas.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={area.id === item.id}
+                    onClick={() => {
+                      if (area.id === item.id) return;
+                      updateAdminLocation({ area: item.id, bagian: null, kartu: null });
+                    }}
+                    className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 ${area.id === item.id ? "bg-primary text-white" : "bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-primary"}`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+            )}
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)]">
+              <aside className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-2 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col">
+                <nav aria-label={`Bagian ${area.label}`} className="lg:overflow-y-auto">
+                  <h3 className="px-2 py-1 text-xs font-semibold text-slate-600">Bagian {area.label}</h3>
+                  <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
+                    {area.groups.map((item) => {
+                      const active = group.id === item.id;
+                      const changed = item.fields.some((field) => field.key in pending);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-current={active ? "true" : undefined}
+                          aria-controls={editorId}
+                          onClick={() => {
+                            if (group.id !== item.id) updateAdminLocation({ bagian: item.id, kartu: null });
+                          }}
+                          className={`flex min-h-10 items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-sm leading-snug focus-visible:ring-2 focus-visible:ring-primary/40 ${active ? "border-blue-200 bg-white font-semibold text-primary shadow-sm" : "border-transparent text-slate-700 hover:bg-white"}`}
+                        >
+                          <span>{labelForSection(item.id, item.label)}</span>
+                          {changed && <span aria-label="Perubahan belum disimpan" className="size-2 shrink-0 rounded-full bg-amber-500" />}
+                        </button>
+                      );
+                    })}
                   </div>
-                  {field.help && <p className="my-1 text-xs text-slate-600">{field.help}</p>}
-                  <ValueInput key={field.key} value={value} template={field.defaultValue} label={field.label} type={field.type} choices={choices?.[field.key]} onChange={(next) => update(field.key, next)} />
-                  {typeof value === "string" && (field.type === "text" || field.type === "textarea") && (
-                    <p className="mt-1 text-xs text-slate-500">{value.trim() ? value.trim().split(/\s+/).length : 0} kata, {value.length} karakter</p>
+                </nav>
+                <AdminSaveActions
+                  pendingCount={pendingCount}
+                  isSaving={saving}
+                  onSave={() => void save()}
+                  onDiscard={() => {
+                    setPending({});
+                    setError("");
+                  }}
+                />
+              </aside>
+              <div id={editorId} className="min-w-0">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-slate-900">{labelForSection(group.id, group.label)}</h3>
+                  {!isHomeCards && (
+                    <button type="button" aria-pressed={preview !== null} onClick={() => setPreview(preview ? null : "desktop")} className={moveButton}>
+                      {preview ? "Tutup pratinjau" : "Pratinjau hasil simpan"}
+                    </button>
                   )}
                 </div>
-              );
-            })}
-          </fieldset>
-          <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white py-3">
-            <button type="button" disabled={saving || !isDirty} onClick={() => void save()} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
-              {saving ? "Menyimpan…" : "Simpan perubahan"}
-            </button>
-            {isDirty && <button type="button" disabled={saving} onClick={() => { setPending({}); setError(""); }} className="text-sm text-slate-600">Buang perubahan</button>}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" aria-pressed={preview === "desktop"} onClick={() => setPreview(preview === "desktop" ? null : "desktop")} className={moveButton}>Lihat hasil simpan (desktop)</button>
-            <button type="button" aria-pressed={preview === "mobile"} onClick={() => setPreview(preview === "mobile" ? null : "mobile")} className={moveButton}>Lihat hasil simpan (ponsel)</button>
-          </div>
-          {preview && (
-            <iframe
-              key={previewRevision}
-              title="Pratinjau konten yang tersimpan"
-              src={routeForGroup(group.id)}
-              className={`h-[620px] w-full rounded-xl border border-slate-200 ${preview === "mobile" ? "mx-auto max-w-[390px]" : ""}`}
-              loading="lazy"
-            />
-          )}
-        </>
-      )}
+                {preview && !isHomeCards && (
+                  <div className="mb-4 rounded-xl border border-slate-200 bg-slate-100 p-2">
+                    <div aria-label="Ukuran pratinjau" className="mb-2 flex gap-2">
+                      <button type="button" aria-pressed={preview === "desktop"} onClick={() => setPreview("desktop")} className={`${moveButton} bg-white aria-pressed:border-primary aria-pressed:text-primary`}>Lebar penuh</button>
+                      <button type="button" aria-pressed={preview === "mobile"} onClick={() => setPreview("mobile")} className={`${moveButton} bg-white aria-pressed:border-primary aria-pressed:text-primary`}>Ponsel</button>
+                    </div>
+                    <iframe
+                      key={previewRevision}
+                      title="Pratinjau konten yang tersimpan"
+                      src={previewRoute}
+                      className={`mx-auto block h-[520px] w-full rounded-lg border border-slate-200 bg-white ${preview === "mobile" ? "max-w-[390px]" : ""}`}
+                    />
+                  </div>
+                )}
+                {cardContent && (
+                  <div role="group" aria-label="Pratinjau tiga kartu Beranda" className="mb-4 grid auto-cols-[min(75%,14rem)] grid-flow-col items-start gap-4 overflow-x-auto pb-2 sm:auto-cols-auto sm:grid-cols-3">
+                    {homeCardGroups.map((card) => {
+                      const label = labelForSection(card.id, card.label);
+                      const active = editingCard === card.id;
+                      return (
+                        <div key={card.id} className="relative mx-auto w-full max-w-56">
+                          <ShowcaseCard id={card.id.slice("home-card-".length)} content={cardContent} />
+                          <button
+                            type="button"
+                            aria-label={`Edit ${label}`}
+                            aria-expanded={active}
+                            aria-controls={active ? `${editorId}-card` : undefined}
+                            onClick={() => updateAdminLocation({ kartu: active ? null : card.id })}
+                            className={`group/card-edit absolute inset-0 grid cursor-pointer place-items-center rounded-3xl hover:bg-slate-950/25 focus-visible:bg-slate-950/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${active ? "ring-2 ring-inset ring-primary" : ""}`}
+                          >
+                            <span className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-primary shadow-sm group-hover/card-edit:opacity-100 group-focus-visible/card-edit:opacity-100 [@media(hover:hover)]:opacity-0">
+                              <Pencil aria-hidden="true" size={16} />
+                              Edit
+                            </span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {formGroup && (
+                  <fieldset id={isHomeCards ? `${editorId}-card` : undefined} aria-label={labelForSection(formGroup.id, formGroup.label)} disabled={saving} className="space-y-3">
+                    {isHomeCards && <legend className="mb-2 text-sm font-bold text-slate-900">{labelForSection(formGroup.id, formGroup.label)}</legend>}
+                    {formGroup.fields.map((field) => {
+                      const value = (field.key in pending ? pending[field.key] : saved[field.key]) ?? field.defaultValue;
+                      return (
+                        <div key={field.key} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-semibold">{field.label}</p>
+                            <button type="button" className="shrink-0 text-xs text-primary underline" onClick={() => update(field.key, null)}>Pakai bawaan</button>
+                          </div>
+                          {field.help && <p className="my-1 text-xs text-slate-600">{field.help}</p>}
+                          <ValueInput key={field.key} value={value} template={field.defaultValue} label={field.label} type={field.type} choices={choices?.[field.key]} onChange={(next) => update(field.key, next)} />
+                          {typeof value === "string" && (field.type === "text" || field.type === "textarea") && (
+                            <p className="mt-1 text-xs text-slate-500">{value.trim() ? value.trim().split(/\s+/).length : 0} kata, {value.length} karakter</p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </fieldset>
+                )}
+              </div>
+            </div>
+            {area.id === "chat" && knowledgeBase}
+          </>
+        )}
+      </div>
     </section>
   );
 }
