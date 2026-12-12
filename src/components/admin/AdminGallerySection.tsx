@@ -38,6 +38,13 @@ export function galleryCategoryForTab(tab: GalleryTab) {
   );
 }
 
+function previewContent(content: string, maxWords = 100) {
+  const words = content.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return content;
+
+  return `${words.slice(0, maxWords).join(" ")}…`;
+}
+
 interface AdminGallerySectionProps {
   activities: GalleryActivity[];
   onAdd: () => void;
@@ -64,6 +71,28 @@ export default function AdminGallerySection({
       ),
     [activities, activeTab],
   );
+  const emptyState = {
+    semua: {
+      title: "Belum ada publikasi",
+      description: "Tambahkan publikasi pertama untuk ditampilkan di galeri.",
+      action: "Tambah Publikasi",
+    },
+    "jurnal-karya": {
+      title: "Belum ada jurnal karya",
+      description: "Tambahkan jurnal karya pertama untuk ditampilkan.",
+      action: "Tambah Jurnal Karya",
+    },
+    prestasi: {
+      title: "Belum ada prestasi",
+      description: "Tambahkan prestasi pertama untuk ditampilkan.",
+      action: "Tambah Prestasi",
+    },
+    "galeri-kegiatan": {
+      title: "Belum ada galeri kegiatan",
+      description: "Tambahkan kegiatan pertama untuk ditampilkan di galeri.",
+      action: "Tambah Kegiatan",
+    },
+  }[activeTab];
 
   return (
     <section className="mx-auto max-w-6xl space-y-8 pb-8">
@@ -102,17 +131,17 @@ export default function AdminGallerySection({
         {visibleActivities.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <h4 className="font-semibold text-slate-900">
-              Belum ada publikasi di kategori ini
+              {emptyState.title}
             </h4>
             <p className="mt-2 text-sm text-slate-500">
-              Tambahkan cerita pertama untuk ditampilkan di galeri kegiatan.
+              {emptyState.description}
             </p>
             <button
               type="button"
               onClick={onAdd}
               className="mt-5 rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-blue-50"
             >
-              Tambah publikasi
+              {emptyState.action}
             </button>
           </div>
         ) : (
@@ -165,9 +194,18 @@ export default function AdminGallerySection({
                       <span className="mt-3 block text-lg font-semibold leading-snug text-slate-900 group-hover:text-primary">
                         {activity.title}
                       </span>
-                      <span className="mt-2 block line-clamp-3 text-sm leading-6 text-slate-500">
-                        {activity.content ||
-                          "Tambahkan cerita dan dokumentasi kegiatan sekolah."}
+                      <span
+                        className="mt-2 block h-[4.5rem] overflow-hidden text-sm leading-6 text-slate-500"
+                        style={{
+                          display: "-webkit-box",
+                          WebkitBoxOrient: "vertical",
+                          WebkitLineClamp: 3,
+                        }}
+                      >
+                        {previewContent(
+                          activity.content ||
+                            "Tambahkan cerita dan dokumentasi kegiatan sekolah.",
+                        )}
                       </span>
                     </span>
                   </button>

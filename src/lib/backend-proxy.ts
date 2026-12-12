@@ -9,7 +9,7 @@ export function backendUrl(path: string) {
   return `${baseUrl}${path}`;
 }
 
-export async function proxyAdminRequest(request: NextRequest, path: string) {
+export async function proxyBackendRequest(request: NextRequest, path: string) {
   const headers = new Headers({ Accept: "application/json" });
   const contentType = request.headers.get("content-type");
   const authorization = request.headers.get("authorization");
@@ -42,4 +42,8 @@ export async function proxyAdminRequest(request: NextRequest, path: string) {
       { status: 503 },
     );
   }
+}
+
+export async function proxyAdminRequest(request: NextRequest, path: string) {
+  return proxyBackendRequest(request, path);
 }

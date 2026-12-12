@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { DashboardStats } from "@/lib/admin-api";
 
-type ChartPeriod = "daily" | "feature" | "monthly";
+type ChartPeriod = "daily" | "monthly";
 
 type ChartPoint = {
   key: string;
@@ -19,7 +19,6 @@ interface AdminVisitorChartProps {
 
 const periodLabels: Record<ChartPeriod, string> = {
   daily: "Per Hari",
-  feature: "Per Fitur",
   monthly: "Per Bulan",
 };
 
@@ -28,10 +27,10 @@ function number(value: number) {
 }
 
 function emptyPoints(period: ChartPeriod): ChartPoint[] {
-  const count = period === "daily" ? 7 : period === "feature" ? 8 : 6;
+  const count = period === "daily" ? 7 : 6;
   return Array.from({ length: count }, (_, index) => ({
     key: `${period}-${index}`,
-    label: period === "daily" ? `Hari ${index + 1}` : period === "feature" ? `Fitur ${index + 1}` : `Bulan ${index + 1}`,
+    label: period === "daily" ? `Hari ${index + 1}` : `Bulan ${index + 1}`,
     subLabel: "",
     views: 0,
     visitors: 0,
@@ -49,15 +48,6 @@ function pointsFor(stats: DashboardStats | null, period: ChartPeriod): ChartPoin
       visitors: item.unique_visitors,
     }));
   }
-  if (period === "feature" && traffic?.by_page?.length) {
-    return traffic.by_page.map((item) => ({
-      key: item.page_path,
-      label: item.label,
-      subLabel: "",
-      views: item.views,
-      visitors: item.unique_visitors,
-    }));
-  }
   if (period === "monthly" && traffic?.monthly?.length) {
     return traffic.monthly.map((item) => ({
       key: item.month,
@@ -70,34 +60,33 @@ function pointsFor(stats: DashboardStats | null, period: ChartPeriod): ChartPoin
   return emptyPoints(period);
 }
 
-function makeCurve(data: ChartPoint[]) {
+function makeBars(data: ChartPoint[]) {
   const width = 720;
-  const paddingX = 18;
-  const top = 16;
+  const paddingX = 24;
+  const top = 20;
   const baseline = 214;
   const maxValue = Math.max(1, ...data.map((item) => item.views));
-  const points = data.map((item, index) => ({
-    x:
-      data.length === 1
-        ? width / 2
-        : paddingX + (index / (data.length - 1)) * (width - paddingX * 2),
-    y: baseline - (item.views / maxValue) * (baseline - top),
-  }));
-  const line = points.reduce((path, point, index) => {
-    if (index === 0) return `M ${point.x} ${point.y}`;
-    const previous = points[index - 1];
-    const midpoint = (previous.x + point.x) / 2;
-    return `${path} C ${midpoint} ${previous.y}, ${midpoint} ${point.y}, ${point.x} ${point.y}`;
-  }, "");
+  const slotWidth = (width - paddingX * 2) / data.length;
+  const barWidth = Math.max(18, Math.min(58, slotWidth * 0.6));
+  const bars = data.map((item, index) => {
+    const height = (item.views / maxValue) * (baseline - top);
 
-  return { points, line, area: `${line} L ${width - paddingX} ${baseline} L ${paddingX} ${baseline} Z` };
+    return {
+      x: paddingX + index * slotWidth + (slotWidth - barWidth) / 2,
+      y: baseline - height,
+      height,
+      width: barWidth,
+    };
+  });
+
+  return { bars, baseline };
 }
 
-/** Grafik trafik aktual dengan filter hari, fitur, dan bulan. */
+/** Grafik trafik aktual dengan filter hari dan bulan. */
 export default function AdminVisitorChart({ stats }: AdminVisitorChartProps) {
   const [period, setPeriod] = useState<ChartPeriod>("daily");
   const points = useMemo(() => pointsFor(stats, period), [stats, period]);
-  const curve = useMemo(() => makeCurve(points), [points]);
+  const bars = useMemo(() => makeBars(points), [points]);
   const totalViews = points.reduce((total, item) => total + item.views, 0);
   const totalVisitors = points.reduce((total, item) => total + item.visitors, 0);
   const peak = points.reduce(
@@ -116,7 +105,7 @@ export default function AdminVisitorChart({ stats }: AdminVisitorChartProps) {
             Tayangan Website Pengunjung
           </h3>
           <p className="mt-1 text-xs text-slate-500">
-            Pantau tayangan berdasarkan hari, fitur website, atau bulan.
+            Pantau tayangan berdasarkan hari atau bulan.
           </p>
         </div>
         <div
@@ -164,7 +153,7 @@ export default function AdminVisitorChart({ stats }: AdminVisitorChartProps) {
           <div className="min-w-0 rounded-2xl border border-blue-100/90 bg-white/70 px-4 pb-4 pt-5 sm:px-6">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-semibold text-slate-700">{periodLabels[period]}</p>
-              <span className="text-[11px] text-slate-400">Nilai aktual</span>
+              <span className="text-[11px] text-slate-400">Diagram batang</span>
             </div>
             <div className="relative mt-4 h-64 overflow-hidden border-b border-l border-slate-200 sm:h-72">
               {[20, 40, 60, 80].map((position) => (
@@ -182,27 +171,24 @@ export default function AdminVisitorChart({ stats }: AdminVisitorChartProps) {
                 className="absolute inset-0 h-full w-full overflow-visible"
               >
                 <defs>
-                  <linearGradient id="visitor-chart-fill" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0" stopColor="#1594d3" stopOpacity="0.28" />
-                    <stop offset="1" stopColor="#1594d3" stopOpacity="0.02" />
+                  <linearGradient id="visitor-chart-bar" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0" stopColor="#07528c" />
+                    <stop offset="1" stopColor="#1594d3" />
                   </linearGradient>
                 </defs>
-                <path d={curve.area} fill="url(#visitor-chart-fill)" />
-                <path
-                  d={curve.line}
-                  fill="none"
-                  stroke="#1594d3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="3"
-                />
-                {curve.points.map((point, index) => (
+                {bars.bars.map((bar, index) => (
                   <g key={points[index].key}>
-                    <circle cx={point.x} cy={point.y} r="9" fill="#1594d3" opacity="0.14" />
-                    <circle cx={point.x} cy={point.y} r="4.5" fill="#1594d3" />
+                    <rect
+                      x={bar.x}
+                      y={bar.y}
+                      width={bar.width}
+                      height={bar.height}
+                      rx="7"
+                      fill="url(#visitor-chart-bar)"
+                    />
                     <text
-                      x={point.x}
-                      y={Math.max(14, point.y - 13)}
+                      x={bar.x + bar.width / 2}
+                      y={Math.max(14, bar.height ? bar.y - 10 : bars.baseline - 8)}
                       textAnchor="middle"
                       fill="#475569"
                       fontSize="12"
@@ -214,7 +200,10 @@ export default function AdminVisitorChart({ stats }: AdminVisitorChartProps) {
                 ))}
               </svg>
             </div>
-            <div className="mt-3 flex justify-around gap-1 px-1 sm:px-3">
+            <div
+              className="mt-3 mx-[3.333%] grid gap-1"
+              style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}
+            >
               {points.map((item) => (
                 <div key={`label-${item.key}`} className="min-w-0 flex-1 text-center">
                   <p className="truncate text-[10px] font-semibold text-slate-600 sm:text-[11px]">{item.label}</p>
