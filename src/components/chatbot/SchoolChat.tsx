@@ -215,9 +215,9 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
   return (
     <section
       aria-labelledby="ai-heading"
-      className="ai-workspace relative isolate overflow-hidden px-4 sm:px-8"
+      className="ai-workspace px-4 sm:px-8"
     >
-      {/* Background foto abu-abu putih & transparan (berbeda dari Beranda) */}
+      {/* Foto mengisi .site-shell, termasuk area di belakang navbar. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
