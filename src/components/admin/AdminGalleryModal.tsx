@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import SaveFeedback from "./SaveFeedback";
-import CropPreview from "./CropPreview";
+import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
+import { mediaUrl } from "@/lib/gallery-api";
 import { saveStageLabels, type SaveStage } from "@/lib/gallery-api";
 import { GalleryActivity, GalleryPhoto, CropConfig } from "@/types/gallery";
 import {
@@ -85,7 +86,9 @@ export default function AdminGalleryModal({
 }: AdminGalleryModalProps) {
   const [saveStage, setSaveStage] = useState<SaveStage>("idle");
   const [saveError, setSaveError] = useState("");
-  const busy = ["preparing", "uploading", "saving"].includes(saveStage);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  usePhotoUnloadWarning(photoBusy);
+  const busy = photoBusy || ["preparing", "uploading", "compressing", "saving"].includes(saveStage);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [date, setDate] = useState("");
@@ -99,16 +102,6 @@ export default function AdminGalleryModal({
   const cropTargetId = photos.some((photo) => photo.id === cropPhotoId)
     ? cropPhotoId
     : coverPhotoId;
-  const cropConfig = photoCrops[cropTargetId] || { zoom: 1, x: 0, y: 0 };
-  const setCropConfig = (next: React.SetStateAction<CropConfig>) => {
-    setPhotoCrops((current) => ({
-      ...current,
-      [cropTargetId]:
-        typeof next === "function"
-          ? next(current[cropTargetId] || { zoom: 1, x: 0, y: 0 })
-          : next,
-    }));
-  };
   const [status, setStatus] = useState<"Terbit" | "Draf">("Terbit");
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isActivityDeleteOpen, setIsActivityDeleteOpen] = useState(false);
@@ -120,9 +113,6 @@ export default function AdminGalleryModal({
 
   // Errors & UI state
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const [isDraggingImage, setIsDraggingImage] = useState(false);
-  const dragStartPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const initialCropPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -293,40 +283,6 @@ export default function AdminGalleryModal({
     setPhotos(reordered);
   };
 
-  // Interactive Mouse Drag Crop Position Adjuster
-  const handleMouseDownCrop = (e: React.MouseEvent) => {
-    setIsDraggingImage(true);
-    dragStartPos.current = { x: e.clientX, y: e.clientY };
-    initialCropPos.current = { x: cropConfig.x, y: cropConfig.y };
-  };
-
-  const handleMouseMoveCrop = (e: React.MouseEvent) => {
-    if (!isDraggingImage) return;
-    const deltaX = e.clientX - dragStartPos.current.x;
-    const deltaY = e.clientY - dragStartPos.current.y;
-
-    // Convert pixel delta to percentage offset
-    const sensitivity = 0.25;
-    const newX = Math.max(
-      -50,
-      Math.min(50, initialCropPos.current.x + deltaX * sensitivity),
-    );
-    const newY = Math.max(
-      -50,
-      Math.min(50, initialCropPos.current.y + deltaY * sensitivity),
-    );
-
-    setCropConfig((prev) => ({
-      ...prev,
-      x: Math.round(newX),
-      y: Math.round(newY),
-    }));
-  };
-
-  const handleMouseUpCrop = () => {
-    setIsDraggingImage(false);
-  };
-
   const handleDeleteActivity = () => {
     if (!initialData || !onDelete) return;
     setIsActivityDeleteOpen(true);
@@ -410,11 +366,7 @@ export default function AdminGalleryModal({
     }
   };
 
-  // Find active cover photo URL
-  const selectedCoverPhoto =
-    photos.find((p) => p.id === cropTargetId)?.url ||
-    photos[0]?.url ||
-    "/images/32.webp";
+  const activePhoto = photos.find((photo) => photo.id === cropTargetId) || photos[0];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-xs">
@@ -607,8 +559,8 @@ export default function AdminGalleryModal({
                                   className="rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-primary"
                                 >
                                   {cropTargetId === photo.id
-                                    ? "Sedang di-crop"
-                                    : "Atur crop"}
+                                    ? "Sedang diatur"
+                                    : "Atur foto"}
                                 </button>
                               </div>
                             </div>
@@ -649,104 +601,32 @@ export default function AdminGalleryModal({
                 </div>
               </section>
 
-              {photos.length > 0 && (
-                <section className="rounded-2xl border border-slate-200 bg-slate-900 p-4 text-white shadow-md">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-white">
-                      Atur Crop Foto
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setCropConfig({ zoom: 1.0, x: 0, y: 0 })}
-                      className="text-xs text-slate-300 underline hover:text-white"
-                    >
-                      Reset Crop
-                    </button>
-                  </div>
-
-                  <div
-                    onMouseDown={handleMouseDownCrop}
-                    onMouseMove={handleMouseMoveCrop}
-                    onMouseUp={handleMouseUpCrop}
-                    onMouseLeave={handleMouseUpCrop}
-                    className="relative mx-auto mt-4 aspect-[16/10] w-full max-w-[480px] overflow-hidden rounded-xl bg-slate-950 border-2 border-dashed border-amber-400/80 shadow-inner cursor-grab active:cursor-grabbing select-none"
-                  >
-                    <CropPreview
-                      source={selectedCoverPhoto}
-                      crop={cropConfig}
-                    />
-                  </div>
-
-                  <div className="mt-4 space-y-3 bg-slate-800/80 p-3 rounded-xl border border-slate-700/50">
-                    <div>
-                      <div className="flex items-center justify-between text-xs text-slate-300">
-                        <span>Zoom / Perbesaran</span>
-                        <span className="font-mono text-amber-400">
-                          {cropConfig.zoom.toFixed(2)}x
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="1.0"
-                        max="3.0"
-                        step="0.05"
-                        value={cropConfig.zoom}
-                        onChange={(e) =>
-                          setCropConfig((prev) => ({
-                            ...prev,
-                            zoom: parseFloat(e.target.value),
-                          }))
-                        }
-                        className="mt-1 w-full accent-amber-400 cursor-pointer"
-                      />
-                    </div>
-
-                    <div className="space-y-3">
-                      <div>
-                        <div className="flex items-center justify-between text-[11px] text-slate-300">
-                          <span>Geser Horisontal (X)</span>
-                          <span className="font-mono text-amber-400">
-                            {cropConfig.x}%
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min="-50"
-                          max="50"
-                          value={cropConfig.x}
-                          onChange={(e) =>
-                            setCropConfig((prev) => ({
-                              ...prev,
-                              x: parseInt(e.target.value, 10),
-                            }))
-                          }
-                          className="mt-1 w-full accent-amber-400 cursor-pointer"
-                        />
-                      </div>
-
-                      <div>
-                        <div className="flex items-center justify-between text-[11px] text-slate-300">
-                          <span>Geser Vertikal (Y)</span>
-                          <span className="font-mono text-amber-400">
-                            {cropConfig.y}%
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min="-50"
-                          max="50"
-                          value={cropConfig.y}
-                          onChange={(e) =>
-                            setCropConfig((prev) => ({
-                              ...prev,
-                              y: parseInt(e.target.value, 10),
-                            }))
-                          }
-                          className="mt-1 w-full accent-amber-400 cursor-pointer"
-                        />
-                      </div>
-                    </div>
-                  </div>
+              {activePhoto && (
+                <section className="rounded-xl border border-slate-200 p-3">
+                  <p className="text-sm font-semibold">
+                    Foto {photos.indexOf(activePhoto) + 1}
+                  </p>
+                  <AdminPhotoField
+                    key={activePhoto.id}
+                    src={activePhoto.url}
+                    frame={[16, 10]}
+                    folder="gallery"
+                    onBusyChange={setPhotoBusy}
+                    onApply={(path) => {
+                      setPhotos((current) =>
+                        current.map((photo) =>
+                          photo.id === activePhoto.id
+                            ? { ...photo, url: mediaUrl(path), storedUrl: path }
+                            : photo,
+                        ),
+                      );
+                      setPhotoCrops((current) => {
+                        const updated = { ...current };
+                        delete updated[activePhoto.id];
+                        return updated;
+                      });
+                    }}
+                  />
                 </section>
               )}
             </div>

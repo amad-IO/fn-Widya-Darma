@@ -1,12 +1,14 @@
 import { getAdminSession } from "@/lib/admin-auth";
+import { cropBlob, preparePhotoForUpload } from "@/lib/image-crop";
 import type { GalleryActivity } from "@/types/gallery";
 
 export type SaveStage =
-  "idle" | "preparing" | "uploading" | "saving" | "success" | "error";
+  "idle" | "preparing" | "uploading" | "compressing" | "saving" | "success" | "error";
 export const saveStageLabels: Record<SaveStage, string> = {
   idle: "Simpan",
   preparing: "Menyiapkan foto…",
-  uploading: "Mengunggah dan mengompres…",
+  uploading: "Mengunggah…",
+  compressing: "Mengompres…",
   saving: "Menyimpan…",
   success: "Berhasil disimpan",
   error: "Coba lagi",
@@ -47,12 +49,32 @@ export function mediaUrl(value: string) {
   return value;
 }
 
+function sendMultipart(
+  path: string,
+  method: string,
+  headers: Headers,
+  body: FormData,
+  onUploadComplete: () => void,
+): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open(method, path);
+    headers.forEach((value, key) => request.setRequestHeader(key, value));
+    request.upload.addEventListener("load", onUploadComplete);
+    request.addEventListener("load", () => resolve(new Response(request.responseText || null, { status: request.status })));
+    request.addEventListener("error", () => reject(new Error("Upload gagal.")));
+    request.addEventListener("abort", () => reject(new Error("Upload dibatalkan.")));
+    request.send(body);
+  });
+}
+
 export async function apiRequest<T>(
   path: string,
-  init: RequestInit = {},
+  init: RequestInit & { onUploadComplete?: () => void } = {},
   authenticated = true,
 ): Promise<T> {
-  const headers = new Headers(init.headers);
+  const { onUploadComplete, ...request } = init;
+  const headers = new Headers(request.headers);
   headers.set("Accept", "application/json");
   if (authenticated) {
     const session = getAdminSession();
@@ -62,7 +84,9 @@ export async function apiRequest<T>(
   }
   let response: Response;
   try {
-    response = await fetch(path, { ...init, headers, cache: "no-store" });
+    response = onUploadComplete && request.body instanceof FormData
+      ? await sendMultipart(path, request.method ?? "POST", headers, request.body, onUploadComplete)
+      : await fetch(path, { ...request, headers, cache: "no-store" });
   } catch {
     throw new Error("Koneksi terputus. Periksa backend dan coba lagi.");
   }
@@ -153,23 +177,42 @@ export function fromNews(record: NewsRecord): GalleryActivity {
 export async function uploadPhoto(
   blob: Blob,
   folder = "gallery",
+  onStage?: (stage: "uploading" | "compressing") => void,
 ): Promise<string> {
-  if (blob.size > 5 * 1024 * 1024)
-    throw new Error(
-      "Foto hasil crop melebihi 5 MB. Pilih foto yang lebih kecil.",
-    );
+  const photo = await preparePhotoForUpload(blob);
+  const extension = photo.type.split("/")[1] || "png";
   const form = new FormData();
   form.set("folder", folder);
-  form.set("file", blob, "foto.png");
-  const result = await apiRequest<{ path: string }>("/api/admin/upload", {
-    method: "POST",
-    body: form,
+  form.set("file", photo, `foto.${extension}`);
+  const uploadStarted = performance.now();
+  let compressionFeedback: Promise<void> | undefined;
+  const showCompression = onStage && (() => {
+    // Keep fast uploads readable without delaying the request itself.
+    compressionFeedback ??= new Promise<void>((resolve) => {
+      setTimeout(() => {
+        onStage("compressing");
+        setTimeout(resolve, 400);
+      }, Math.max(0, 300 - (performance.now() - uploadStarted)));
+    });
+    return compressionFeedback;
   });
-  if (!result?.path?.startsWith("/storage/"))
-    throw new Error("Backend tidak mengembalikan alamat foto yang valid.");
-  const check = await fetch(mediaUrl(result.path), { cache: "no-store" });
-  if (!check.ok) throw new Error(await check.text());
-  return result.path;
+  onStage?.("uploading");
+  try {
+    const result = await apiRequest<{ path: string }>("/api/admin/upload", {
+      method: "POST",
+      body: form,
+      onUploadComplete: showCompression,
+    });
+    if (!result?.path?.startsWith("/storage/"))
+      throw new Error("Backend tidak mengembalikan alamat foto yang valid.");
+    const check = await fetch(mediaUrl(result.path), { cache: "no-store" });
+    if (!check.ok) throw new Error(await check.text());
+    await showCompression?.();
+    return result.path;
+  } finally {
+    // Let queued feedback finish before the caller shows success or an error.
+    await compressionFeedback;
+  }
 }
 
 export async function saveNews(
@@ -201,7 +244,6 @@ export async function saveNews(
       );
     let blob = await response.blob();
     if (index === 0 || changedCrop) {
-      const { cropBlob } = await import("@/lib/image-crop");
       blob = await cropBlob(
         blob,
         crop || activity.cropConfig,
@@ -211,7 +253,7 @@ export async function saveNews(
     onStage("uploading");
     photos.push({
       id,
-      url: await uploadPhoto(blob),
+      url: await uploadPhoto(blob, "gallery", onStage),
       caption: photo.caption || "",
       order: index + 1,
     });

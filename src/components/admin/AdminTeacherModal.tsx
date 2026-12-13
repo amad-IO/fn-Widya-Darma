@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { Teacher } from "@/types/teacher";
 import AdminIcon from "./AdminIcon";
+import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
+import { mediaUrl } from "@/lib/gallery-api";
 
 interface AdminTeacherModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (teacher: Teacher, imageFile?: File) => Promise<void> | void;
+  onSave: (teacher: Teacher, imagePath?: string) => Promise<void> | void;
   initialData?: Teacher | null;
 }
 
@@ -23,10 +25,11 @@ export default function AdminTeacherModal({
   const [education, setEducation] = useState("");
   const [subject, setSubject] = useState("");
   const [image, setImage] = useState(DEFAULT_IMAGE);
-  const [imageFile, setImageFile] = useState<File | undefined>();
+  const [imagePath, setImagePath] = useState<string>();
+  const [photoBusy, setPhotoBusy] = useState(false);
+  usePhotoUnloadWarning(photoBusy);
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; form?: string }>({});
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (initialData) {
@@ -40,31 +43,12 @@ export default function AdminTeacherModal({
       setSubject("");
       setImage(DEFAULT_IMAGE);
     }
-    setImageFile(undefined);
+    setImagePath(undefined);
     setIsSaving(false);
     setErrors({});
   }, [initialData, isOpen]);
 
   if (!isOpen) return null;
-
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      alert("Pilih file gambar (JPG, PNG, atau WebP).");
-      return;
-    }
-    if (file.size > 3 * 1024 * 1024) {
-      alert("Ukuran file maksimal 3 MB.");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onloadend = () => setImage(reader.result as string);
-    reader.readAsDataURL(file);
-    setImageFile(file);
-  };
 
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -95,7 +79,7 @@ export default function AdminTeacherModal({
           status: initialData?.status || "Guru Tetap",
           order: initialData?.order || Date.now(),
         },
-        imageFile,
+        imagePath,
       );
       onClose();
     } catch (reason) {
@@ -184,23 +168,17 @@ export default function AdminTeacherModal({
               Foto guru{" "}
               <span className="font-normal text-slate-400">(opsional)</span>
             </label>
-            <p className="mt-1 text-xs text-slate-500">
-              JPG, PNG, atau WebP. Maksimal 3 MB.
-            </p>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileUpload}
-              className="hidden"
+            <AdminPhotoField
+              src={image === DEFAULT_IMAGE ? "" : image}
+              frame={[20, 21]}
+              folder="teachers"
+              onBusyChange={setPhotoBusy}
+              disabled={isSaving}
+              onApply={(path) => {
+                setImagePath(path);
+                setImage(mediaUrl(path));
+              }}
             />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#31529a] transition hover:bg-blue-50"
-            >
-              <span className="text-base leading-none">+</span> Pilih foto
-            </button>
           </div>
 
           <div className="border-t border-slate-100 pt-5">
@@ -245,7 +223,7 @@ export default function AdminTeacherModal({
             </button>
             <button
               type="submit"
-              disabled={isSaving}
+              disabled={isSaving || photoBusy}
               className="rounded-xl bg-[#31529a] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#26437f] disabled:cursor-wait disabled:opacity-70"
             >
               {isSaving

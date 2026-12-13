@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { X } from "lucide-react";
 import { PublicationMosaic } from "@/components/shared/PublicationGrid";
 import { useCollage } from "@/hooks/useCollage";
@@ -8,16 +8,13 @@ import {
   type CollageSlot,
   type CollageText,
 } from "@/lib/collage-settings";
-import { cropBlob, cropGeometry, decodePhoto } from "@/lib/image-crop";
 import {
   apiRequest,
   mediaUrl,
-  uploadPhoto,
-  saveStageLabels,
   type GalleryRecord,
   type SaveStage,
 } from "@/lib/gallery-api";
-import type { CropConfig } from "@/types/gallery";
+import AdminPhotoField from "./AdminPhotoField";
 import SaveFeedback from "./SaveFeedback";
 
 const buttonClass =
@@ -156,8 +153,10 @@ export default function CollageEditor() {
         }
         onEditPhoto={
           !loading && !error && !isArranging
-            ? (slot) => {
-                if (!slot.backendId) return;
+            ? (clicked) => {
+                // Mosaic hanya meneruskan gambar; ambil data lengkap (backendId, newsId) dari slot asli.
+                const slot = visibleSlots.find((item) => item.id === clicked.id);
+                if (!slot?.backendId) return;
                 setNotice("");
                 setPhoto(slot);
               }
@@ -230,113 +229,38 @@ function CollagePhotoEditor({
   onClose: () => void;
   onSaved: (slot: CollageSlot) => void;
 }) {
-  const [blob, setBlob] = useState<Blob | null>(null);
-  const [image, setImage] = useState<HTMLImageElement | null>(null);
-  const [crop, setCrop] = useState<CropConfig>({ zoom: 1, x: 0, y: 0 });
-  const [stage, setStage] = useState<SaveStage>("preparing");
-  const [error, setError] = useState("");
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const busy = ["preparing", "uploading", "saving"].includes(stage);
-  useEffect(() => {
-    let active = true;
-    fetch(slot.image)
-      .then((response) => {
-        if (!response.ok) throw new Error("Foto tidak dapat dimuat.");
-        return response.blob();
-      })
-      .then(async (blob) => {
-        const image = await decodePhoto(blob);
-        if (active) {
-          setBlob(blob);
-          setImage(image);
-          setStage("idle");
-        }
-      })
-      .catch((error: Error) => {
-        if (active) {
-          setError(error.message);
-          setStage("error");
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [slot.image]);
-  useEffect(() => {
-    const target = canvas.current;
-    const context = target?.getContext("2d");
-    if (!target || !context || !image) return;
-    target.width = 420;
-    target.height = Math.round(420 / slot.aspect);
-    const rect = cropGeometry(
-      image.naturalWidth,
-      image.naturalHeight,
-      target.width,
-      target.height,
-      crop,
+  const [image, setImage] = useState(slot.image);
+  const [busy, setBusy] = useState(false);
+  const frame =
+    slot.aspect === 1
+      ? ([1, 1] as const)
+      : ([Math.round(slot.aspect * 10), 10] as const);
+
+  async function save(path: string) {
+    if (!slot.backendId) throw new Error("Slot kolase belum terhubung ke galeri.");
+    const record = await apiRequest<GalleryRecord>(
+      `/api/admin/galleries/${slot.backendId}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image_url: path }),
+      },
     );
-    context.clearRect(0, 0, target.width, target.height);
-    context.drawImage(image, rect.x, rect.y, rect.width, rect.height);
-  }, [image, crop, slot.aspect]);
-  async function selectFile(file?: File) {
-    if (!file) return;
-    setError("");
-    if (
-      !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(
-        file.type,
-      ) ||
-      file.size > 5 * 1024 * 1024
-    ) {
-      setError("Gunakan JPG, PNG, WebP, atau GIF, maksimal 5 MB.");
-      return;
-    }
-    setStage("preparing");
-    try {
-      setImage(await decodePhoto(file));
-      setBlob(file);
-      setCrop({ zoom: 1, x: 0, y: 0 });
-      setStage("idle");
-    } catch (error) {
-      setError((error as Error).message);
-      setStage("error");
-    }
-  }
-  async function save() {
-    if (!blob || busy || !slot.backendId) return;
-    setError("");
-    try {
-      setStage("preparing");
-      const cropped = await cropBlob(blob, crop, slot.aspect);
-      setStage("uploading");
-      const path = await uploadPhoto(cropped, "collage");
-      setStage("saving");
-      const record = await apiRequest<GalleryRecord>(
-        `/api/admin/galleries/${slot.backendId}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            image_url: path,
-          }),
-        },
-      );
-      if (slot.newsId && slot.isCover) {
-        await apiRequest(`/api/admin/news/${slot.newsId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image_url: path }),
-        });
-      }
-      onSaved({
-        ...slot,
-        image: mediaUrl(record.image_url),
-        backendId: record.gallery_id,
+    if (slot.newsId && slot.isCover) {
+      await apiRequest(`/api/admin/news/${slot.newsId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image_url: path }),
       });
-    } catch (error) {
-      setError((error as Error).message);
-      setStage("error");
     }
+    setImage(path);
+    onSaved({
+      ...slot,
+      image: mediaUrl(record.image_url),
+      backendId: record.gallery_id,
+    });
   }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
       <section
@@ -358,80 +282,13 @@ function CollagePhotoEditor({
             <X size={22} />
           </button>
         </div>
-        <div className="mb-5 flex justify-center rounded-2xl bg-slate-100 p-3">
-          <canvas
-            ref={canvas}
-            aria-label="Pratinjau hasil crop"
-            className="max-h-[42dvh] max-w-full rounded-xl object-contain"
-          />
-        </div>
-        <fieldset disabled={busy} className="space-y-4 disabled:opacity-60">
-          <label className="block text-sm font-medium">
-            Ganti foto
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              onChange={(event) => {
-                void selectFile(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-              className="mt-2 block w-full text-sm"
-            />
-          </label>
-          {(
-            [
-              ["zoom", "Zoom", 1, 3, 0.01],
-              ["x", "Posisi horizontal", -100, 100, 1],
-              ["y", "Posisi vertikal", -100, 100, 1],
-            ] as const
-          ).map(([key, label, min, max, step]) => (
-            <label key={key} className="block text-sm font-medium">
-              {label}
-              <input
-                type="range"
-                min={min}
-                max={max}
-                step={step}
-                value={crop[key]}
-                onChange={(event) =>
-                  setCrop((current) => ({
-                    ...current,
-                    [key]: Number(event.target.value),
-                  }))
-                }
-                className="mt-2 block w-full accent-primary"
-              />
-            </label>
-          ))}
-          <button
-            type="button"
-            onClick={() => setCrop({ zoom: 1, x: 0, y: 0 })}
-            className="text-sm font-semibold text-primary"
-          >
-            Reset crop
-          </button>
-        </fieldset>
-        <div className="mt-5">
-          <SaveFeedback stage={stage} error={error} />
-        </div>
-        <div className="mt-5 flex justify-end gap-3">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="px-4 text-sm"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            disabled={busy || !blob}
-            onClick={() => void save()}
-            className={buttonClass}
-          >
-            {saveStageLabels[stage]}
-          </button>
-        </div>
+        <AdminPhotoField
+          src={mediaUrl(image)}
+          frame={frame}
+          folder="collage"
+          onBusyChange={setBusy}
+          onApply={save}
+        />
       </section>
     </div>
   );

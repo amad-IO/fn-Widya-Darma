@@ -143,8 +143,8 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleSaveTeacher = async (teacher: Teacher, imageFile?: File) => {
-    const savedTeacher = await saveTeacher(teacher, imageFile);
+  const handleSaveTeacher = async (teacher: Teacher, imagePath?: string) => {
+    const savedTeacher = await saveTeacher(teacher, imagePath);
     setNotice(
       editingTeacher
         ? `Data guru "${savedTeacher.name}" berhasil diperbarui.`
