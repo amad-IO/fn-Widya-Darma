@@ -35,8 +35,8 @@ const cards = [
     title: "Kenali lebih dekat SMA Widya Darma",
     emphasis: "",
     description: "Profil, visi, dan misi",
-    image: "/images/03.webp",
-    alt: "Foto kegiatan siswa SMA Widya Darma",
+    image: "/images/28.webp",
+    alt: "Siswa berbaris di halaman SMA Widya Darma",
   },
   {
     id: "spmb",
@@ -53,8 +53,8 @@ const cards = [
     title: "Cerita, karya, dan prestasi siswa",
     emphasis: "prestasi siswa",
     description: "Dokumentasi kegiatan",
-    image: "/images/31.webp",
-    alt: "Foto ruang kelas dan kegiatan pembelajaran",
+    image: "/images/49.webp",
+    alt: "Siswa SMA Widya Darma tampil membawa bendera dalam kegiatan sekolah",
   },
 ];
 
@@ -175,7 +175,7 @@ export const coreContentGroups: CmsGroup[] = [
       field("profile.intro.progress", "Paragraf perkembangan di Profil", "Sekolah mengembangkan pembelajaran aktif dan memberi ruang bagi siswa untuk menekuni minat melalui kegiatan ekstrakurikuler.", "textarea"),
       field("profile.intro.present", "Paragraf kondisi sekarang di Profil", "Kegiatan belajar didukung oleh ruang kelas, perpustakaan, laboratorium sains, dan sarana olahraga.", "textarea"),
       ...imageFields("home.intro.photo", "Foto kampus di Beranda", "/images/14.webp", "Lingkungan SMA Widya Darma"),
-      field("home.intro.badge", "Label atas foto", "Kampus Utama"),
+      field("home.intro.badge", "Label atas foto", "", "text", "Opsional. Kosongkan untuk menyembunyikan label."),
       field("home.intro.captionLabel", "Label bawah foto", "Suasana Belajar"),
       field("home.intro.caption", "Kalimat bawah foto", "Lingkungan kondusif yang mendukung tumbuh kembang akademik dan karakter siswa."),
       ...focus.flatMap((item, index) => [

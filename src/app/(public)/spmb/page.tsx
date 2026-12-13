@@ -60,10 +60,24 @@ export default async function SpmbPage() {
   const firstYear = year.split("/")[0];
   const status = t("period.status");
   const admission = admissionStatus(status);
-  const open = admission === "Buka";
+  const jadwalGelombang = publicList(content, "spmb.schedule.rows", admissionDefaults.schedule);
+  const activeWaves = jadwalGelombang.filter((row) => admissionStatus(row.status) === "Buka");
+  const scheduleNeedsConfirmation = jadwalGelombang === admissionDefaults.schedule
+    || jadwalGelombang.length === 0
+    || typeof content["spmb.period.status"] !== "string"
+    || !status.trim()
+    || (activeWaves.length > 0 && (
+    admission !== "Buka" || activeWaves.some((row) => {
+      const years = row.date.match(/\b20\d{2}\b/g) ?? [];
+      return years.some((waveYear) => !year.split("/").includes(waveYear));
+    })
+    ));
+  const displayStatus = scheduleNeedsConfirmation ? "Jadwal perlu konfirmasi" : status;
+  const open = admission === "Buka" && !scheduleNeedsConfirmation;
   const headline = cmsValue(content, "spmb.hero.customTitle", "");
   const subtitle = cmsValue(content, "spmb.hero.subtitle", "");
-  const accent = open ? (headline ? "Pendaftaran dibuka." : t("hero.accent"))
+  const accent = scheduleNeedsConfirmation ? "Jadwal perlu konfirmasi."
+    : open ? (headline ? "Pendaftaran dibuka." : t("hero.accent"))
     : admission === "Segera Dibuka" ? "Segera dibuka." : "Pendaftaran ditutup.";
   const contact = siteContact(content);
   const admissionsNumber = t("help.whatsapp").replace(/\D/g, "").replace(/^0/, "62");
@@ -71,7 +85,6 @@ export default async function SpmbPage() {
     ? `https://wa.me/${admissionsNumber}`
     : contact.whatsappUrl;
   const passDetails = publicList(content, "spmb.ticket.details", admissionDefaults.ticket);
-  const jadwalGelombang = publicList(content, "spmb.schedule.rows", admissionDefaults.schedule);
   const persyaratan = publicList(content, "spmb.requirements.items", admissionDefaults.requirements);
   const dokumen = publicList(content, "spmb.documents.items", admissionDefaults.documents);
   const steps = publicList(content, "spmb.workflow.steps", admissionDefaults.steps);
@@ -163,7 +176,7 @@ export default async function SpmbPage() {
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-sm">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                    {status}
+                    {displayStatus}
                   </span>
                 </div>
               </div>
@@ -292,13 +305,13 @@ export default async function SpmbPage() {
                     <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-primary/50" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-ink">{row.gelombang}</p>
-                      <p className="text-xs text-muted">{row.date}</p>
+                      {!scheduleNeedsConfirmation && <p className="text-xs text-muted">{row.date}</p>}
                       {(row.quota || row.discount) && (
                         <p className="mt-1 text-xs text-muted">{[row.quota, row.discount].filter(Boolean).join(" · ")}</p>
                       )}
                     </div>
                     <span className="shrink-0 text-xs font-medium text-primary">
-                      {row.status}
+                      {scheduleNeedsConfirmation ? "Perlu konfirmasi" : row.status}
                     </span>
                   </li>
                 ))}
@@ -554,7 +567,7 @@ export default async function SpmbPage() {
 
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" />
-                {status}
+                {displayStatus}
               </span>
 
               <h2 className="relative mt-5 text-3xl font-bold leading-snug tracking-tight text-white sm:text-4xl lg:text-5xl">

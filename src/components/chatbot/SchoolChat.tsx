@@ -158,6 +158,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
     reset();
     let reply: string | undefined;
     let publications: PublicationCard[] | undefined;
+    let blocked = false;
     try {
       let current = sessionRef.current;
       if (!current || Date.parse(current.expires_at) <= Date.now()) {
@@ -184,9 +185,14 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
         return;
       }
       const result = await response.json() as {
+        code?: string;
+        message?: unknown;
         data?: { bot_response?: unknown; expires_at?: string; publications?: PublicationCard[] };
       };
-      if (response.ok && typeof result.data?.bot_response === "string" && result.data.expires_at) {
+      if (response.status === 403 && result.code === "chat_message_blocked" && typeof result.message === "string") {
+        blocked = true;
+        reply = result.message;
+      } else if (response.ok && typeof result.data?.bot_response === "string" && result.data.expires_at) {
         reply = result.data.bot_response;
         publications = result.data.publications;
         updateSession({ token: current.token, expires_at: result.data.expires_at });
@@ -199,7 +205,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
         await new Promise<void>((resolve) => window.setTimeout(resolve, remaining));
       }
       setQuestions((previous) => previous.map((item) =>
-        item.id === id ? { ...item, pending: false, reply, publications } : item,
+        item.id === id ? { ...item, text: blocked ? "Pesan diblokir" : item.text, pending: false, reply, publications } : item,
       ));
     }
   }
@@ -339,7 +345,8 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                               ))}
                             </ul>
                           )}
-                          {(contactQuestion.test(item.text) || contactSuggestion.test(item.reply ?? "")) && (
+                          {!item.reply?.startsWith("Akses ditolak.") &&
+                            (contactQuestion.test(item.text) || contactSuggestion.test(item.reply ?? "")) && (
                             <div className="mt-3 sm:max-w-sm">
                               <ChatLinkCard
                                 href={contact.whatsappUrl}

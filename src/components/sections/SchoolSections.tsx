@@ -12,6 +12,7 @@ const sectionClass = "school-section relative py-16 sm:py-24";
 export async function SchoolIntro({ content, profile = false }: { content: CmsContent; profile?: boolean }) {
   const teachers = await getPublicTeachers();
   const photo = coreImage(content, "home.intro.photo");
+  const badge = coreText(content, "home.intro.badge").trim();
   const period = coreText(content, "school.statsPeriod");
   const title = (
     <h2 className="text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.65rem]">
@@ -123,9 +124,11 @@ export async function SchoolIntro({ content, profile = false }: { content: CmsCo
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/15 to-transparent" />
 
-            <div className="absolute left-5 top-5 rounded-full border border-white/30 bg-white/85 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink backdrop-blur-md">
-              {coreText(content, "home.intro.badge")}
-            </div>
+            {badge && (
+              <div className="absolute left-5 top-5 rounded-full border border-white/30 bg-white/85 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink backdrop-blur-md">
+                {badge}
+              </div>
+            )}
 
             <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/25 bg-white/90 p-4 backdrop-blur-xl">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
