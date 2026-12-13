@@ -33,7 +33,7 @@ export default function AdminTeacherTable({
     const matchQuery =
       !q ||
       t.name.toLowerCase().includes(q) ||
-      (t.subject && t.subject.toLowerCase().includes(q)) ||
+      t.code?.toLowerCase().includes(q) ||
       (t.education && t.education.join(" ").toLowerCase().includes(q)) ||
       (t.bio && t.bio.toLowerCase().includes(q));
     return matchQuery;
@@ -63,7 +63,7 @@ export default function AdminTeacherTable({
             <div className="relative w-full sm:w-64">
               <input
                 type="text"
-                placeholder="Cari nama atau mata pelajaran"
+                placeholder="Cari nama atau kode guru"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -117,8 +117,8 @@ export default function AdminTeacherTable({
               <tr className="border-b border-blue-200 bg-gradient-to-r from-[#07528c]/[0.16] via-blue-50 to-[#07528c]/[0.1] text-[11px] font-bold uppercase tracking-wider text-primary">
                 <th className="w-12 px-4 py-3 text-center">No</th>
                 <th className="min-w-[220px] px-4 py-3">Guru & Profil</th>
-                <th className="min-w-[150px] px-4 py-3">Mata Pelajaran</th>
-                <th className="min-w-[190px] px-4 py-3">Pendidikan S1</th>
+                <th className="min-w-[150px] px-4 py-3">Kode Guru</th>
+                <th className="min-w-[190px] px-4 py-3">Pendidikan</th>
                 <th className="w-28 px-4 py-3 text-right">Tindakan</th>
               </tr>
             </thead>
@@ -183,7 +183,7 @@ export default function AdminTeacherTable({
                           title="Klik untuk melihat profil lengkap"
                         >
                           <Image
-                            src={teacher.image || "/images/50.webp"}
+                            src={teacher.image || "/images/staff-placeholder.svg"}
                             alt={teacher.name}
                             fill
                             sizes="40px"
@@ -201,18 +201,18 @@ export default function AdminTeacherTable({
                             {teacher.name}
                           </button>
                           <span className="mt-0.5 block text-[11px] text-slate-500">
-                            Guru
+                            {teacher.status}
                           </span>
                         </div>
                       </div>
                     </td>
 
-                    {/* Mata Pelajaran */}
+                    {/* Kode Guru */}
                     <td className="px-4 py-3.5 font-medium text-slate-700">
-                      {teacher.subject || "-"}
+                      {teacher.code || "—"}
                     </td>
 
-                    {/* Pendidikan S1 */}
+                    {/* Pendidikan */}
                     <td className="px-4 py-3.5 text-slate-600">
                       <span className="line-clamp-2 max-w-[220px]">
                         {teacher.education?.[0] || "-"}

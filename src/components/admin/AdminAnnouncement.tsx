@@ -10,6 +10,7 @@ export default function AdminAnnouncement() {
   const [draft, setDraft] = useState<ReturnType<typeof getAnnouncement>>();
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [pendingCrop, setPendingCrop] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -22,7 +23,7 @@ export default function AdminAnnouncement() {
   }, []);
 
   async function save() {
-    if (!draft || uploading || saving) return;
+    if (!draft || uploading || saving || pendingCrop) return;
     setError("");
     setSaved(false);
     const link = cmsLink(draft.link);
@@ -85,7 +86,7 @@ export default function AdminAnnouncement() {
               src={cmsMediaUrl(draft.image)}
               folder="announcements"
               onApply={(image) => edit({ image })}
-              onBusyChange={setUploading}
+              onBusyChange={setUploading} onCropPendingChange={setPendingCrop}
               disabled={saving}
               dropZone
             />
@@ -105,7 +106,7 @@ export default function AdminAnnouncement() {
                   className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 font-normal" />
               </label>
               <div className="flex flex-wrap items-center gap-3">
-                <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                <button type="submit" disabled={pendingCrop} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
                   {saving ? "Menyimpan…" : "Simpan perubahan"}
                 </button>
               </div>

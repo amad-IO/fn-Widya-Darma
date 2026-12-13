@@ -74,7 +74,7 @@ export default function TeacherDetailModal({
             <div className="flex flex-col items-center text-center">
               <div className="relative aspect-[3/4] w-36 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
                 <Image
-                  src={teacher.image || "/images/50.webp"}
+                  src={teacher.image || "/images/staff-placeholder.svg"}
                   alt={teacher.name}
                   fill
                   sizes="144px"
@@ -83,10 +83,10 @@ export default function TeacherDetailModal({
                 />
               </div>
               <h3 className="mt-4 text-xl font-bold text-slate-900">
-                {teacher.name}
+                {displayName}
               </h3>
               <p className="mt-1 text-sm font-medium text-primary">
-                {teacher.subject || "Mata pelajaran belum diisi"}
+                {teacher.status}
               </p>
             </div>
 
@@ -101,10 +101,10 @@ export default function TeacherDetailModal({
               </div>
               <div className="py-4">
                 <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Pendidikan S1
+                  Pendidikan
                 </dt>
                 <dd className="mt-1.5 text-sm leading-6 text-slate-700">
-                  {teacher.education?.[0] || "Belum ada pendidikan S1."}
+                  {teacher.education?.[0] || "Belum ada pendidikan."}
                 </dd>
               </div>
             </dl>
@@ -178,7 +178,7 @@ export default function TeacherDetailModal({
             <div className="w-full sm:w-52 shrink-0 flex flex-col items-center">
               <div className="relative aspect-[3/4] w-48 sm:w-full overflow-hidden rounded-2xl bg-slate-100 border border-slate-200 shadow-sm">
                 <Image
-                  src={teacher.image || "/images/50.webp"}
+                  src={teacher.image || "/images/staff-placeholder.svg"}
                   alt={teacher.name}
                   fill
                   sizes="240px"

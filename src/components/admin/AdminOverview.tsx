@@ -18,9 +18,9 @@ export default function AdminOverview({
   dashboardStats,
   onNavigate,
 }: AdminOverviewProps) {
-  const galleryTotal = dashboardStats?.galleries.total ?? galleryActivities.length;
-  const activeAcademicYear = dashboardStats?.spmb.active_academic_year || "2026/2027";
-  const isSpmbActive = dashboardStats?.spmb.is_active ?? true;
+  const galleryTotal = dashboardStats?.news.total ?? galleryActivities.length;
+  const activeAcademicYear = dashboardStats?.spmb.active_academic_year || "";
+  const isSpmbActive = dashboardStats?.spmb.is_active;
 
   return (
     <div className="space-y-6">
@@ -64,7 +64,7 @@ export default function AdminOverview({
           <p className="mt-3 text-2xl font-bold tabular-nums text-slate-900">
             {galleryTotal}{" "}
             <span className="text-sm font-semibold text-slate-500">
-              Galeri
+              Publikasi
             </span>
           </p>
           <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs font-semibold text-indigo-700">
@@ -80,19 +80,19 @@ export default function AdminOverview({
         >
           <div className="flex items-center justify-between">
             <span className="rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-              SPMB {activeAcademicYear}
+              {["SPMB", activeAcademicYear].filter(Boolean).join(" ")}
             </span>
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition group-hover:bg-emerald-600 group-hover:text-white">
               <AdminIcon name="calendar" className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-3 text-base font-bold text-slate-900">
-            {isSpmbActive ? "Pendaftaran sedang dibuka" : "Pendaftaran belum dibuka"}
+            {isSpmbActive == null ? "Status pendaftaran belum tersedia" : dashboardStats?.spmb.status_label || (isSpmbActive ? "Pendaftaran sedang dibuka" : "Pendaftaran belum dibuka")}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-slate-500">
             {isSpmbActive
               ? "Periode aktif dari sistem pendaftaran"
-              : "Belum ada periode pendaftaran aktif"}
+              : isSpmbActive == null ? "Data diambil dari backend" : "Belum ada periode pendaftaran aktif"}
           </p>
           <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs font-semibold text-emerald-700">
             <span>Kelola pendaftaran</span>

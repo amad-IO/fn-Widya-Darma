@@ -20,6 +20,7 @@ export const defaultCollageText: CollageText = {
   accent: "dan berprestasi",
   description: "Cerita dari keluarga SMA Widya Darma.",
 };
+export const collageLayoutKey = "publikasi.collage.layout";
 export const collageSlotAspects = [
   7 / 10,
   7 / 10,

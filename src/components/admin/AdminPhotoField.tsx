@@ -46,7 +46,7 @@ function shiftCropPosition(position: number, delta: number, overflow: number) {
 export type PhotoFrame = readonly [width: number, height: number];
 
 export default function AdminPhotoField({
-  src, onApply, frame, position, folder = "site-content", disabled = false, onBusyChange, children, dropZone = false,
+  src, onApply, frame, position, folder = "site-content", disabled = false, onBusyChange, onCropPendingChange, children, dropZone = false,
 }: {
   src: string;
   onApply: (path: string) => void | Promise<void>;
@@ -55,6 +55,7 @@ export default function AdminPhotoField({
   folder?: string;
   disabled?: boolean;
   onBusyChange?: (busy: boolean) => void;
+  onCropPendingChange?: (pending: boolean) => void;
   children?: ReactNode;
   dropZone?: boolean;
 }) {
@@ -69,7 +70,8 @@ export default function AdminPhotoField({
   const transferring = stage === "preparing" || stage === "uploading" || stage === "compressing" || stage === "saving";
   const busy = transferring || stage === "reading";
   const inactive = busy || disabled;
-  const showCrop = !!cropPhoto && !transferring;
+  const hasPendingCrop = Boolean(cropPhoto);
+  const showCrop = hasPendingCrop && !transferring;
 
   usePhotoUnloadWarning(transferring);
 
@@ -77,6 +79,11 @@ export default function AdminPhotoField({
     onBusyChange?.(busy);
     return () => onBusyChange?.(false);
   }, [busy, onBusyChange]);
+
+  useEffect(() => {
+    onCropPendingChange?.(hasPendingCrop);
+    return () => onCropPendingChange?.(false);
+  }, [hasPendingCrop, onCropPendingChange]);
 
   useEffect(() => {
     if (stage !== "success") return;

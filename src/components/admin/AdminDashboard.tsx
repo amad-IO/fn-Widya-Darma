@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import AdminLayout from "./AdminLayout";
 import AdminGalleryModal from "./AdminGalleryModal";
 import AdminGalleryDetailModal from "./AdminGalleryDetailModal";
@@ -22,7 +22,8 @@ import AdminSpmbSection from "./AdminSpmbSection";
 import TeacherDetailModal from "@/components/shared/TeacherDetailModal";
 import { GalleryActivity } from "@/types/gallery";
 import { Teacher } from "@/types/teacher";
-import { type AdminSection } from "@/lib/admin-preview";
+import { adminNavigation, type AdminSection } from "@/lib/admin-preview";
+import { updateAdminLocation } from "@/lib/admin-location";
 import { useAdminGallery } from "@/hooks/admin/useAdminGallery";
 import { useAdminNotice } from "@/hooks/admin/useAdminNotice";
 import { useAdminTeachers } from "@/hooks/admin/useAdminTeachers";
@@ -37,7 +38,8 @@ type AdminDashboardProps = {
 export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto }: AdminDashboardProps) {
   const router = useRouter();
   const [isSessionChecked, setIsSessionChecked] = useState(false);
-  const [section, setSection] = useState<AdminSection>("dashboard");
+  const params = useSearchParams();
+  const section = adminNavigation.find(({ id }) => id === params.get("section"))?.id ?? "dashboard";
   const [showChatHistory, setShowChatHistory] = useState(false);
   const { notice, setNotice, clearNotice } = useAdminNotice();
 
@@ -78,7 +80,7 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
   }, [router]);
 
   function navigate(next: AdminSection) {
-    setSection(next);
+    updateAdminLocation({ section: next === "dashboard" ? null : next });
     setNotice("");
     mobileDialogRef.current?.close();
   }
@@ -108,13 +110,13 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
     setNotice(
       editingGalleryActivity
         ? "Publikasi galeri berhasil diperbarui."
-        : "Publikasi galeri baru berhasil dipublikasikan.",
+        : saved.status === "Terbit" ? "Publikasi galeri baru berhasil dipublikasikan." : "Publikasi galeri berhasil disimpan.",
     );
   };
 
   const { teachers, isLoading: isTeachersLoading, error: teachersError, saveTeacher, removeTeacher } =
     useAdminTeachers();
-  const { stats: dashboardStats } = useAdminDashboardStats();
+  const { stats: dashboardStats, refreshStats } = useAdminDashboardStats();
   const [isTeacherModalOpen, setIsTeacherModalOpen] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<Teacher | null>(null);
   const [viewingTeacher, setViewingTeacher] = useState<Teacher | null>(null);
@@ -232,7 +234,7 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
           onViewDetail={(t) => setViewingTeacher(t)}
         />
       ) : section === "spmb" ? (
-        <AdminSpmbSection onNotify={(msg) => setNotice(msg)} />
+        <AdminSpmbSection onNotify={(message) => { setNotice(message); void refreshStats(); }} />
       ) : section === "basis-pengetahuan" ? (
         <div className="space-y-4">
           <div role="group" aria-label="Pengelolaan Tanya AI" className="flex flex-wrap gap-2">
@@ -252,14 +254,14 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
       ) : null}
 
       {/* Admin Gallery Modal */}
-      <AdminGalleryModal
-        isOpen={isGalleryModalOpen}
+      {isGalleryModalOpen && <AdminGalleryModal
+        key={editingGalleryActivity?.id ?? "new"}
         onClose={() => setIsGalleryModalOpen(false)}
         onSave={handleSaveGallery}
         onDelete={handleDeleteGallery}
         initialData={editingGalleryActivity}
         initialCategory={galleryCategoryForTab(galleryTab)}
-      />
+      /> }
 
       {/* Admin Gallery Detail Modal */}
       <AdminGalleryDetailModal

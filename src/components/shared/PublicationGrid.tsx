@@ -48,6 +48,7 @@ export default function PublicationGrid({
   const { items, loading, error, reload } = usePublicGallery();
   const search = query.trim().toLocaleLowerCase("id");
   const matching = items.filter((item) =>
+    (base === "/berita" ? item.category === "Berita" : base !== "/kegiatan" || item.category !== "Berita") &&
     (category === "Semua" || normalizeGalleryCategory(item.category) === category) &&
     (!search || [item.title, item.excerpt].some((text) => text.toLocaleLowerCase("id").includes(search))),
   );
@@ -219,6 +220,7 @@ export function PublicationMosaic({
   onArrangeDragStart,
   onArrangeDrop,
   photoIds,
+  photoLayout,
   photoOverrides,
   fillEmptySlots = false,
   animated = true,
@@ -233,11 +235,12 @@ export function PublicationMosaic({
   onArrangeDragStart?: (position: number) => void;
   onArrangeDrop?: (position: number) => void;
   photoIds?: string[];
+  photoLayout?: string[];
   photoOverrides?: { slot: number; image: string; alt: string; position: string }[];
   fillEmptySlots?: boolean;
   animated?: boolean;
 }) {
-  const { slots: remoteSlots, loading } = useCollage(!suppliedSlots, photoIds);
+  const { slots: remoteSlots, loading } = useCollage(!suppliedSlots, photoIds, photoLayout);
   const slots = suppliedSlots || remoteSlots;
   const positionFor = (slot: CollageSlot) => slot.collageOrder ?? slot.id + 1;
   const text = suppliedText || defaultCollageText;
@@ -379,9 +382,9 @@ export function PublicationMosaic({
                       isEmpty && !showEmptySlots && "invisible",
                       draggedPosition === position && "ring-2 ring-primary ring-offset-2 opacity-45",
                     )}
-                    draggable={Boolean(slot && !override && onArrangeDragStart)}
+                    draggable={Boolean((slot || override) && onArrangeDragStart)}
                     onDragStart={(event) => {
-                      if (!slot || override || !onArrangeDragStart) {
+                      if ((!slot && !override) || !onArrangeDragStart) {
                         event.preventDefault();
                         return;
                       }

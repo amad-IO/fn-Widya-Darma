@@ -1,5 +1,5 @@
 import { gallery } from "@/lib/constants";
-import { collageSlotAspects, defaultCollageText } from "@/lib/collage-settings";
+import { collageLayoutKey, collageSlotAspects, defaultCollageText } from "@/lib/collage-settings";
 import { leadership } from "@/lib/school";
 import { cmsLink, cmsMediaUrl, cmsValue, type CmsContent, type CmsField, type CmsGroup } from "@/lib/site-content";
 import { photoDescription, photoDescriptionKey } from "@/lib/photo-description";
@@ -384,6 +384,8 @@ export function getPublicationCollage(content: CmsContent) {
   const text = (key: string) => publicText(content, `publikasi.collage.${key}`);
   const photoIds = cmsValue<string[]>(content, "publikasi.collage.photoIds", [])
     .filter((id) => typeof id === "string" && /^\d+$/.test(id));
+  const savedLayout = cmsValue(content, collageLayoutKey, [""]).slice(0, collageSlotAspects.length);
+  const photoLayout = Array.isArray(content[collageLayoutKey]) ? savedLayout : undefined;
   const photoOverrides = publicList(content, "publikasi.collage.overrides", collageOverrideDefaults)
     .flatMap(({ slot, image, alt, position }) => {
       const index = Number(slot);
@@ -393,6 +395,7 @@ export function getPublicationCollage(content: CmsContent) {
     });
   return {
     photoIds,
+    photoLayout,
     photoOverrides,
     text: { label: text("label"), title: text("title"), accent: text("accent"), description: text("description") },
   };

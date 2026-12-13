@@ -16,11 +16,13 @@ export function useAdminGallery() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
-  const reload = useCallback(() => setRevision((value) => value + 1), []);
-  useEffect(() => {
-    let active = true;
+  const reload = useCallback(() => {
     setLoading(true);
     setError("");
+    setRevision((value) => value + 1);
+  }, []);
+  useEffect(() => {
+    let active = true;
     fetchAll<NewsRecord>("/api/admin/news")
       .then((records) => {
         if (active) setActivities(records.map(fromNews));

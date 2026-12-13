@@ -1,5 +1,6 @@
 import type { NewsRecord } from "@/lib/gallery-api";
 import { mediaUrl } from "@/lib/gallery-api";
+import { normalizeGalleryCategory } from "@/lib/gallery-categories";
 import {
   publicationCategories,
   type Publication,
@@ -18,7 +19,7 @@ export function newsToPublication(record: NewsRecord): Publication {
       record.category as PublicationCategory,
     )
       ? (record.category as PublicationCategory)
-      : "Galeri Kegiatan",
+      : normalizeGalleryCategory(record.category),
     excerpt: record.excerpt?.trim() || record.content,
     article: record.content.split(/\n\s*\n/),
     image: mediaUrl(

@@ -37,8 +37,9 @@ export function useCollageText() {
   return { text, saveText };
 }
 
-export function useCollage(enabled = true, photoIds?: string[]) {
+export function useCollage(enabled = true, photoIds?: string[], photoLayout?: string[]) {
   const selection = photoIds?.join(",") || "";
+  const layout = photoLayout?.join(",");
   const [slots, setSlots] = useState<CollageSlot[]>([]);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState("");
@@ -86,7 +87,16 @@ export function useCollage(enabled = true, photoIds?: string[]) {
         const capacity = collageSlotAspects.length;
         const placed = new Map<number, (typeof photos)[number]>();
         const unplaced: typeof photos = [];
-        for (const photo of selected) {
+        if (layout !== undefined) {
+          const used = new Set<string>();
+          layout.split(",").slice(0, capacity).forEach((id, index) => {
+            const photo = photos.find((item) => String(item.gallery_id) === id);
+            if (!photo || used.has(id)) return;
+            used.add(id);
+            placed.set(index + 1, photo);
+          });
+        }
+        for (const photo of layout === undefined ? selected : []) {
           const position = photo.collage_order;
           if (!selection && typeof position === "number" && Number.isInteger(position) &&
               position >= 1 && position <= capacity && !placed.has(position)) {
@@ -120,14 +130,6 @@ export function useCollage(enabled = true, photoIds?: string[]) {
     return () => {
       active = false;
     };
-  }, [enabled, revision, selection]);
-  function updateSlot(next: CollageSlot) {
-    setSlots((current) =>
-      current.map((slot) => slot.backendId === next.backendId ? { ...slot, image: next.image } : slot),
-    );
-  }
-  function replaceSlots(next: CollageSlot[]) {
-    setSlots(next);
-  }
-  return { slots, loading, error, reload, updateSlot, replaceSlots };
+  }, [enabled, revision, selection, layout]);
+  return { slots, loading, error, reload };
 }

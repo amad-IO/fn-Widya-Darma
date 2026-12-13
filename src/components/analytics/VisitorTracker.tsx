@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const visitorIdStorageKey = "wd_visitor_id";
 
@@ -18,14 +18,26 @@ function getVisitorId() {
   return visitorId;
 }
 
+function visitorId() {
+  try {
+    return getVisitorId();
+  } catch {
+    return undefined;
+  }
+}
+
 /** Records public-page views without collecting personally identifiable data. */
 export default function VisitorTracker() {
   const pathname = usePathname();
+  const lastTrackedPath = useRef<string | null>(null);
 
   useEffect(() => {
+    const pagePath = pathname || "/";
+    if (lastTrackedPath.current === pagePath) return;
+    lastTrackedPath.current = pagePath;
     const payload = JSON.stringify({
-      page_path: pathname || "/",
-      visitor_id: getVisitorId(),
+      page_path: pagePath,
+      visitor_id: visitorId(),
     });
 
     void fetch("/api/visits", {

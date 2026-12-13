@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import VisitorTracker from "@/components/analytics/VisitorTracker";
@@ -11,6 +12,7 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
+  await connection();
   const announcement = getAnnouncement(await getSiteContent());
   const image = cmsMediaUrl(announcement.image);
 

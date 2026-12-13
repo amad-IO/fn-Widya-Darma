@@ -33,6 +33,7 @@ export default function AdminTeacherModal({
   const [image, setImage] = useState(initialData?.image ?? "");
   const [imagePath, setImagePath] = useState<string>();
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [pendingCrop, setPendingCrop] = useState(false);
   usePhotoUnloadWarning(photoBusy);
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; form?: string }>({});
@@ -46,7 +47,7 @@ export default function AdminTeacherModal({
 
   const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isSaving || photoBusy) return;
+    if (isSaving || photoBusy || pendingCrop) return;
     const nextErrors: { name?: string } = {};
     if (!name.trim()) nextErrors.name = "Nama lengkap wajib diisi.";
 
@@ -70,7 +71,7 @@ export default function AdminTeacherModal({
           image,
           role,
           category: initialData?.category || "Lainnya",
-          email: initialData?.email || "-",
+          email: initialData?.email || "",
           status,
           order: initialData?.order || Date.now(),
         },
@@ -210,7 +211,7 @@ export default function AdminTeacherModal({
               src={image}
               frame={[20, 21]}
               folder="teachers"
-              onBusyChange={setPhotoBusy}
+              onBusyChange={setPhotoBusy} onCropPendingChange={setPendingCrop}
               disabled={isSaving}
               onApply={(path) => {
                 setImagePath(path);
@@ -255,7 +256,7 @@ export default function AdminTeacherModal({
             </button>
             <button
               type="submit"
-              disabled={isSaving || photoBusy}
+              disabled={isSaving || photoBusy || pendingCrop}
               className="rounded-xl bg-[#31529a] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#26437f] disabled:cursor-wait disabled:opacity-70"
             >
               {isSaving

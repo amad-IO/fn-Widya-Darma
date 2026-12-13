@@ -10,11 +10,13 @@ export function usePublicGallery() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
-  const reload = useCallback(() => setRevision((value) => value + 1), []);
-  useEffect(() => {
-    let active = true;
+  const reload = useCallback(() => {
     setLoading(true);
     setError("");
+    setRevision((value) => value + 1);
+  }, []);
+  useEffect(() => {
+    let active = true;
     fetchAll<NewsRecord>("/api/content/news", false)
       .then((records) => {
         if (active) setItems(records.map(newsToPublication));

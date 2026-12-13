@@ -24,7 +24,7 @@ type TeacherRecord = {
   sort_order?: number | null;
 };
 
-type PaginatedTeachers = { data: TeacherRecord[] };
+type PaginatedTeachers = { data: TeacherRecord[]; last_page: number };
 
 function backendImageUrl(image?: string | null) {
   if (!image) return undefined;
@@ -44,7 +44,7 @@ function asTeacher(record: TeacherRecord): Teacher {
     subject: record.subject || "-",
     nip: record.nip || undefined,
     nuptk: record.nuptk || undefined,
-    email: record.email || "-",
+    email: record.email && !/^[a-z0-9.]+\.\d{13}@widyadarma\.sch\.id$/i.test(record.email) ? record.email : "",
     phone: record.phone || undefined,
     address: record.address || undefined,
     image: backendImageUrl(record.image) ?? "",
@@ -56,26 +56,11 @@ function asTeacher(record: TeacherRecord): Teacher {
   };
 }
 
-function generatedEmail(teacher: Teacher) {
-  const slug = teacher.name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, ".")
-    .replace(/^\.|\.$/g, "")
-    .slice(0, 42);
-  return `${slug || "guru"}.${Date.now()}@widyadarma.sch.id`;
-}
-
 function teacherFormData(teacher: Teacher, imagePath?: string, isUpdate = false) {
   const formData = new FormData();
   if (isUpdate) formData.set("_method", "PUT");
 
   formData.set("name", teacher.name);
-  formData.set(
-    "email",
-    teacher.email && teacher.email !== "-" ? teacher.email : generatedEmail(teacher),
-  );
   formData.set("code", teacher.code || "");
   formData.set("bio", teacher.bio || "");
   formData.set("role", teacher.role || "Guru Mata Pelajaran");
@@ -104,8 +89,13 @@ export function useAdminTeachers() {
 
     async function loadTeachers() {
       try {
-        const response = await adminApi<PaginatedTeachers>("/teachers?per_page=100", { signal });
-        if (!signal.aborted) setTeachers(response.data.map(asTeacher));
+        const records: TeacherRecord[] = [];
+        for (let page = 1; ; page += 1) {
+          const response = await adminApi<PaginatedTeachers>(`/teachers?per_page=100&page=${page}`, { signal });
+          records.push(...response.data);
+          if (page >= response.last_page || !response.data.length) break;
+        }
+        if (!signal.aborted) setTeachers(records.map(asTeacher));
       } catch (reason) {
         if (!signal.aborted) {
           setError(reason instanceof Error ? reason.message : "Data guru gagal dimuat.");

@@ -3,7 +3,7 @@ import Link from "next/link";
 import SectionLabel from "@/components/shared/SectionLabel";
 import Reveal from "@/components/shared/Reveal";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
-import { cmsLink, cmsMediaUrl } from "@/lib/site-content";
+import { cmsLink, cmsMediaUrl, cmsValue } from "@/lib/site-content";
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 import { siteContact } from "@/lib/site-content-core";
 import { admissionDefaults, publicImage, publicList, publicPhotoAlt, publicPosition, publicText } from "@/lib/site-content-public";
@@ -12,6 +12,8 @@ export function generateMetadata() {
 }
 
 // ─── Static barcode pattern (server/client safe) ───────────────────────────
+import { admissionStatus } from "@/lib/spmb-data";
+
 const barcode = [
   3, 1, 2, 1, 4, 1, 1, 3, 2, 1, 1, 2, 4, 1, 2, 1, 3, 1, 1, 2, 3, 1, 2, 4, 1, 1,
   2, 1, 3, 2, 1, 4, 1, 2, 1, 1, 3,
@@ -57,6 +59,12 @@ export default async function SpmbPage() {
   const year = t("period.year");
   const firstYear = year.split("/")[0];
   const status = t("period.status");
+  const admission = admissionStatus(status);
+  const open = admission === "Buka";
+  const headline = cmsValue(content, "spmb.hero.customTitle", "");
+  const subtitle = cmsValue(content, "spmb.hero.subtitle", "");
+  const accent = open ? (headline ? "Pendaftaran dibuka." : t("hero.accent"))
+    : admission === "Segera Dibuka" ? "Segera dibuka." : "Pendaftaran ditutup.";
   const contact = siteContact(content);
   const admissionsNumber = t("help.whatsapp").replace(/\D/g, "").replace(/^0/, "62");
   const admissionsWhatsApp = /^62\d{8,13}$/.test(admissionsNumber)
@@ -100,7 +108,7 @@ export default async function SpmbPage() {
 
           {/* Headline dengan foto inline di tengah kalimat */}
           <h1 className="spmb-rise mt-8 max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl lg:text-[4rem]">
-            {t("hero.prefix")}{" "}
+            {headline ? headline : <>{t("hero.prefix")}{" "}
             <span className="relative mx-1 inline-block h-[0.85em] w-[1.9em] -rotate-3 overflow-hidden rounded-full border-[3px] border-white align-middle shadow-lg shadow-blue-950/15">
               <Image
                 src={image("hero.inlineImage", "/images/34.webp")}
@@ -112,9 +120,9 @@ export default async function SpmbPage() {
                 className="object-cover"
               />
             </span>{" "}
-            {t("hero.suffix")}{" "}
+            {t("hero.suffix")}</>}{" "}
             <span className="relative whitespace-nowrap text-primary">
-              {t("hero.accent")}
+              {accent}
               <svg
                 aria-hidden="true"
                 viewBox="0 0 300 12"
@@ -131,6 +139,8 @@ export default async function SpmbPage() {
               </svg>
             </span>
           </h1>
+
+          {subtitle && <p className="mt-5 max-w-3xl whitespace-pre-line text-base text-muted">{subtitle}</p>}
 
           {/* Kartu Tiket */}
           <div className="spmb-ticket mt-10 sm:mt-12">
@@ -358,8 +368,9 @@ export default async function SpmbPage() {
                 {t("documents.button")}
               </a>}
               {brochureUrl && (
-                <a href={brochureUrl} className="mt-4 block">
+                <a href={brochureUrl} download className="mt-4 block">
                   <Image src={brochureUrl} alt={publicPhotoAlt(content, "spmb.documents.brochure")} width={320} height={200} unoptimized className="h-auto w-full rounded-xl" />
+                  <span className="mt-2 inline-block text-sm font-semibold text-primary underline">Unduh brosur</span>
                 </a>
               )}
             </Reveal>
@@ -376,7 +387,7 @@ export default async function SpmbPage() {
           <SectionLabel number="02">{t("workflow.label")}</SectionLabel>
 
           <div className="mt-2 max-w-xl">
-            <h2 className="school-heading">{t("workflow.title")}</h2>
+            <h2 className="school-heading">{Object.hasOwn(content, "spmb.workflow.steps") && !Object.hasOwn(content, "spmb.workflow.title") ? "Langkah pendaftaran" : t("workflow.title")}</h2>
             <p className="body-copy mt-4">{t("workflow.intro")}</p>
           </div>
 
@@ -555,10 +566,10 @@ export default async function SpmbPage() {
 
               <div className="relative mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <a
-                  href={cmsLink(t("cta.url"), "#jadwal-syarat")}
+                  href={open ? cmsLink(t("cta.url"), "#jadwal-syarat") : "#jadwal-syarat"}
                   className="inline-flex items-center gap-2 rounded-2xl bg-white px-7 py-4 text-sm font-bold text-primary shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
                 >
-                  {t("cta.button")}
+                  {open ? t("cta.button") : "Lihat jadwal penerimaan"}
                   <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-4 w-4">
                     <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8"
                       strokeLinecap="round" strokeLinejoin="round" />

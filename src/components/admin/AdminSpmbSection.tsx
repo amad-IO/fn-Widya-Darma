@@ -3,10 +3,11 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { SpmbInfo, SpmbStep, SpmbWave } from "@/types/spmb";
-import { getStoredSpmbInfo, saveStoredSpmbInfo } from "@/lib/spmb-data";
+import { readLocalSpmbDraft, readSpmbInfo, spmbEntries } from "@/lib/spmb-data";
+import { adminApi } from "@/lib/admin-api";
+import { cmsMediaUrl, type CmsContent } from "@/lib/site-content";
 import { cn } from "@/lib/utils";
-import { mediaUrl } from "@/lib/gallery-api";
-import AdminPhotoField from "./AdminPhotoField";
+import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
 
 interface AdminSpmbSectionProps {
   onNotify?: (message: string) => void;
@@ -25,7 +26,14 @@ const fieldClass =
   "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#31529a] focus:ring-2 focus:ring-[#31529a]/10";
 
 export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
-  const [data, setData] = useState<SpmbInfo>(getStoredSpmbInfo());
+  const [data, setData] = useState(() => readSpmbInfo({}));
+  const [needsPeriod, setNeedsPeriod] = useState(false);
+  const [baseline, setBaseline] = useState<SpmbInfo | null>(null);
+  const [localDraft, setLocalDraft] = useState<SpmbInfo | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploadingDocument, setUploadingDocument] = useState(false);
   const [activeTab, setActiveTab] = useState<SpmbTab>("umum");
   const [isSaved, setIsSaved] = useState(false);
   const [previewBrochureOpen, setPreviewBrochureOpen] = useState(false);
@@ -34,51 +42,100 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const [requirementPendingDeletion, setRequirementPendingDeletion] =
     useState<number | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [pendingCrop, setPendingCrop] = useState(false);
+
+  const busy = saving || photoBusy || uploadingDocument;
+  usePhotoUnloadWarning(photoBusy || uploadingDocument);
 
   useEffect(() => {
-    setData(getStoredSpmbInfo());
+    const controller = new AbortController();
+    adminApi<CmsContent>("/site-content", { signal: controller.signal })
+      .then((content) => {
+        if (controller.signal.aborted) return;
+        const info = readSpmbInfo(content);
+        setData(info);
+        setBaseline(info);
+        setNeedsPeriod(!Object.hasOwn(content, "spmb.period.status"));
+        setLocalDraft(readLocalSpmbDraft(info));
+        setError("");
+      })
+      .catch((failure: Error) => {
+        if (!controller.signal.aborted) setError(failure.message);
+      });
+    return () => controller.abort();
+  }, [revision]);
 
-    const handleUpdate = (event: Event) => {
-      const nextData = (event as CustomEvent<SpmbInfo>).detail;
-      if (nextData) setData(nextData);
-    };
+  const savedEntries = baseline ? spmbEntries(baseline) : {};
+  const entries = Object.fromEntries(Object.entries(spmbEntries(data)).filter(([key, value]) =>
+    JSON.stringify(value) !== JSON.stringify(savedEntries[key])));
+  const dirty = Object.keys(entries).length > 0;
 
-    window.addEventListener("widya_darma_spmb_updated", handleUpdate);
-    return () =>
-      window.removeEventListener("widya_darma_spmb_updated", handleUpdate);
-  }, []);
+  async function handleSave() {
+    if (!baseline || busy || !dirty || pendingCrop) return;
+    setIsSaved(false);
+    setError("");
+    if (!/^\d{4}\/\d{4}$/.test(data.academicYear.trim())) {
+      setError("Isi tahun ajaran dengan format 2026/2027.");
+      return;
+    }
+    if (data.registrationFormUrl.trim() && !cmsMediaUrl(data.registrationFormUrl)) {
+      setError("Gunakan tautan formulir yang valid atau unggah PDF.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const updated = readSpmbInfo(await adminApi<CmsContent>("/site-content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entries: {
+          ...(needsPeriod && {
+            "spmb.period.year": data.academicYear.trim(),
+            "spmb.period.status": data.status,
+            "spmb.period.wave": spmbEntries(data)["spmb.period.wave"],
+          }),
+          ...entries,
+        } }),
+      }));
+      setData(updated);
+      setBaseline(updated);
+      setNeedsPeriod(false);
+      setIsSaved(true);
+      onNotify?.("Pengaturan SPMB tersimpan dan tersedia di halaman publik.");
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Pengaturan SPMB gagal disimpan.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
-  const handleSave = () => {
-    saveStoredSpmbInfo(data);
-    setIsSaved(true);
-    onNotify?.("Pengaturan SPMB berhasil disimpan.");
-    setTimeout(() => setIsSaved(false), 3000);
-  };
+  async function uploadDocument(file: File) {
+    setError("");
+    if (!file.name.toLowerCase().endsWith(".pdf") || file.size > 10 * 1024 * 1024) {
+      setError("Pilih dokumen PDF berukuran maksimal 10 MB.");
+      return;
+    }
+    setUploadingDocument(true);
+    try {
+      const body = new FormData();
+      body.set("file", file);
+      const result = await adminApi<{ path: string }>("/documents", { method: "POST", body });
+      setData((current) => ({ ...current, registrationFormUrl: result.path }));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Dokumen gagal diunggah.");
+    } finally {
+      setUploadingDocument(false);
+    }
+  }
 
-  const brochureSrc = mediaUrl(data.brochureUrl || "/images/spmb-brochure.jpg");
+  const brochureSrc = cmsMediaUrl(data.brochureUrl);
 
   const applyBrochure = (path: string) => {
-    const updated = {
-      ...data,
+    setData((current) => ({
+      ...current,
       brochureUrl: path,
       brochureFileName: "Brosur-SPMB-Widya-Darma.webp",
-      brochureUploadedAt: new Date().toISOString().split("T")[0],
-    };
-    setData(updated);
-    saveStoredSpmbInfo(updated);
-    onNotify?.("Brosur SPMB berhasil diunggah.");
-  };
-
-  const handleResetBrochure = () => {
-    const updated: SpmbInfo = {
-      ...data,
-      brochureUrl: "/images/spmb-brochure.jpg",
-      brochureFileName: "Brosur-Resmi-SPMB-SMA-Widya-Darma-2026.jpg",
-      brochureUploadedAt: new Date().toISOString().split("T")[0],
-    };
-    setData(updated);
-    saveStoredSpmbInfo(updated);
-    onNotify?.("Brosur dikembalikan ke versi resmi default.");
+      brochureUploadedAt: new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date()),
+    }));
   };
 
   const handleUpdateWave = (index: number, fields: Partial<SpmbWave>) => {
@@ -91,10 +148,10 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     const newWave: SpmbWave = {
       id: `wave-${Date.now()}`,
       name: `Gelombang ${data.waves.length + 1}`,
-      period: "01 Juli - 31 Agustus 2027",
+      period: "",
       status: "Segera Dibuka",
-      quota: "50 Kursi",
-      discount: "Reguler",
+      quota: "",
+      discount: "",
     };
     setData({ ...data, waves: [...data.waves, newWave] });
     setEditingWaveIndex(data.waves.length);
@@ -152,8 +209,29 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const editingWave =
     editingWaveIndex === null ? null : data.waves[editingWaveIndex];
 
+  if (!baseline) {
+    return error ? (
+      <div role="alert" className="space-y-2 text-sm text-red-700">
+        <p>{error}</p>
+        <button type="button" onClick={() => { setError(""); setRevision((current) => current + 1); }}>
+          Coba muat kembali
+        </button>
+      </div>
+    ) : <p role="status">Memuat data SPMB…</p>;
+  }
+
   return (
     <section className="space-y-5">
+      {localDraft && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <p>Ada data SPMB lama di browser ini.</p>
+          <button type="button" disabled={busy} className="font-semibold text-primary underline"
+            onClick={() => { setData(localDraft); setLocalDraft(null); }}>
+            Muat ke draf
+          </button>
+        </div>
+      )}
+      <fieldset disabled={busy} className="min-w-0 space-y-5">
       <header className="space-y-3">
         <nav
           aria-label="Bagian pengelolaan SPMB"
@@ -468,7 +546,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       {activeTab === "brosur" && (
         <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
-            <div className="w-full shrink-0 md:w-56">
+            {brochureSrc && <div className="w-full shrink-0 md:w-56">
               <button
                 type="button"
                 onClick={() => setPreviewBrochureOpen(true)}
@@ -485,7 +563,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                   Lihat ukuran penuh
                 </span>
               </button>
-            </div>
+            </div>}
 
             <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold text-slate-900">
@@ -500,13 +578,13 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                 <div>
                   <dt className="text-slate-500">Nama file</dt>
                   <dd className="mt-1 truncate font-medium text-slate-800">
-                    {data.brochureFileName || "Brosur-SPMB.jpg"}
+                    {data.brochureFileName || (brochureSrc ? "Brosur SPMB" : "Belum diunggah")}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-slate-500">Terakhir diperbarui</dt>
                   <dd className="mt-1 font-medium text-slate-800">
-                    {data.brochureUploadedAt || "2026-10-20"}
+                    {data.brochureUploadedAt || "—"}
                   </dd>
                 </div>
               </dl>
@@ -515,48 +593,50 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                 <p className="text-sm font-medium text-slate-700">
                   Ganti brosur
                 </p>
-                <AdminPhotoField src={brochureSrc} onApply={applyBrochure} onBusyChange={setPhotoBusy} />
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <a
-                    href={brochureSrc}
-                    download={
-                      data.brochureFileName || "Brosur-SPMB-Widya-Darma.jpg"
-                    }
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-                  >
-                    Unduh
-                  </a>
-                  <button
-                    type="button"
-                    disabled={photoBusy}
-                    onClick={handleResetBrochure}
-                    className="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-                  >
-                    Kembalikan default
-                  </button>
-                </div>
+                <AdminPhotoField src={brochureSrc} onApply={applyBrochure} onBusyChange={setPhotoBusy} onCropPendingChange={setPendingCrop} />
+                {brochureSrc && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <a href={brochureSrc} download={data.brochureFileName || "Brosur-SPMB"}
+                      className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-semibold">
+                      Unduh brosur
+                    </a>
+                    <button type="button"
+                      onClick={() => setData((current) => ({ ...current, brochureUrl: "", brochureFileName: "", brochureUploadedAt: "" }))}
+                      className="rounded-lg px-3.5 py-2 text-sm font-semibold text-red-700">
+                      Hapus brosur
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="mt-6 space-y-2 border-t border-slate-100 pt-4">
+                <label className="block text-sm font-semibold">
+                  Tautan formulir pendaftaran
+                  <input className={fieldClass} value={data.registrationFormUrl}
+                    onChange={(event) => setData({ ...data, registrationFormUrl: event.target.value })} />
+                </label>
+                <label className="block text-sm font-medium">Unggah formulir PDF
+                  <input type="file" accept=".pdf,application/pdf" className="mt-1 block text-sm"
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0];
+                      event.currentTarget.value = "";
+                      if (file) void uploadDocument(file);
+                    }} />
+                </label>
+                {uploadingDocument && <p role="status" className="text-sm">Mengunggah formulir PDF…</p>}
               </div>
             </div>
           </div>
-
-          <div className="mt-7 flex justify-center border-t border-slate-100 pt-6">
-            <button
-              type="button"
-              onClick={handleSave}
-              className={cn(
-                "w-full rounded-lg px-5 py-3 text-sm font-semibold text-white transition sm:w-72",
-                isSaved
-                  ? "bg-emerald-600 hover:bg-emerald-700"
-                  : "bg-[#07528c] hover:bg-[#063b68]",
-              )}
-            >
-              {isSaved ? "Perubahan tersimpan" : "Simpan semua perubahan"}
-            </button>
-          </div>
         </div>
       )}
+      </fieldset>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {error && <p role="alert" className="mr-auto text-sm text-red-700">{error}</p>}
+        {isSaved && !dirty && <p role="status" className="text-sm text-emerald-700">Perubahan tersimpan</p>}
+        <button type="button" disabled={busy || !dirty || pendingCrop} onClick={() => void handleSave()}
+          className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
+          {saving ? "Menyimpan…" : "Simpan perubahan SPMB"}
+        </button>
+      </div>
 
       {editingWave && editingWaveIndex !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">

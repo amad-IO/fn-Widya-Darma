@@ -1,148 +1,94 @@
-import { SpmbInfo } from "@/types/spmb";
+import { admissionDefaults, publicList, publicText } from "@/lib/site-content-public";
+import { cmsLink, cmsValue, type CmsContent } from "@/lib/site-content";
+import type { SpmbInfo, SpmbWave } from "@/types/spmb";
 
-export const initialSpmbInfo: SpmbInfo = {
-  academicYear: "2026/2027",
-  status: "Buka",
-  headline: "Penerimaan Siswa Baru (SPMB)",
-  subheadline:
-    "Bergabunglah bersama keluarga besar SMA Widya Darma untuk mewujudkan generasi unggul, berkarakter, dan berdaya saing global.",
-  registrationFee: "Rp 250.000",
-  contactPhone: "+62 812-3456-7890",
-  contactEmail: "spmb@widyadarma.sch.id",
-  brochureUrl: "/images/spmb-brochure.jpg",
-  brochureFileName: "Brosur-Resmi-SPMB-SMA-Widya-Darma-2026.jpg",
-  brochureUploadedAt: "2026-10-20",
-  waves: [
-    {
-      id: "wave-1",
-      name: "Gelombang 1 (Early Bird)",
-      period: "01 Oktober - 31 Desember 2026",
-      status: "Aktif",
-      quota: "120 Kursi",
-      discount: "Diskon Biaya Masuk 20% + Bebas Biaya Formulir",
-    },
-    {
-      id: "wave-2",
-      name: "Gelombang 2 (Reguler)",
-      period: "01 Januari - 31 Maret 2027",
-      status: "Segera Dibuka",
-      quota: "90 Kursi",
-      discount: "Diskon Biaya Masuk 10%",
-    },
-    {
-      id: "wave-3",
-      name: "Gelombang 3 (Sisa Kuota)",
-      period: "01 April - 30 Juni 2027",
-      status: "Segera Dibuka",
-      quota: "50 Kursi",
-      discount: "Biaya Normal Tanpa Diskon",
-    },
-  ],
-  requirements: [
-    "Mengisi formulir pendaftaran online atau offline di sekretariat sekolah",
-    "Salinan Rapor SMP/MTs semester 1 sampai 5 yang telah dilegalisir",
-    "Salinan Akta Kelahiran dan Kartu Keluarga (KK) calon siswa",
-    "Pas foto formal terbaru berwarna ukuran 3x4 (sebanyak 3 lembar)",
-    "Surat Keterangan Lulus (SKL) atau Ijazah SMP (jika sudah terbit)",
-    "Salinan piagam atau sertifikat prestasi kejuaraan (jalur prestasi)",
-  ],
-  steps: [
-    {
-      step: 1,
-      title: "Pendaftaran Online / Offline",
-      description:
-        "Calon siswa atau orang tua mengisi formulir pendaftaran melalui website resmi atau hadir langsung di ruang sekretariat panitia SPMB.",
-    },
-    {
-      step: 2,
-      title: "Pengumpulan Berkas & Verifikasi",
-      description:
-        "Melengkapi dokumen persyaratan administrasi seperti rapor, KK, dan pas foto untuk ditinjau oleh tim verifikasi data.",
-    },
-    {
-      step: 3,
-      title: "Observasi & Tes Peminatan",
-      description:
-        "Mengikuti tes pemetaan akademik, tes minat bakat, dan sesi wawancara singkat bersama psikolog & guru BK sekolah.",
-    },
-    {
-      step: 4,
-      title: "Pengumuman & Daftar Ulang",
-      description:
-        "Hasil kelulusan diumumkan melalui portal SPMB online, dilanjutkan dengan proses registrasi ulang dan orientasi siswa baru.",
-    },
-  ],
-  faq: [
-    {
-      question: "Kapan pendaftaran SPMB SMA Widya Darma dibuka?",
-      answer:
-        "Pendaftaran Gelombang 1 dibuka mulai 01 Oktober hingga 31 Desember 2026. Pendaftaran dapat dilakukan kapan saja melalui website atau sekretariat sekolah.",
-    },
-    {
-      question: "Apakah ada program beasiswa bagi siswa berprestasi?",
-      answer:
-        "Ya, kami menyediakan beasiswa akademik (peringkat kelas/olimpiade) dan non-akademik (seni/olahraga) dengan potongan biaya pendidikan hingga 100%.",
-    },
-    {
-      question: "Bagaimana jika ijazah SMP belum terbit?",
-      answer:
-        "Calon siswa dapat menggunakan Surat Keterangan Lulus (SKL) sementara atau surat keterangan dari kepala sekolah asal.",
-    },
-    {
-      question: "Apakah tersedia fasilitas asrama bagi siswa luar kota?",
-      answer:
-        "SMA Widya Darma bekerja sama dengan penyedia akomodasi mitra terpercaya di sekitar kampus sekolah yang aman, nyaman, dan terjangkau.",
-    },
-  ],
-};
+const localDraftKey = "widya_darma_spmb_data";
 
-const STORAGE_KEY = "widya_darma_spmb_data";
+export function admissionStatus(value: string): SpmbInfo["status"] {
+  const status = value.trim().toLowerCase().replace(/[.!]+$/, "");
+  if (["aktif", "buka", "dibuka", "sedang dibuka", "pendaftaran dibuka",
+    "pendaftaran sedang dibuka", "sedang berjalan", "open"].includes(status)) return "Buka";
+  return /segera|akan datang|belum dibuka/.test(status) ? "Segera Dibuka" : "Ditutup";
+}
 
-export function getStoredSpmbInfo(): SpmbInfo {
-  if (typeof window === "undefined") {
-    return initialSpmbInfo;
-  }
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initialSpmbInfo));
-      return initialSpmbInfo;
-    }
-    const parsed = JSON.parse(raw);
-    return {
-      ...initialSpmbInfo,
-      ...parsed,
-      // Ensure brochureUrl is set
-      brochureUrl: parsed.brochureUrl || initialSpmbInfo.brochureUrl,
-      waves: Array.isArray(parsed.waves) && parsed.waves.length > 0 ? parsed.waves : initialSpmbInfo.waves,
-      requirements: Array.isArray(parsed.requirements) && parsed.requirements.length > 0 ? parsed.requirements : initialSpmbInfo.requirements,
-      steps: Array.isArray(parsed.steps) && parsed.steps.length > 0 ? parsed.steps : initialSpmbInfo.steps,
-      faq: Array.isArray(parsed.faq) && parsed.faq.length > 0 ? parsed.faq : initialSpmbInfo.faq,
-    };
-  } catch (e) {
-    console.error("Gagal membaca data SPMB dari localStorage:", e);
-    return initialSpmbInfo;
+function waveStatus(status: string): SpmbWave["status"] {
+  switch (admissionStatus(status)) {
+    case "Buka": return "Aktif";
+    case "Segera Dibuka": return "Segera Dibuka";
+    default: return "Ditutup";
   }
 }
 
-export function saveStoredSpmbInfo(info: SpmbInfo): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(info));
-    window.dispatchEvent(
-      new CustomEvent("widya_darma_spmb_updated", { detail: info })
-    );
-  } catch (e) {
-    console.error("Gagal menyimpan data SPMB ke localStorage:", e);
-  }
+export function readSpmbInfo(content: CmsContent): SpmbInfo {
+  const text = (key: string) => publicText(content, `spmb.${key}`);
+  return {
+    academicYear: text("period.year"),
+    status: admissionStatus(text("period.status")),
+    headline: cmsValue(content, "spmb.hero.customTitle", ""),
+    subheadline: cmsValue(content, "spmb.hero.subtitle", ""),
+    registrationFee: text("fees.registration"),
+    contactPhone: text("help.whatsapp"),
+    contactEmail: text("help.email"),
+    brochureUrl: text("documents.brochure"),
+    registrationFormUrl: text("documents.url"),
+    brochureFileName: cmsValue(content, "spmb.documents.brochureName", ""),
+    brochureUploadedAt: cmsValue(content, "spmb.documents.brochureDate", ""),
+    waves: publicList(content, "spmb.schedule.rows", admissionDefaults.schedule).map((row, index) => ({
+      id: String(index + 1),
+      name: row.gelombang,
+      period: row.date,
+      status: waveStatus(row.status),
+      quota: row.quota,
+      discount: row.discount,
+    })),
+    requirements: publicList(content, "spmb.requirements.items", admissionDefaults.requirements),
+    steps: publicList(content, "spmb.workflow.steps", admissionDefaults.steps).map((row, index) => ({
+      step: index + 1,
+      title: row.title,
+      description: row.desc,
+    })),
+  };
 }
 
-export function resetStoredSpmbInfo(): SpmbInfo {
-  if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialSpmbInfo));
-    window.dispatchEvent(
-      new CustomEvent("widya_darma_spmb_updated", { detail: initialSpmbInfo })
-    );
+export function spmbEntries(info: SpmbInfo): CmsContent {
+  const currentWave = info.waves.find((wave) => wave.status === "Aktif")
+    ?? info.waves.find((wave) => wave.status === "Segera Dibuka");
+  return {
+    "spmb.period.year": info.academicYear.trim(),
+    "spmb.period.status": info.status,
+    "spmb.period.wave": currentWave?.name.trim() ?? "",
+    "spmb.hero.customTitle": info.headline.trim(),
+    "spmb.hero.subtitle": info.subheadline.trim(),
+    "spmb.fees.registration": info.registrationFee.trim(),
+    "spmb.help.whatsapp": info.contactPhone.trim(),
+    "spmb.help.email": info.contactEmail.trim(),
+    "spmb.documents.brochure": cmsLink(info.brochureUrl),
+    "spmb.documents.url": cmsLink(info.registrationFormUrl),
+    "spmb.documents.brochureName": info.brochureFileName || "",
+    "spmb.documents.brochureDate": info.brochureUploadedAt || "",
+    "spmb.schedule.rows": info.waves
+      .filter((wave) => wave.name.trim())
+      .map((wave) => ({
+        gelombang: wave.name.trim(), date: wave.period.trim(), status: wave.status,
+        quota: wave.quota.trim(), discount: wave.discount?.trim() ?? "",
+      })),
+    "spmb.requirements.items": info.requirements.map((item) => item.trim()).filter(Boolean),
+    "spmb.workflow.steps": info.steps
+      .filter((step) => step.title.trim())
+      .map((step) => ({ title: step.title.trim(), desc: step.description.trim() })),
+  };
+}
+
+export function readLocalSpmbDraft(current: SpmbInfo): SpmbInfo | null {
+  try {
+    const raw = localStorage.getItem(localDraftKey);
+    if (!raw) return null;
+    const draft = JSON.parse(raw) as Partial<SpmbInfo>;
+    if (typeof draft.academicYear !== "string" || !Array.isArray(draft.waves) ||
+        !Array.isArray(draft.requirements) || !Array.isArray(draft.steps)) return null;
+    const info = { ...current, ...draft, registrationFormUrl: current.registrationFormUrl };
+    return JSON.stringify(spmbEntries(info)) === JSON.stringify(spmbEntries(current)) ? null : info;
+  } catch {
+    return null;
   }
-  return initialSpmbInfo;
 }

@@ -26,11 +26,12 @@ export interface SpmbInfo {
   registrationFee: string; // e.g. "Rp 250.000"
   contactPhone: string; // e.g. "0812-3456-7890"
   contactEmail: string; // e.g. "spmb@widyadarma.sch.id"
-  brochureUrl: string; // Path or base64 data
+  brochureUrl: string;
+  registrationFormUrl: string;
   brochureFileName?: string;
   brochureUploadedAt?: string;
   waves: SpmbWave[];
   requirements: string[];
   steps: SpmbStep[];
-  faq: SpmbFaq[];
+  faq?: SpmbFaq[];
 }

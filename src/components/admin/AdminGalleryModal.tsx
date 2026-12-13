@@ -1,20 +1,19 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 import SaveFeedback from "./SaveFeedback";
 import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
 import { mediaUrl } from "@/lib/gallery-api";
+import { MAX_SOURCE_PHOTO_BYTES, MAX_SOURCE_PHOTO_MB, PHOTO_ACCEPT } from "@/lib/image-crop";
 import { saveStageLabels, type SaveStage } from "@/lib/gallery-api";
 import { GalleryActivity, GalleryPhoto, CropConfig } from "@/types/gallery";
 import {
   galleryCategories,
   journalCategoryLabel,
-  normalizeGalleryCategory,
 } from "@/lib/gallery-categories";
 
 interface AdminGalleryModalProps {
-  isOpen: boolean;
   onClose: () => void;
   onSave: (
     activity: GalleryActivity,
@@ -78,7 +77,6 @@ function toDateValue(date: Date) {
 }
 
 export default function AdminGalleryModal({
-  isOpen,
   onClose,
   onSave,
   onDelete,
@@ -88,22 +86,26 @@ export default function AdminGalleryModal({
   const [saveStage, setSaveStage] = useState<SaveStage>("idle");
   const [saveError, setSaveError] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [pendingCrop, setPendingCrop] = useState(false);
   usePhotoUnloadWarning(photoBusy);
   const busy = photoBusy || ["preparing", "uploading", "compressing", "saving"].includes(saveStage);
-  const [title, setTitle] = useState("");
-  const [slug, setSlug] = useState("");
-  const [date, setDate] = useState("");
-  const [authorName, setAuthorName] = useState(""); // MANDATORY field
-  const [category, setCategory] = useState("Galeri Kegiatan");
-  const [content, setContent] = useState("");
-  const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
-  const [coverPhotoId, setCoverPhotoId] = useState<string>("");
+  const [title, setTitle] = useState(initialData?.title ?? "");
+  const [date, setDate] = useState(() => initialData ? toDateInputValue(initialData.date) : toDateValue(new Date()));
+  const [authorName, setAuthorName] = useState(initialData?.authorName ?? "");
+  const [category, setCategory] = useState(initialData?.category ?? initialCategory);
+  const [content, setContent] = useState(initialData?.content ?? "");
+  const [photos, setPhotos] = useState<GalleryPhoto[]>(() =>
+    [...(initialData?.photos ?? [])].sort((first, second) => first.order - second.order));
+  const [coverPhotoId, setCoverPhotoId] = useState(initialData?.coverPhotoId || photos[0]?.id || "");
   const [cropPhotoId, setCropPhotoId] = useState("");
-  const [photoCrops, setPhotoCrops] = useState<Record<string, CropConfig>>({});
+  const [photoCrops, setPhotoCrops] = useState<Record<string, CropConfig>>(() => Object.fromEntries(
+    photos.map((photo) => [photo.id, photo.cropConfig ||
+      (photo.id === initialData?.coverPhotoId ? initialData.cropConfig : undefined) || { zoom: 1, x: 0, y: 0 }]),
+  ));
   const cropTargetId = photos.some((photo) => photo.id === cropPhotoId)
     ? cropPhotoId
     : coverPhotoId;
-  const [status, setStatus] = useState<"Terbit" | "Draf">("Terbit");
+  const [status, setStatus] = useState<GalleryActivity["status"]>(initialData?.status ?? "Draf");
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isActivityDeleteOpen, setIsActivityDeleteOpen] = useState(false);
   const [photoPendingDeletion, setPhotoPendingDeletion] = useState<
@@ -116,80 +118,6 @@ export default function AdminGalleryModal({
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Helper function to auto generate slug from title
-  const generateSlug = (text: string) => {
-    return text
-      .toLowerCase()
-      .trim()
-      .replace(/[^\w\s-]/g, "")
-      .replace(/[\s_-]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-  };
-
-  useEffect(() => {
-    if (initialData) {
-      setTitle(initialData.title || "");
-      setSlug(initialData.slug || "");
-      setDate(toDateInputValue(initialData.date || ""));
-      setAuthorName(initialData.authorName || "");
-      setCategory(normalizeGalleryCategory(initialData.category));
-      setContent(initialData.content || "");
-      const sortedPhotos = [...(initialData.photos || [])].sort(
-        (a, b) => a.order - b.order,
-      );
-      setPhotos(sortedPhotos);
-      setCoverPhotoId(initialData.coverPhotoId || (sortedPhotos[0]?.id ?? ""));
-      setCropPhotoId(
-        initialData.coverPhotoId || initialData.photos[0]?.id || "",
-      );
-      setPhotoCrops(
-        Object.fromEntries(
-          initialData.photos.map((photo) => [
-            photo.id,
-            photo.cropConfig ||
-              (photo.id === initialData.coverPhotoId
-                ? initialData.cropConfig
-                : null) || { zoom: 1, x: 0, y: 0 },
-          ]),
-        ),
-      );
-      setStatus(initialData.status || "Terbit");
-    } else {
-      // New Activity Defaults
-      setTitle("");
-      setSlug("");
-      setDate(toDateValue(new Date()));
-      setAuthorName("");
-      setCategory(initialCategory);
-      setContent("");
-      setPhotos([]);
-      setCoverPhotoId("");
-      setCropPhotoId("");
-      setPhotoCrops({});
-      setStatus("Terbit");
-    }
-    setErrors({});
-    setIsActivityDeleteOpen(false);
-    setPhotoPendingDeletion(null);
-  }, [initialData, initialCategory, isOpen]);
-
-  useEffect(() => {
-    if (isOpen) {
-      setSaveStage("idle");
-      setSaveError("");
-    }
-  }, [isOpen]);
-
-  if (!isOpen) return null;
-
-  // Handle title change & auto slug creation if slug hasn't been manually customized
-  const handleTitleChange = (val: string) => {
-    setTitle(val);
-    if (!initialData || slug === generateSlug(title)) {
-      setSlug(generateSlug(val));
-    }
-  };
 
   const openDatePicker = () => {
     const selectedDate = date ? toLocalDate(date) : new Date();
@@ -219,18 +147,12 @@ export default function AdminGalleryModal({
     e.target.value = "";
     if (!files.length) return;
     if (
-      files.some(
-        (file) =>
-          !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(
-            file.type,
-          ) || file.size > 5 * 1024 * 1024,
-      )
+      files.some((file) => !PHOTO_ACCEPT.split(",").includes(file.type) || file.size > MAX_SOURCE_PHOTO_BYTES)
     ) {
-      setSaveError("Gunakan JPG, PNG, WebP, atau GIF, maksimal 5 MB per foto.");
+      setErrors((current) => ({ ...current, photos: `Gunakan JPG, PNG, WebP, atau GIF. Maksimal ${MAX_SOURCE_PHOTO_MB} MB per foto.` }));
       return;
     }
-    setSaveStage("preparing");
-    setSaveError("");
+
     try {
       const nextPhotos = await Promise.all(
         files.map(
@@ -241,7 +163,7 @@ export default function AdminGalleryModal({
                 resolve({
                   id: crypto.randomUUID(),
                   url: String(reader.result),
-                  caption: file.name.replace(/\.[^/.]+$/, ""),
+                  caption: "",
                   order: photos.length + index + 1,
                 });
               reader.onerror = () =>
@@ -306,7 +228,7 @@ export default function AdminGalleryModal({
   // Form Validation & Save
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || pendingCrop) return;
     setSaveError("");
     const newErrors: { [key: string]: string } = {};
 
@@ -341,7 +263,8 @@ export default function AdminGalleryModal({
       backendId: initialData?.backendId,
       id: initialData?.id || `galeri-${Date.now()}`,
       title: title.trim(),
-      slug: slug.trim() || generateSlug(title),
+      slug: initialData?.slug ?? "",
+      excerpt: initialData?.excerpt,
       date: formatEventDate(date.trim()),
       authorName: authorName.trim(), // REQUIRED authorName
       category,
@@ -404,7 +327,7 @@ export default function AdminGalleryModal({
                 <input
                   type="text"
                   value={title}
-                  onChange={(e) => handleTitleChange(e.target.value)}
+                  onChange={(e) => setTitle(e.target.value)}
                   placeholder="Masukkan judul kegiatan"
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
                 />
@@ -459,6 +382,9 @@ export default function AdminGalleryModal({
                   onChange={(e) => setCategory(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
                 >
+                  {!DEFAULT_CATEGORIES.some((item) => item === category) && (
+                    <option value={category}>{category}</option>
+                  )}
                   {DEFAULT_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
                       {cat === "Jurnal Karya" ? journalCategoryLabel : cat}
@@ -479,6 +405,16 @@ export default function AdminGalleryModal({
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
                 />
               </div>
+
+              <label className="block text-sm font-semibold">
+                Status publikasi
+                <select value={status} onChange={(event) => setStatus(event.target.value as GalleryActivity["status"])}
+                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2">
+                  <option value="Draf">Draf</option>
+                  <option value="Dalam tinjauan">Dalam tinjauan</option>
+                  <option value="Terbit">Terbit</option>
+                </select>
+              </label>
 
               <section className="border-t border-slate-200 pt-5">
                 <div className="mb-3 flex items-center justify-between gap-3">
@@ -607,12 +543,21 @@ export default function AdminGalleryModal({
                   <p className="text-sm font-semibold">
                     Foto {photos.indexOf(activePhoto) + 1}
                   </p>
+                  <label className="my-2 block text-sm font-medium">
+                    Keterangan foto
+                    <input value={activePhoto.caption ?? ""} maxLength={255}
+                      onChange={(event) => {
+                        const caption = event.target.value;
+                        setPhotos((current) => current.map((photo) => photo.id === activePhoto.id ? { ...photo, caption } : photo));
+                      }}
+                      className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2" />
+                  </label>
                   <AdminPhotoField
                     key={activePhoto.id}
                     src={activePhoto.url}
                     frame={[16, 10]}
                     folder="gallery"
-                    onBusyChange={setPhotoBusy}
+                    onBusyChange={setPhotoBusy} onCropPendingChange={setPendingCrop}
                     onApply={(path) => {
                       setPhotos((current) =>
                         current.map((photo) =>
@@ -656,7 +601,7 @@ export default function AdminGalleryModal({
                   </button>
                 )}
                 <button
-                  type="submit"
+                  type="submit" disabled={pendingCrop}
                   className="rounded-xl bg-primary px-6 py-2 text-xs font-bold text-white shadow-md hover:bg-primary-dark transition"
                 >
                   {saveStageLabels[saveStage]}

@@ -12,7 +12,7 @@ export type DashboardStats = {
   extracurriculars: { total: number };
   galleries: { total: number };
   knowledge_base: { total: number; active: number };
-  spmb: { is_active: boolean; active_academic_year: string | null };
+  spmb: { is_active: boolean; active_academic_year: string | null; status_label?: string | null };
   website_traffic: {
     total_page_views: number;
     unique_visitors?: number;

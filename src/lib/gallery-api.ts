@@ -169,7 +169,8 @@ export function fromNews(record: NewsRecord): GalleryActivity {
     photos,
     coverPhotoId: cover ? String(cover.gallery_id) : photos[0]?.id || "",
     cropConfig: { zoom: 1, x: 0, y: 0 },
-    status: ["Terbit", "published"].includes(record.status || "") ? "Terbit" : "Draf",
+    status: record.status === "Dalam tinjauan" ? record.status :
+      ["Terbit", "published"].includes(record.status || "") ? "Terbit" : "Draf",
     createdAt: record.created_at,
   };
 }
@@ -266,7 +267,6 @@ export async function saveNews(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: activity.title,
-        slug: activity.slug,
         author_name: activity.authorName,
         category: activity.category,
         activity_date: activity.date,

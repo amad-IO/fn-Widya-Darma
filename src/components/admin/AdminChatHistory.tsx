@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { adminApi } from "@/lib/admin-api";
 
 type ChatHistory = {
+  topics?: { topic: string; total: number }[];
   popular: { question: string; total: number }[];
   history: {
     data: { message_id: number; question: string; answer: string | null; created_at: string }[];
@@ -13,8 +14,13 @@ type ChatHistory = {
 };
 
 const dateFormat = new Intl.DateTimeFormat("id-ID", {
-  dateStyle: "medium", timeStyle: "short",
+  dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta",
 });
+
+const topicLabels: Record<string, string> = {
+  spmb: "SPMB", profil: "Profil Sekolah", kontak: "Kontak Sekolah",
+  visi_misi: "Visi & Misi", ekskul: "Ekstrakurikuler", program: "Program", berita: "Berita",
+};
 
 export default function AdminChatHistory() {
   const [page, setPage] = useState(1);
@@ -36,8 +42,21 @@ export default function AdminChatHistory() {
 
   return (
     <section aria-label="Riwayat Tanya AI" className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      {data?.topics?.length ? (
+        <div>
+          <h2 className="text-lg font-bold">Topik yang sering ditanyakan</h2>
+          <p className="text-sm text-slate-600">Berdasarkan topik jawaban dalam 30 hari terakhir.</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {data.topics.map(({ topic, total }) => (
+              <li key={topic} className="rounded-full bg-blue-50 px-3 py-1 text-sm text-primary">
+                {topicLabels[topic] ?? topic.replaceAll("_", " ")} · {total}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div>
-        <h2 className="text-lg font-bold">Pertanyaan teratas</h2>
+        <h2 className="text-lg font-bold">Pertanyaan yang berulang</h2>
         <p className="text-sm text-slate-600">Jumlah kemunculan dalam 30 hari terakhir.</p>
         {data?.popular.length ? (
           <ol className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-200">
