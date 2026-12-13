@@ -237,7 +237,7 @@ export function PublicationMosaic({
 }) {
   const { slots: remoteSlots, loading } = useCollage(!suppliedSlots, photoIds);
   const slots = suppliedSlots || remoteSlots;
-  const positionFor = (slot: CollageSlot) => (suppliedSlots ? slot.collageOrder : undefined) ?? slot.id + 1;
+  const positionFor = (slot: CollageSlot) => slot.collageOrder ?? slot.id + 1;
   const text = suppliedText || defaultCollageText;
   const reduced = useReducedMotion();
   const animateMosaic = animated && !reduced;
@@ -415,10 +415,11 @@ export function PublicationMosaic({
                         className="absolute inset-0"
                       />
                     )}
-                    {onEditPhoto && image && (
+                    {onEditPhoto && image && (slot || override) && (
                       <button
                         type="button"
                         onClick={() => onEditPhoto({
+                          ...slot,
                           id: itemIndex,
                           aspect: collageSlotAspects[itemIndex],
                           image,

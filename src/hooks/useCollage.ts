@@ -83,17 +83,32 @@ export function useCollage(enabled = true, photoIds?: string[]) {
         const selected = selection
           ? [...new Set(selection.split(","))].flatMap((id) => photos.filter((photo) => String(photo.gallery_id) === id))
           : photos;
+        const capacity = collageSlotAspects.length;
+        const placed = new Map<number, (typeof photos)[number]>();
+        const unplaced: typeof photos = [];
+        for (const photo of selected) {
+          const position = photo.collage_order;
+          if (!selection && typeof position === "number" && Number.isInteger(position) &&
+              position >= 1 && position <= capacity && !placed.has(position)) {
+            placed.set(position, photo);
+          } else {
+            unplaced.push(photo);
+          }
+        }
+        for (let position = 1, index = 0; position <= capacity && index < unplaced.length; position++) {
+          if (!placed.has(position)) placed.set(position, unplaced[index++]);
+        }
         setSlots(
-          selected.slice(0, collageSlotAspects.length).map((photo, index) => ({
-            id: index,
+          Array.from(placed, ([position, photo]) => ({
+            id: position - 1,
             image: mediaUrl(photo.image_url),
-            aspect: collageSlotAspects[index] || 1,
+            aspect: collageSlotAspects[position - 1],
             backendId: photo.gallery_id,
             newsId: photo.newsId,
             isCover: photo.is_cover,
             caption: photo.caption || photo.fallbackCaption,
-            collageOrder: photo.collage_order ?? undefined,
-          })),
+            collageOrder: position,
+          })).sort((first, second) => first.collageOrder - second.collageOrder),
         );
       })
       .catch((error: Error) => {

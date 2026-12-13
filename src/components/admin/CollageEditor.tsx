@@ -143,7 +143,9 @@ export default function CollageEditor() {
       <PublicationMosaic
         compact
         slots={visibleSlots}
-        showEmptySlots
+        fillEmptySlots={!isArranging && !loading && !error}
+        showEmptySlots={isArranging}
+        animated={false}
         draggedPosition={isArranging ? draggedPosition : undefined}
         onArrangeDragStart={
           isArranging ? (position) => setDraggedPosition(position) : undefined
@@ -153,10 +155,8 @@ export default function CollageEditor() {
         }
         onEditPhoto={
           !loading && !error && !isArranging
-            ? (clicked) => {
-                // Mosaic hanya meneruskan gambar; ambil data lengkap (backendId, newsId) dari slot asli.
-                const slot = visibleSlots.find((item) => item.id === clicked.id);
-                if (!slot?.backendId) return;
+            ? (slot) => {
+                if (!slot.backendId) return;
                 setNotice("");
                 setPhoto(slot);
               }
