@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import { ArrowUpRight, CalendarDays, FileText, ListChecks, Settings2 } from "lucide-react";
 import { SpmbInfo, SpmbStep, SpmbWave } from "@/types/spmb";
 import { readLocalSpmbDraft, readSpmbInfo, spmbEntries } from "@/lib/spmb-data";
 import { adminApi } from "@/lib/admin-api";
@@ -15,12 +16,22 @@ interface AdminSpmbSectionProps {
 
 type SpmbTab = "umum" | "gelombang" | "syarat-alur" | "brosur";
 
-const tabs: { id: SpmbTab; label: string }[] = [
-  { id: "umum", label: "Informasi pokok" },
-  { id: "gelombang", label: "Jadwal gelombang" },
-  { id: "syarat-alur", label: "Syarat & alur" },
-  { id: "brosur", label: "Brosur resmi" },
-];
+const tabs = [
+  { id: "umum", label: "Informasi pokok", icon: Settings2 },
+  { id: "gelombang", label: "Jadwal gelombang", icon: CalendarDays },
+  { id: "syarat-alur", label: "Syarat & alur", icon: ListChecks },
+  { id: "brosur", label: "Brosur resmi", icon: FileText },
+] as const;
+
+const statusTone: Record<SpmbInfo["status"], string> = {
+  Buka: "bg-emerald-500",
+  "Segera Dibuka": "bg-amber-500",
+  Ditutup: "bg-slate-400",
+};
+
+const mainFieldClass =
+  "mt-2 block min-h-11 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15";
+const mainLabelClass = "block min-w-0 text-sm font-medium text-slate-700";
 
 const fieldClass =
   "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#31529a] focus:ring-2 focus:ring-[#31529a]/10";
@@ -221,7 +232,14 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   }
 
   return (
-    <section className="space-y-5">
+    <section className="@container space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Informasi SPMB</h2>
+        <a href="/spmb" target="_blank" rel="noreferrer"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-primary transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          Buka halaman publik <ArrowUpRight aria-hidden="true" size={16} />
+        </a>
+      </header>
       {localDraft && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <p>Ada data SPMB lama di browser ini.</p>
@@ -232,144 +250,119 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
         </div>
       )}
       <fieldset disabled={busy} className="min-w-0 space-y-5">
-      <header className="space-y-3">
-        <nav
-          aria-label="Bagian pengelolaan SPMB"
-          className="grid grid-cols-2 gap-1.5 rounded-2xl bg-gradient-to-r from-[#07528c] via-[#0b639f] to-[#07528c] p-1.5 shadow-sm sm:grid-cols-4"
-        >
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "rounded-xl px-3 py-2.5 text-sm font-semibold transition",
-                activeTab === tab.id
-                  ? "bg-white text-[#31529a] shadow-sm"
-                  : "text-white/80 hover:bg-white/12 hover:text-white",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
-      </header>
+      <nav
+        aria-label="Bagian pengelolaan SPMB"
+        className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1.5 @2xl:grid-cols-4"
+      >
+        {tabs.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={activeTab === id}
+            onClick={() => setActiveTab(id)}
+            className="inline-flex min-h-11 items-center justify-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:bg-blue-50 aria-pressed:text-primary @sm:px-3 @2xl:justify-center @2xl:text-sm"
+          >
+            <Icon aria-hidden="true" size={17} strokeWidth={1.8} className="shrink-0" />
+            {label}
+          </button>
+        ))}
+      </nav>
 
       {activeTab === "umum" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
-          <div className="mb-6">
-            <h3 className="text-base font-semibold text-slate-900">
-              Informasi pokok & kontak
-            </h3>
-            <p className="mt-1 text-sm text-slate-500">
-              Pengaturan yang akan tampil di halaman pendaftaran publik.
-            </p>
-          </div>
-
-          <div className="max-w-3xl space-y-5">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Tahun pelajaran
-              </label>
-              <input
-                type="text"
-                value={data.academicYear}
-                onChange={(event) =>
-                  setData({ ...data, academicYear: event.target.value })
-                }
-                placeholder="2026/2027"
-                className={fieldClass}
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Status penerimaan
-              </label>
-              <select
-                value={data.status}
-                onChange={(event) =>
-                  setData({
-                    ...data,
-                    status: event.target.value as SpmbInfo["status"],
-                  })
-                }
-                className={fieldClass}
-              >
-                <option value="Buka">Buka (pendaftaran aktif)</option>
-                <option value="Segera Dibuka">Segera dibuka</option>
-                <option value="Ditutup">Ditutup</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+        <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <section aria-labelledby="spmb-opening-title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 @2xl:p-6">
+            <h3 id="spmb-opening-title" className="text-base font-semibold text-slate-900">Pembuka halaman</h3>
+            <div className="mt-5 space-y-5">
+              <label className={mainLabelClass}>
                 Judul utama
+                <input
+                  type="text"
+                  value={data.headline}
+                  onChange={(event) => setData({ ...data, headline: event.target.value })}
+                  placeholder="Penerimaan Siswa Baru (SPMB)"
+                  className={mainFieldClass}
+                />
               </label>
-              <input
-                type="text"
-                value={data.headline}
-                onChange={(event) =>
-                  setData({ ...data, headline: event.target.value })
-                }
-                placeholder="Penerimaan Siswa Baru (SPMB)"
-                className={fieldClass}
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Slogan / sambutan
+              <label className={mainLabelClass}>
+                Sambutan
+                <textarea
+                  value={data.subheadline}
+                  onChange={(event) => setData({ ...data, subheadline: event.target.value })}
+                  placeholder="Tulis pengantar singkat untuk calon siswa."
+                  rows={6}
+                  className={cn(mainFieldClass, "resize-y leading-6")}
+                />
               </label>
-              <input
-                type="text"
-                value={data.subheadline}
-                onChange={(event) =>
-                  setData({ ...data, subheadline: event.target.value })
-                }
-                placeholder="Bergabunglah bersama keluarga besar SMA Widya Darma"
-                className={fieldClass}
-              />
             </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Biaya formulir
-              </label>
-              <input
-                type="text"
-                value={data.registrationFee}
-                onChange={(event) =>
-                  setData({ ...data, registrationFee: event.target.value })
-                }
-                placeholder="Rp 250.000"
-                className={fieldClass}
-              />
-            </div>
-            <div className="border-t border-slate-100 pt-5">
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                WhatsApp panitia
-              </label>
-              <input
-                type="tel"
-                value={data.contactPhone}
-                onChange={(event) =>
-                  setData({ ...data, contactPhone: event.target.value })
-                }
-                placeholder="+62 812-3456-7890"
-                className={fieldClass}
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Email informasi SPMB
-              </label>
-              <input
-                type="email"
-                value={data.contactEmail}
-                onChange={(event) =>
-                  setData({ ...data, contactEmail: event.target.value })
-                }
-                placeholder="spmb@widyadarma.sch.id"
-                className={fieldClass}
-              />
-            </div>
+          </section>
+
+          <div className="min-w-0 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+            <section aria-labelledby="spmb-period-title" className="p-5 @2xl:p-6">
+              <h3 id="spmb-period-title" className="text-base font-semibold text-slate-900">Periode penerimaan</h3>
+              <div className="mt-4 grid gap-4 @sm:grid-cols-2">
+                <label className={mainLabelClass}>
+                  Tahun ajaran
+                  <input
+                    type="text"
+                    value={data.academicYear}
+                    onChange={(event) => setData({ ...data, academicYear: event.target.value })}
+                    placeholder="2026/2027"
+                    className={mainFieldClass}
+                  />
+                </label>
+                <label className={mainLabelClass}>
+                  Status penerimaan
+                  <span className="relative block">
+                    <span className={cn("pointer-events-none absolute left-3.5 top-1/2 size-2 -translate-y-1/2 rounded-full", statusTone[data.status])} aria-hidden="true" />
+                    <select
+                      value={data.status}
+                      onChange={(event) => setData({ ...data, status: event.target.value as SpmbInfo["status"] })}
+                      className={cn(mainFieldClass, "pl-8")}
+                    >
+                      <option value="Buka">Dibuka</option>
+                      <option value="Segera Dibuka">Segera dibuka</option>
+                      <option value="Ditutup">Ditutup</option>
+                    </select>
+                  </span>
+                </label>
+                <label className={cn(mainLabelClass, "@sm:col-span-2")}>
+                  Biaya formulir
+                  <input
+                    type="text"
+                    value={data.registrationFee}
+                    onChange={(event) => setData({ ...data, registrationFee: event.target.value })}
+                    placeholder="Rp 250.000"
+                    className={mainFieldClass}
+                  />
+                </label>
+              </div>
+            </section>
+
+            <section aria-labelledby="spmb-contact-title" className="p-5 @2xl:p-6">
+              <h3 id="spmb-contact-title" className="text-base font-semibold text-slate-900">Kontak panitia</h3>
+              <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-4">
+                <label className={mainLabelClass}>
+                  WhatsApp
+                  <input
+                    type="tel"
+                    value={data.contactPhone}
+                    onChange={(event) => setData({ ...data, contactPhone: event.target.value })}
+                    placeholder="0812 3456 7890"
+                    className={mainFieldClass}
+                  />
+                </label>
+                <label className={mainLabelClass}>
+                  Email
+                  <input
+                    type="email"
+                    value={data.contactEmail}
+                    onChange={(event) => setData({ ...data, contactEmail: event.target.value })}
+                    placeholder="spmb@sekolah.sch.id"
+                    className={mainFieldClass}
+                  />
+                </label>
+              </div>
+            </section>
           </div>
         </div>
       )}
@@ -629,12 +622,16 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
         </div>
       )}
       </fieldset>
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {error && <p role="alert" className="mr-auto text-sm text-red-700">{error}</p>}
-        {isSaved && !dirty && <p role="status" className="text-sm text-emerald-700">Perubahan tersimpan</p>}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+        <div className="min-w-0 text-sm">
+          {error ? <p role="alert" className="text-red-700">{error}</p> :
+            pendingCrop ? <p className="text-slate-600">Terapkan potongan foto sebelum menyimpan.</p> :
+              isSaved && !dirty ? <p role="status" className="text-emerald-700">Perubahan tersimpan</p> :
+                dirty ? <p className="text-slate-600">Ada perubahan yang belum disimpan.</p> : null}
+        </div>
         <button type="button" disabled={busy || !dirty || pendingCrop} onClick={() => void handleSave()}
-          className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
-          {saving ? "Menyimpan…" : "Simpan perubahan SPMB"}
+          className="ml-auto min-h-11 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition enabled:hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
+          {saving ? "Menyimpan…" : "Simpan perubahan"}
         </button>
       </div>
 
