@@ -270,7 +270,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 aria-label={t("conversation.title")}
                 aria-live="polite"
                 aria-relevant="additions"
-                className="mb-6 max-h-[48svh] space-y-7 overflow-y-auto px-1 py-4"
+                className="mb-6 max-h-[48svh] space-y-7 overflow-y-auto px-1 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {questions.map((item) => (
                   <div key={item.id} className="space-y-5">
@@ -328,7 +328,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
             noValidate
             onSubmit={(event) => void handleSubmit(submit)(event)}
             className={cn(
-              "ai-composer relative overflow-hidden rounded-2xl border bg-white p-4 transition duration-300 focus-within:border-blue-200 focus-within:shadow-lg focus-within:shadow-primary/8 sm:rounded-3xl sm:p-5",
+              "ai-composer relative overflow-hidden rounded-2xl border bg-white p-3 transition duration-300 focus-within:border-blue-200 focus-within:shadow-lg focus-within:shadow-primary/8 sm:px-4",
               questions.length === 0 && "mt-8",
               errors.question ? "border-red-300" : "border-slate-200/80",
             )}
@@ -340,10 +340,10 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
               </label>
               <textarea
                 id="ai-question"
-                rows={3}
+                rows={1}
                 maxLength={2000}
                 placeholder={t("composer.placeholder")}
-                className="min-h-24 w-full resize-none bg-transparent text-sm leading-7 text-ink outline-none placeholder:text-slate-400 focus-visible:outline-none"
+                className="field-sizing-content max-h-28 min-h-6 w-full resize-none bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-slate-400 focus-visible:outline-none"
                 aria-invalid={!!errors.question}
                 aria-describedby={
                   errors.question
@@ -372,7 +372,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 {errors.question.message}
               </p>
             )}
-            <div className="flex items-center justify-between gap-3">
+            <div className="mt-2 flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-[10px] text-slate-500 sm:text-xs">
                 <Globe className="h-3.5 w-3.5" />
                 {t("composer.topic")}
