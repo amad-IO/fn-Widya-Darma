@@ -64,20 +64,23 @@ export default function Navbar() {
     pathname === "/profil" ||
     pathname === "/publikasi" ||
     pathname === "/guru";
+  const isChatPage = pathname === "/tanya-ai";
 
   return (
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-40 px-4 pt-5 transition-[padding] duration-500 motion-reduce:transition-none sm:px-6 sm:pt-6",
-          scrolled && "pt-3 sm:pt-4",
+          "top-0 z-40 px-4 transition-[padding] duration-500 motion-reduce:transition-none sm:px-6",
+          isChatPage
+            ? "sticky bg-slate-50 py-2 sm:py-3"
+            : cn("fixed inset-x-0 pt-5 sm:pt-6", scrolled && "pt-3 sm:pt-4"),
         )}
       >
         <nav
           aria-label="Navigasi utama"
           className={cn(
             "school-navbar mx-auto flex w-full items-center justify-between gap-4",
-            scrolled && "is-scrolled backdrop-blur-xl",
+            scrolled && !isChatPage && "is-scrolled backdrop-blur-xl",
             isHeroPage && !scrolled && "is-hero",
           )}
         >
@@ -193,7 +196,7 @@ export default function Navbar() {
         </nav>
       </header>
       {/* Spacer hanya untuk halaman non-hero */}
-      {pathname !== "/" && !isHeroPage && (
+      {pathname !== "/" && !isHeroPage && !isChatPage && (
         <div className="h-20" aria-hidden="true" />
       )}
 

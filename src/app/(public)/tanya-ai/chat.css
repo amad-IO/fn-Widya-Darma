@@ -4,9 +4,7 @@
 
 .ai-workspace {
   display: flex;
-  margin-top: -5rem;
-  padding-top: 5rem;
-  min-height: 100svh;
+  min-height: calc(100svh - 5rem);
   background: radial-gradient(
     ellipse at 50% 40%,
     #eff5ff70 0%,

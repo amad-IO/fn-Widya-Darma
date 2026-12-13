@@ -68,7 +68,6 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
     register,
     handleSubmit,
     reset,
-    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<QuestionValues>({
     resolver: zodResolver(questionSchema),
@@ -183,7 +182,6 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
       setQuestions((previous) => previous.map((item) =>
         item.id === id ? { ...item, pending: false, reply } : item,
       ));
-      setFocus("question");
     }
   }
 
@@ -206,7 +204,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
   return (
     <section
       aria-labelledby="ai-heading"
-      className="ai-workspace relative isolate overflow-hidden px-6 sm:px-10"
+      className="ai-workspace relative isolate overflow-hidden px-4 sm:px-8"
     >
       {/* Background foto abu-abu putih & transparan (berbeda dari Beranda) */}
       <div
@@ -226,13 +224,13 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
         <div className="absolute inset-0 bg-gradient-to-b from-[#f6f7f9]/55 via-white/50 to-[#f6f7f9]/95" />
       </div>
 
-      <div className="mx-auto flex h-full w-full max-w-6xl flex-1 flex-col">
+      <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-1 flex-col">
         <div
           className={cn(
-            "mx-auto flex w-full max-w-3xl flex-1 flex-col",
+            "mx-auto flex w-full min-w-0 max-w-3xl flex-1 flex-col",
             questions.length === 0
               ? "justify-center pb-10 pt-8 sm:pb-12 sm:pt-10"
-              : "justify-end pb-10 pt-6",
+              : "pb-8 pt-4 sm:pt-6",
           )}
         >
           {questions.length === 0 ? (
@@ -270,14 +268,15 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 aria-label={t("conversation.title")}
                 aria-live="polite"
                 aria-relevant="additions"
-                className="mb-6 max-h-[48svh] space-y-7 overflow-y-auto px-1 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                tabIndex={0}
+                className="mb-4 max-h-[52dvh] min-w-0 space-y-6 overflow-x-hidden overflow-y-auto overscroll-y-contain rounded-lg px-1 py-3 focus-visible:outline-2 focus-visible:outline-primary [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {questions.map((item) => (
                   <div key={item.id} className="space-y-5">
                     <div className="flex justify-end">
-                      <div className="max-w-[90%] rounded-2xl rounded-br-md bg-blue-50 px-5 py-3.5 text-sm leading-7 text-blue-950 sm:max-w-[80%]">
+                      <div className="min-w-0 max-w-[90%] rounded-2xl rounded-br-md bg-blue-50 px-3.5 py-2.5 text-sm leading-6 text-blue-950 sm:max-w-[80%] sm:px-5">
                         <span className="sr-only">Kamu: </span>
-                        <p className="whitespace-pre-wrap break-words">
+                        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
                           {item.text}
                         </p>
                       </div>
@@ -289,12 +288,17 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                       >
                         <Sparkle className="h-4 w-4" />
                       </span>
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-white/90 px-3.5 py-3 sm:px-5">
                         <p className="mb-2 text-xs font-semibold text-ink">
                           {t("conversation.assistant")}
                         </p>
-                        <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">
-                          {item.pending ? t("conversation.pending") : item.reply || t("conversation.error")}
+                        <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700 [overflow-wrap:anywhere]">
+                          {(item.pending ? t("conversation.pending") : item.reply || t("conversation.error"))
+                            .replace(/^([ \t]*)(?:[-*][ \t]+|\*(?=\*\*[^*]))/gm, "$1• ")
+                            .split(/\*\*([^*\n]+)\*\*/)
+                            .map((part, index) => index % 2
+                              ? <strong key={index} className="font-semibold text-ink">{part}</strong>
+                              : part)}
                         </p>
                         {!item.pending && !item.reply && (
                           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-primary">
