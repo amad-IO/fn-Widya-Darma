@@ -3,19 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { NewspaperIcon } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Reveal from "@/components/shared/Reveal";
 import { Globe, Sparkle } from "@/components/shared/Svg";
-import WhatsAppButton from "@/components/shared/WhatsAppButton";
+import { WhatsAppSymbol } from "@/components/shared/WhatsAppButton";
+import ChatLinkCard from "@/components/chatbot/ChatLinkCard";
 import { questionSchema, type QuestionValues } from "@/lib/chat";
 import { cmsLink, type CmsContent } from "@/lib/site-content";
 import { siteContact } from "@/lib/site-content-core";
 import { chatShortcuts, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
 import { cn } from "@/lib/utils";
 
-type Exchange = { id: string; text: string; reply?: string; pending?: boolean };
-type HistoryMessage = { message_id: number; sender: string; message: string; reply_to_message_id: number | null };
+type PublicationCard = { slug: string; title: string; category: string; description: string };
+type Exchange = { id: string; text: string; reply?: string; pending?: boolean; publications?: PublicationCard[] };
+type HistoryMessage = { message_id: number; sender: string; message: string; reply_to_message_id: number | null; publications?: PublicationCard[] };
 type ChatSession = { token: string; expires_at: string };
 
 const sessionKey = "widya-school-chat-session-v2";
@@ -51,9 +54,10 @@ async function claimTabToken(token: string, signal: AbortSignal): Promise<boolea
 
 function toExchanges(messages: HistoryMessage[]) {
   const replies = new Map(messages.filter((message) => message.sender === "bot")
-    .map((message) => [message.reply_to_message_id, message.message]));
+    .map((message) => [message.reply_to_message_id, message]));
   return messages.filter((message) => message.sender === "user").map((message) => ({
-    id: String(message.message_id), text: message.message, reply: replies.get(message.message_id),
+    id: String(message.message_id), text: message.message, reply: replies.get(message.message_id)?.message,
+    publications: replies.get(message.message_id)?.publications,
   }));
 }
 
@@ -153,6 +157,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
     setQuestions((previous) => [...previous, { id, text: values.question, pending: true }]);
     reset();
     let reply: string | undefined;
+    let publications: PublicationCard[] | undefined;
     try {
       let current = sessionRef.current;
       if (!current || Date.parse(current.expires_at) <= Date.now()) {
@@ -178,9 +183,12 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
         finishSession("Sesi berakhir. Kirim kembali pertanyaanmu untuk memulai percakapan baru.");
         return;
       }
-      const result = await response.json() as { data?: { bot_response?: unknown; expires_at?: string } };
+      const result = await response.json() as {
+        data?: { bot_response?: unknown; expires_at?: string; publications?: PublicationCard[] };
+      };
       if (response.ok && typeof result.data?.bot_response === "string" && result.data.expires_at) {
         reply = result.data.bot_response;
+        publications = result.data.publications;
         updateSession({ token: current.token, expires_at: result.data.expires_at });
       }
     } catch {
@@ -191,7 +199,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
         await new Promise<void>((resolve) => window.setTimeout(resolve, remaining));
       }
       setQuestions((previous) => previous.map((item) =>
-        item.id === id ? { ...item, pending: false, reply } : item,
+        item.id === id ? { ...item, pending: false, reply, publications } : item,
       ));
     }
   }
@@ -316,19 +324,32 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                                 ? <strong key={index} className="font-semibold text-ink">{part}</strong>
                                 : part)}
                           </p>
+                          {!!item.publications?.length && (
+                            <ul aria-label="Publikasi terkait" className="mt-3 grid gap-2">
+                              {item.publications.map((publication) => (
+                                <li key={publication.slug}>
+                                  <ChatLinkCard
+                                    href={`/publikasi/${encodeURIComponent(publication.slug)}`}
+                                    title={publication.title}
+                                    caption={publication.category}
+                                    description={publication.description}
+                                    icon={<NewspaperIcon size={18} aria-hidden="true" />}
+                                  />
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                           {(contactQuestion.test(item.text) || contactSuggestion.test(item.reply ?? "")) && (
-                            <aside aria-label="Kontak resmi sekolah"
-                              className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
-                              <div className="min-w-0 text-sm">
-                                <p className="font-semibold text-slate-900">WhatsApp sekolah</p>
-                                <p className="mt-0.5 text-slate-600">{contact.whatsappDisplay}</p>
-                              </div>
-                              <WhatsAppButton
+                            <div className="mt-3 sm:max-w-sm">
+                              <ChatLinkCard
                                 href={contact.whatsappUrl}
-                                label="Buka WhatsApp"
-                                className="h-10 max-w-full gap-2 bg-emerald-700 px-3 text-xs hover:bg-emerald-800 hover:shadow-none"
+                                title="WhatsApp sekolah"
+                                caption="Kontak resmi"
+                                description={contact.whatsappDisplay}
+                                icon={<WhatsAppSymbol />}
+                                external
                               />
-                            </aside>
+                            </div>
                           )}
                           {!item.reply && (
                             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-primary">
