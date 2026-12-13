@@ -26,8 +26,6 @@ type TeacherRecord = {
 
 type PaginatedTeachers = { data: TeacherRecord[] };
 
-const DEFAULT_IMAGE = "/images/teachers/teacher-1.jpg";
-
 function backendImageUrl(image?: string | null) {
   if (!image) return undefined;
   if (/^https?:\/\//i.test(image) || image.startsWith("data:")) return image;
@@ -36,7 +34,7 @@ function backendImageUrl(image?: string | null) {
   return `/api/media?path=${encodeURIComponent(image)}`;
 }
 
-function asTeacher(record: TeacherRecord, fallbackImage?: string): Teacher {
+function asTeacher(record: TeacherRecord): Teacher {
   return {
     id: String(record.teacher_id),
     name: record.name,
@@ -49,7 +47,7 @@ function asTeacher(record: TeacherRecord, fallbackImage?: string): Teacher {
     email: record.email || "-",
     phone: record.phone || undefined,
     address: record.address || undefined,
-    image: backendImageUrl(record.image) || fallbackImage || DEFAULT_IMAGE,
+    image: backendImageUrl(record.image) ?? "",
     expertise: record.expertise || undefined,
     education: record.education || undefined,
     bio: record.bio || undefined,
@@ -78,14 +76,18 @@ function teacherFormData(teacher: Teacher, imagePath?: string, isUpdate = false)
     "email",
     teacher.email && teacher.email !== "-" ? teacher.email : generatedEmail(teacher),
   );
-  formData.set("subject", teacher.subject || "");
+  formData.set("code", teacher.code || "");
   formData.set("bio", teacher.bio || "");
   formData.set("role", teacher.role || "Guru Mata Pelajaran");
   formData.set("category", teacher.category || "Lainnya");
   formData.set("status", teacher.status || "Guru Tetap");
   formData.set("sort_order", String(teacher.order || 1));
 
-  if (teacher.education?.[0]) formData.append("education[]", teacher.education[0]);
+  if (teacher.education?.length) {
+    teacher.education.forEach((entry) => formData.append("education[]", entry));
+  } else {
+    formData.set("education", "");
+  }
   if (imagePath) formData.set("image", imagePath);
 
   return formData;
@@ -96,22 +98,26 @@ export function useAdminTeachers() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const refreshTeachers = useCallback(async () => {
-    setIsLoading(true);
-    setError("");
-    try {
-      const response = await adminApi<PaginatedTeachers>("/teachers?per_page=100");
-      setTeachers(response.data.map((teacher) => asTeacher(teacher)));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Data guru gagal dimuat.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void refreshTeachers();
-  }, [refreshTeachers]);
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function loadTeachers() {
+      try {
+        const response = await adminApi<PaginatedTeachers>("/teachers?per_page=100", { signal });
+        if (!signal.aborted) setTeachers(response.data.map(asTeacher));
+      } catch (reason) {
+        if (!signal.aborted) {
+          setError(reason instanceof Error ? reason.message : "Data guru gagal dimuat.");
+        }
+      } finally {
+        if (!signal.aborted) setIsLoading(false);
+      }
+    }
+
+    void loadTeachers();
+    return () => controller.abort();
+  }, []);
 
   const saveTeacher = useCallback(
     async (teacher: Teacher, imagePath?: string) => {
@@ -124,10 +130,7 @@ export function useAdminTeachers() {
           body: teacherFormData(teacher, imagePath, isUpdate),
         },
       );
-      const savedTeacher = asTeacher(
-        response,
-        imagePath ? backendImageUrl(imagePath) : teacher.image,
-      );
+      const savedTeacher = asTeacher(response);
       setTeachers((current) =>
         isUpdate
           ? current.map((item) => (item.id === savedTeacher.id ? savedTeacher : item))
@@ -143,5 +146,5 @@ export function useAdminTeachers() {
     setTeachers((current) => current.filter((teacher) => teacher.id !== id));
   }, []);
 
-  return { teachers, isLoading, error, refreshTeachers, saveTeacher, removeTeacher };
+  return { teachers, isLoading, error, saveTeacher, removeTeacher };
 }

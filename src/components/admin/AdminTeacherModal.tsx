@@ -1,57 +1,52 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import type { Teacher } from "@/types/teacher";
+import { useState, type FormEvent } from "react";
+import StaffDirectoryCard from "@/components/shared/StaffDirectoryCard";
+import type { Teacher, TeacherStatus } from "@/types/teacher";
 import AdminIcon from "./AdminIcon";
 import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
 import { mediaUrl } from "@/lib/gallery-api";
 
 interface AdminTeacherModalProps {
-  isOpen: boolean;
   onClose: () => void;
   onSave: (teacher: Teacher, imagePath?: string) => Promise<void> | void;
   initialData?: Teacher | null;
+  codeLabel: string;
+  fallbackPhoto: string;
 }
 
-const DEFAULT_IMAGE = "/images/staff-placeholder.svg";
+const TEACHER_STATUSES: readonly TeacherStatus[] = ["Guru Tetap", "Guru Honorer", "Aktif", "Cuti"];
+const DEFAULT_ROLE = "Guru Mata Pelajaran";
 
 export default function AdminTeacherModal({
-  isOpen,
   onClose,
   onSave,
   initialData,
+  codeLabel,
+  fallbackPhoto,
 }: AdminTeacherModalProps) {
-  const [name, setName] = useState("");
-  const [education, setEducation] = useState("");
-  const [subject, setSubject] = useState("");
-  const [image, setImage] = useState(DEFAULT_IMAGE);
+  const [name, setName] = useState(initialData?.name ?? "");
+  const [status, setStatus] = useState(initialData?.status ?? "Guru Tetap");
+  const [code, setCode] = useState(initialData?.code ?? "");
+  const [education, setEducation] = useState(initialData?.education?.[0] ?? "");
+  const [bio, setBio] = useState(initialData?.bio ?? "");
+  const [image, setImage] = useState(initialData?.image ?? "");
   const [imagePath, setImagePath] = useState<string>();
   const [photoBusy, setPhotoBusy] = useState(false);
   usePhotoUnloadWarning(photoBusy);
   const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; form?: string }>({});
 
-  useEffect(() => {
-    if (initialData) {
-      setName(initialData.name || "");
-      setEducation(initialData.education?.[0] || "");
-      setSubject(initialData.subject || "");
-      setImage(initialData.image || DEFAULT_IMAGE);
-    } else {
-      setName("");
-      setEducation("");
-      setSubject("");
-      setImage(DEFAULT_IMAGE);
-    }
-    setImagePath(undefined);
-    setIsSaving(false);
-    setErrors({});
-  }, [initialData, isOpen]);
+  const role = initialData?.role || DEFAULT_ROLE;
+  const originalStatus = initialData?.status;
+  const otherEducation = initialData?.education?.slice(1) ?? [];
+  const educationEntries = education.trim() ? [education.trim(), ...otherEducation] : otherEducation;
+  const bioText = bio.trim();
+  const wordCount = bioText ? bioText.split(/\s+/).length : 0;
 
-  if (!isOpen) return null;
-
-  const handleSave = async (event: React.FormEvent) => {
+  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSaving || photoBusy) return;
     const nextErrors: { name?: string } = {};
     if (!name.trim()) nextErrors.name = "Nama lengkap wajib diisi.";
 
@@ -68,15 +63,15 @@ export default function AdminTeacherModal({
           ...initialData,
           id: initialData?.id || `guru-${Date.now()}`,
           name: name.trim(),
-          subject: subject.trim() || "-",
-          bio: initialData?.bio || undefined,
-          education: education.trim() ? [education.trim()] : undefined,
-          code: initialData?.code,
-          image: image || DEFAULT_IMAGE,
-          role: initialData?.role || "Guru Mata Pelajaran",
+          subject: initialData?.subject ?? "",
+          bio: bioText || undefined,
+          education: educationEntries,
+          code: code.trim() || undefined,
+          image,
+          role,
           category: initialData?.category || "Lainnya",
           email: initialData?.email || "-",
-          status: initialData?.status || "Guru Tetap",
+          status,
           order: initialData?.order || Date.now(),
         },
         imagePath,
@@ -94,7 +89,6 @@ export default function AdminTeacherModal({
     }
   };
 
-  const previewName = name || "Nama Guru";
   const inputClass =
     "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#31529a] focus:bg-white focus:ring-2 focus:ring-[#31529a]/15";
 
@@ -122,14 +116,17 @@ export default function AdminTeacherModal({
           className="max-h-[82vh] space-y-5 overflow-y-auto p-6 sm:p-8"
         >
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label htmlFor="teacher-name" className="mb-1.5 block text-xs font-semibold text-slate-700">
               Nama lengkap & gelar <span className="text-rose-500">*</span>
             </label>
             <input
+              id="teacher-name"
               type="text"
+              required
+              maxLength={255}
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Contoh: Karina Fitriwulandari Ilham, S.Kom., M.Kom."
+              placeholder="Misalnya Rina Wulandari, S.Pd., M.Pd."
               className={inputClass}
             />
             {errors.name && (
@@ -137,30 +134,71 @@ export default function AdminTeacherModal({
             )}
           </div>
 
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="teacher-status" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Status guru
+              </label>
+              <select
+                id="teacher-status"
+                value={status}
+                onChange={(event) => setStatus(event.target.value as TeacherStatus)}
+                className={inputClass}
+              >
+                {originalStatus && !TEACHER_STATUSES.includes(originalStatus) && (
+                  <option value={originalStatus}>{originalStatus}</option>
+                )}
+                {TEACHER_STATUSES.map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="teacher-code" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Kode guru <span className="font-normal text-slate-500">(opsional)</span>
+              </label>
+              <input
+                id="teacher-code"
+                type="text"
+                maxLength={20}
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                placeholder="Misalnya RW"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Mata pelajaran
+            <label htmlFor="teacher-education" className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Pendidikan
             </label>
             <input
+              id="teacher-education"
               type="text"
-              value={subject}
-              onChange={(event) => setSubject(event.target.value)}
-              placeholder="Contoh: Informatika"
+              maxLength={255}
+              value={education}
+              onChange={(event) => setEducation(event.target.value)}
+              placeholder="Misalnya S2 Pendidikan Matematika - Universitas Negeri Surabaya"
               className={inputClass}
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Pendidikan S1
+            <label htmlFor="teacher-bio" className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Bio singkat
             </label>
-            <input
-              type="text"
-              value={education}
-              onChange={(event) => setEducation(event.target.value)}
-              placeholder="Contoh: S1 Pendidikan Informatika — Universitas Indonesia"
+            <textarea
+              id="teacher-bio"
+              rows={3}
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+              aria-describedby="teacher-bio-hint"
               className={inputClass}
             />
+            <p id="teacher-bio-hint" className="mt-1 text-xs text-slate-500">
+              {wordCount} kata · Target 12–22 kata
+            </p>
           </div>
 
           <div className="rounded-2xl border border-dashed border-blue-200 bg-blue-50/40 p-4">
@@ -169,7 +207,7 @@ export default function AdminTeacherModal({
               <span className="font-normal text-slate-400">(opsional)</span>
             </label>
             <AdminPhotoField
-              src={image === DEFAULT_IMAGE ? "" : image}
+              src={image}
               frame={[20, 21]}
               folder="teachers"
               onBusyChange={setPhotoBusy}
@@ -182,28 +220,22 @@ export default function AdminTeacherModal({
           </div>
 
           <div className="border-t border-slate-100 pt-5">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Pratinjau
+            <p className="mb-3 text-xs font-semibold text-slate-700">
+              Pratinjau kartu Profil Guru
             </p>
-            <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 sm:flex-row">
-              <div className="relative mx-auto mt-5 h-36 w-28 shrink-0 overflow-hidden rounded-xl bg-slate-200 sm:mb-5 sm:ml-5 sm:mr-0">
-                <img
-                  src={image || DEFAULT_IMAGE}
-                  alt={previewName}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col justify-center p-5">
-                <h3 className="text-sm font-bold text-slate-900">
-                  {previewName}
-                </h3>
-                <p className="mt-1 text-xs font-medium text-[#31529a]">
-                  {subject || "Mata pelajaran"}
-                </p>
-                <p className="mt-2 truncate text-xs text-slate-500">
-                  {education || "Pendidikan S1"}
-                </p>
-              </div>
+            <div className="max-w-sm">
+              <StaffDirectoryCard
+                person={{
+                  name: name.trim() || "Nama Guru",
+                  role,
+                  image: image || fallbackPhoto,
+                  badge: status,
+                  code: code.trim(),
+                  alumni: educationEntries[0],
+                  experience: bioText,
+                }}
+                codeLabel={codeLabel}
+              />
             </div>
           </div>
 

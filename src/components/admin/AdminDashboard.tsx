@@ -29,7 +29,12 @@ import { useAdminTeachers } from "@/hooks/admin/useAdminTeachers";
 import { useAdminDashboardStats } from "@/hooks/admin/useAdminDashboardStats";
 import { validateAdminSession } from "@/lib/admin-auth";
 
-export default function AdminDashboard() {
+type AdminDashboardProps = {
+  teacherCodeLabel: string;
+  teacherFallbackPhoto: string;
+};
+
+export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto }: AdminDashboardProps) {
   const router = useRouter();
   const [isSessionChecked, setIsSessionChecked] = useState(false);
   const [section, setSection] = useState<AdminSection>("dashboard");
@@ -267,12 +272,16 @@ export default function AdminDashboard() {
       />
 
       {/* Admin Teacher Modal (Add / Edit) */}
-      <AdminTeacherModal
-        isOpen={isTeacherModalOpen}
-        onClose={() => setIsTeacherModalOpen(false)}
-        onSave={handleSaveTeacher}
-        initialData={editingTeacher}
-      />
+      {isTeacherModalOpen && (
+        <AdminTeacherModal
+          key={editingTeacher?.id ?? "new"}
+          onClose={() => setIsTeacherModalOpen(false)}
+          onSave={handleSaveTeacher}
+          initialData={editingTeacher}
+          codeLabel={teacherCodeLabel}
+          fallbackPhoto={teacherFallbackPhoto}
+        />
+      )}
 
       {/* Teacher Detail Modal (Profil Lengkap) */}
       <TeacherDetailModal
