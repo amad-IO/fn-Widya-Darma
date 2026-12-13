@@ -2,7 +2,7 @@ import type { AdminIconName } from "@/components/admin/AdminIcon";
 import { teachers } from "./school";
 
 export type AdminSection =
-  "dashboard" | "beranda" | "profil" | "guru" | "spmb" | "galeri" | "tanya-ai" | "kontak" | "kelas";
+  "dashboard" | "beranda" | "profil" | "guru" | "spmb" | "galeri" | "tanya-ai" | "kontak";
 export type PublicationCategory =
   "Berita" | "Jurnal" | "Karya" | "Prestasi" | "Ekstrakurikuler";
 export type PublicationStatus = "Terbit" | "Draf" | "Dalam tinjauan";
@@ -69,12 +69,6 @@ export const adminNavigation: {
     label: "Identitas & Kontak",
     icon: "globe",
     caption: "Kelola identitas sekolah, kontak, dan footer.",
-  },
-  {
-    id: "kelas",
-    label: "Kelas",
-    icon: "book",
-    caption: "Pengelolaan data kelas dan rombongan belajar.",
   },
 ];
 

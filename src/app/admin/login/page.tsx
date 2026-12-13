@@ -5,6 +5,7 @@ import Reveal from "@/components/shared/Reveal";
 import SchoolLogo from "@/components/shared/SchoolLogo";
 import { getSiteContent } from "@/lib/site-content-server";
 import { cmsMediaUrl, cmsValue } from "@/lib/site-content";
+import { photoDescription } from "@/lib/photo-description";
 
 export const metadata: Metadata = { title: "Login Admin" };
 
@@ -18,7 +19,7 @@ export default async function LoginPage() {
       {/* Background Image with Soft Blur & Rich Gradient Overlay */}
       <Image
         src={background}
-        alt={cmsValue(content, "admin.login.imageAlt", "Lingkungan SMA Widya Darma")}
+        alt={photoDescription(content, "admin.login.image", background, "/images/01.webp", "Lingkungan SMA Widya Darma")}
         unoptimized
         fill
         priority

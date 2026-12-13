@@ -3,6 +3,7 @@
 import type { ReactNode, RefObject } from "react";
 import type { AdminSection } from "@/lib/admin-preview";
 import { adminTheme } from "@/lib/admin-theme";
+import { cn } from "@/lib/utils";
 import SchoolLogo from "@/components/shared/SchoolLogo";
 import AdminIcon from "./AdminIcon";
 import AdminSidebar from "./AdminSidebar";
@@ -11,6 +12,7 @@ interface AdminLayoutProps {
   schoolName: string;
   schoolLogo: string;
   children: ReactNode;
+  fixedWorkspace?: boolean;
   section: AdminSection;
   galleryCount: number;
   teachersCount: number;
@@ -26,6 +28,7 @@ export default function AdminLayout({
   schoolName,
   schoolLogo,
   children,
+  fixedWorkspace = false,
   section,
   galleryCount,
   teachersCount,
@@ -37,7 +40,7 @@ export default function AdminLayout({
   onClearNotice,
 }: AdminLayoutProps) {
   return (
-    <div className={adminTheme.classNames.shell}>
+    <div className={cn(adminTheme.classNames.shell, fixedWorkspace && "lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden")}>
       <aside
         className={adminTheme.classNames.desktopSidebar}
         style={{ backgroundColor: adminTheme.colors.sidebar }}
@@ -68,8 +71,8 @@ export default function AdminLayout({
         />
       </dialog>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <main className={adminTheme.classNames.pageContent}>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <main className={cn(adminTheme.classNames.pageContent, fixedWorkspace && "lg:flex lg:min-h-0 lg:flex-col lg:gap-4 lg:space-y-0 lg:overflow-hidden")}>
           <button
             type="button"
             onClick={onOpenMobileMenu}
@@ -80,7 +83,7 @@ export default function AdminLayout({
           </button>
 
           {notice && (
-            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs font-semibold text-emerald-800 shadow-2xs animate-in fade-in">
+            <div className="flex shrink-0 items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs font-semibold text-emerald-800 shadow-2xs animate-in fade-in">
               <div className="flex items-center gap-2">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-200 text-[10px] text-emerald-800">
                   ✓
@@ -98,7 +101,7 @@ export default function AdminLayout({
             </div>
           )}
 
-          <div className="flex flex-col items-center justify-center pb-1 pt-2 text-center">
+          <div className="flex shrink-0 flex-col items-center justify-center pb-1 pt-2 text-center">
             <SchoolLogo size={56} src={schoolLogo} />
             <p className="mt-2 text-sm font-bold tracking-[0.18em] text-primary">
               {schoolName.toUpperCase()}

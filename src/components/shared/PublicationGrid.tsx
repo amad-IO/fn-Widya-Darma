@@ -326,7 +326,7 @@ export function PublicationMosaic({
               const fallback = (fillEmptySlots || (!suppliedSlots && !loading)) ? collageFallbackPhotos[itemIndex] : undefined;
               const image = override?.image || slot?.image || fallback?.src;
               const defaultAlt = `Foto dokumentasi sekolah ${position}`;
-              const alt = override ? override.alt || defaultAlt : slot?.caption || fallback?.alt || defaultAlt;
+              const alt = override ? override.alt.trim() || defaultAlt : slot?.caption?.trim() || fallback?.alt || defaultAlt;
               const hasPhotoAfter = slots.some(
                 (item) => positionFor(item) > position,
               ) || photoOverrides?.some((photo) => photo.slot > position && photo.image);

@@ -2,6 +2,7 @@ import { copy, gallery } from "@/lib/constants";
 import { collageSlotAspects, defaultCollageText } from "@/lib/collage-settings";
 import { leadership } from "@/lib/school";
 import { cmsLink, cmsMediaUrl, cmsValue, type CmsContent, type CmsField, type CmsGroup } from "@/lib/site-content";
+import { photoDescription, photoDescriptionKey } from "@/lib/photo-description";
 
 type TextDefinition = [key: string, label: string, value: string, type?: CmsField["type"]];
 
@@ -194,7 +195,7 @@ const publicationGroups: CmsGroup[] = [
       help: "Pilih hingga 14 foto. Kosongkan untuk memakai urutan foto galeri. Pilihan ini tidak mengubah sampul artikel.",
     },
     { key: "publikasi.collage.overrides", label: "Pengaturan foto per slot kolase", type: "json", defaultValue: collageOverrideDefaults,
-      help: "Isi slot 1–14. Jika foto kosong, slot tetap memakai foto galeri. Isi titik fokus seperti 50% 30%. Perubahan ini hanya berlaku untuk kolase." },
+      help: "Isi slot 1–14. Jika foto kosong, slot tetap memakai foto galeri. Perubahan ini hanya berlaku untuk kolase." },
   ] },
   { id: "publikasi-daftar", label: "Galeri Kegiatan · Daftar dan detail", fields: fields("publikasi", [
     ["list.all", "Label semua kategori", "Semua"],
@@ -353,6 +354,15 @@ export function publicText(content: CmsContent, key: string) {
 
 export function publicImage(value: string, fallback = "") {
   return cmsMediaUrl(value) || fallback;
+}
+
+export function publicPhotoAlt(content: CmsContent, sourceKey: string) {
+  const defaultSource = defaultValues.get(sourceKey);
+  const fallback = typeof defaultSource === "string" ? defaultSource : "";
+  const source = publicImage(publicText(content, sourceKey), fallback);
+  const key = photoDescriptionKey(sourceKey);
+  const defaultDescription = key ? defaultValues.get(key) : "";
+  return photoDescription(content, sourceKey, source, fallback, typeof defaultDescription === "string" ? defaultDescription : "");
 }
 
 export function publicPosition(value: string, fallback = "50% 50%") {

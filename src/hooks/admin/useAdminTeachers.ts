@@ -85,19 +85,6 @@ function teacherPayload(teacher: Teacher, imagePath: string | undefined, isUpdat
   };
 }
 
-async function uploadTeacherImage(imageFile: File) {
-  const formData = new FormData();
-  formData.set("folder", "teachers");
-  formData.set("image", imageFile);
-  const result = await adminApi<{ image_url?: string; path?: string }>("/upload", {
-    method: "POST",
-    body: formData,
-  });
-  const path = result.image_url || result.path;
-  if (!path) throw new Error("Server tidak mengembalikan alamat gambar.");
-  return path;
-}
-
 export function useAdminTeachers() {
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -121,9 +108,8 @@ export function useAdminTeachers() {
   }, [refreshTeachers]);
 
   const saveTeacher = useCallback(
-    async (teacher: Teacher, imageFile?: File) => {
+    async (teacher: Teacher, imagePath?: string) => {
       const isUpdate = !teacher.id.startsWith("guru-");
-      const imagePath = imageFile ? await uploadTeacherImage(imageFile) : undefined;
       const response = await adminApi<TeacherRecord>(
         isUpdate ? `/teachers/${teacher.id}` : "/teachers",
         {

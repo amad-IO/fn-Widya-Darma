@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Flower, Arrow } from "@/components/shared/Svg";
 import { getSiteContent } from "@/lib/site-content-server";
-import { publicImage, publicText } from "@/lib/site-content-public";
+import { publicImage, publicPhotoAlt, publicText } from "@/lib/site-content-public";
 
 export default async function NotFound() {
   const content = await getSiteContent();
@@ -14,7 +14,7 @@ export default async function NotFound() {
       id="main-content"
       className="hero-wash flex min-h-dvh flex-col items-center justify-center px-6 pb-28 pt-36 text-center"
     >
-      {illustration ? <Image src={illustration} alt={t("alt")} width={96} height={96} unoptimized className="mb-8 h-24 w-24 object-contain" /> : <Flower className="mb-8 h-24 w-24 text-primary" />}
+      {illustration ? <Image src={illustration} alt={publicPhotoAlt(content, "not-found.image")} width={96} height={96} unoptimized className="mb-8 h-24 w-24 object-contain" /> : <Flower className="mb-8 h-24 w-24 text-primary" />}
       <p className="text-xs tracking-widest text-primary">{t("label")}</p>
       <h1 className="mt-5 text-4xl font-medium tracking-tight sm:text-6xl">
         {t("title")}

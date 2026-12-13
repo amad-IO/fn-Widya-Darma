@@ -4,7 +4,7 @@ import PublicationGrid, {
 } from "@/components/shared/PublicationGrid";
 import { cmsLink } from "@/lib/site-content";
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
-import { getPublicationCollage, publicImage, publicPosition, publicText } from "@/lib/site-content-public";
+import { getPublicationCollage, publicImage, publicPhotoAlt, publicPosition, publicText } from "@/lib/site-content-public";
 
 export function generateMetadata() {
   return sitePageMetadata("publikasi", "Galeri Kegiatan");
@@ -18,7 +18,7 @@ export default async function PublicationsPage() {
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[#062f4d] px-5 pb-8 pt-32 text-white sm:px-8 sm:pb-10 lg:px-12 lg:pt-36">
         <Image
           src={publicImage(t("hero.image"), "/images/48.webp")}
-          alt={t("hero.alt")}
+          alt={publicPhotoAlt(content, "publikasi.hero.image")}
           fill
           priority
           unoptimized

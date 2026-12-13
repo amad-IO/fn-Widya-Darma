@@ -12,6 +12,7 @@ export default function GalleryGrid({ content = {} }: { content?: CmsContent }) 
     ...item,
     id: String(index),
     src: publicImage(item.image),
+    alt: item.alt.trim() || `Foto ${index + 1} dalam galeri SMA Widya Darma`,
   })).filter((item) => item.src);
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState<string | null>(null);

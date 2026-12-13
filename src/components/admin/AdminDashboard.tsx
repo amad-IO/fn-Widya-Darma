@@ -178,8 +178,8 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
     }
   };
 
-  const handleSaveTeacher = async (teacher: Teacher, imageFile?: File) => {
-    const savedTeacher = await saveTeacher(teacher, imageFile);
+  const handleSaveTeacher = async (teacher: Teacher, imagePath?: string) => {
+    const savedTeacher = await saveTeacher(teacher, imagePath);
     setNotice(
       editingTeacher
         ? `Data guru "${savedTeacher.name}" berhasil diperbarui.`
@@ -197,11 +197,13 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
 
   const areas = contentAreas[section];
   const hasDataView = section === "guru" || section === "galeri";
+  const isEditorVisible = Boolean(areas) && (!hasDataView || showPageEditor);
 
   return (
     <AdminLayout
       schoolName={schoolName}
       schoolLogo={schoolLogo}
+      fixedWorkspace={isEditorVisible}
       section={section}
       galleryCount={galleryActivities.length}
       teachersCount={teachers.length}
@@ -217,7 +219,7 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
       onClearNotice={clearNotice}
     >
       {hasDataView && (
-        <div role="group" aria-label="Tampilan pengelolaan" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Tampilan pengelolaan" className="flex shrink-0 flex-wrap gap-2">
           <button
             type="button"
             aria-pressed={!showPageEditor}
@@ -282,14 +284,9 @@ export default function AdminDashboard({ schoolName, schoolLogo }: { schoolName:
           onDelete={handleDeleteTeacher}
           onViewDetail={(t) => setViewingTeacher(t)}
         />
-      ) : section === "kelas" ? (
-        <section className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-xs">
-          <h2 className="text-lg font-bold text-slate-900">Kelas</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Menu pengelolaan kelas akan tersedia di sini.</p>
-        </section>
       ) : null}
       {areas && (
-        <div hidden={hasDataView && !showPageEditor}>
+        <div hidden={!isEditorVisible} className="lg:min-h-0 lg:flex-1">
           <AdminSiteContent
             areaIds={areas}
             choices={contentChoices}

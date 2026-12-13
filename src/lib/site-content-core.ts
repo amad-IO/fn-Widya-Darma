@@ -1,6 +1,7 @@
 import { copy } from "@/lib/constants";
 import { leadership, schoolContact } from "@/lib/school";
 import { cmsLink, cmsMediaUrl, cmsValue, type CmsContent, type CmsField, type CmsGroup } from "@/lib/site-content";
+import { photoDescription } from "@/lib/photo-description";
 
 type FieldType = CmsField["type"];
 
@@ -106,6 +107,16 @@ const contactLabels = [
   field("contact.labelWhatsApp", "Label nomor WhatsApp", "WhatsApp"),
 ];
 
+const defaultHomeHeroHeading = {
+  line1: "Lorem ipsum dolor sit",
+  line2: "amet,",
+  accent: "consectetur.",
+};
+const defaultHomeHeroDescription = [
+  "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+  "Sed do eiusmod tempor incididunt ut labore et dolore.",
+];
+
 export const coreContentGroups: CmsGroup[] = [
   {
     id: "school-identity",
@@ -129,11 +140,9 @@ export const coreContentGroups: CmsGroup[] = [
     id: "home-hero",
     label: "Beranda — pembuka",
     fields: [
-      field("home.hero.line1", "Judul baris pertama", "Lorem ipsum dolor sit", "text", "Target 4–6 kata."),
-      field("home.hero.line2", "Judul baris kedua", "amet,", "text", "Target 1–3 kata."),
-      field("home.hero.accent", "Frasa biru", "consectetur.", "text", "Target 1–2 kata."),
-      field("home.hero.description1", "Deskripsi baris pertama", "Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-      field("home.hero.description2", "Deskripsi baris kedua", "Sed do eiusmod tempor incididunt ut labore et dolore."),
+      field("home.hero.title", "Judul utama", `${defaultHomeHeroHeading.line1}\n${defaultHomeHeroHeading.line2} ${defaultHomeHeroHeading.accent}`, "textarea"),
+      field("home.hero.highlight", "Frasa sorotan", defaultHomeHeroHeading.accent),
+      field("home.hero.description", "Deskripsi pembuka", defaultHomeHeroDescription.join("\n"), "textarea", "Tekan Enter untuk pindah baris di desktop."),
       ...imageFields("home.hero.photo", "Foto latar beranda", "/images/14.webp"),
     ],
   },
@@ -317,6 +326,25 @@ export function coreText(content: CmsContent, key: string) {
   return cmsValue(content, key, typeof fallback === "string" ? fallback : "");
 }
 
+export function getHomeHeroHeading(content: CmsContent) {
+  const line1 = cmsValue(content, "home.hero.line1", defaultHomeHeroHeading.line1);
+  const line2 = cmsValue(content, "home.hero.line2", defaultHomeHeroHeading.line2);
+  const accent = cmsValue(content, "home.hero.accent", defaultHomeHeroHeading.accent);
+  const previousTitle = [line1, [line2, accent].filter(Boolean).join(" ")].filter(Boolean).join("\n");
+  return {
+    title: cmsValue(content, "home.hero.title", previousTitle),
+    highlight: cmsValue(content, "home.hero.highlight", accent),
+  };
+}
+
+export function getHomeHeroDescription(content: CmsContent) {
+  const previousDescription = defaultHomeHeroDescription
+    .map((line, index) => cmsValue(content, `home.hero.description${index + 1}`, line))
+    .filter(Boolean)
+    .join("\n");
+  return cmsValue(content, "home.hero.description", previousDescription);
+}
+
 export function coreNumber(content: CmsContent, key: string) {
   const fallback = defaults.get(key);
   return cmsValue(content, key, typeof fallback === "number" ? fallback : 0);
@@ -338,9 +366,12 @@ export function coreLink(content: CmsContent, key: string) {
 
 export function coreImage(content: CmsContent, key: string) {
   const position = coreText(content, `${key}.position`);
+  const sourceKey = `${key}.src`;
+  const fallback = String(defaults.get(sourceKey) ?? "");
+  const src = coreMediaPath(content, sourceKey) || fallback;
   return {
-    src: coreMediaPath(content, `${key}.src`) || String(defaults.get(`${key}.src`) ?? ""),
-    alt: coreText(content, `${key}.alt`),
+    src,
+    alt: photoDescription(content, sourceKey, src, fallback, String(defaults.get(`${key}.alt`) ?? "")),
     position: /^\d{1,3}% \d{1,3}%$/.test(position) ? position : String(defaults.get(`${key}.position`) ?? "50% 50%"),
   };
 }
