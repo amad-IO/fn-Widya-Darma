@@ -7,8 +7,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Reveal from "@/components/shared/Reveal";
 import { Globe, Sparkle } from "@/components/shared/Svg";
+import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import { questionSchema, type QuestionValues } from "@/lib/chat";
 import { cmsLink, type CmsContent } from "@/lib/site-content";
+import { siteContact } from "@/lib/site-content-core";
 import { chatShortcuts, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +19,8 @@ type HistoryMessage = { message_id: number; sender: string; message: string; rep
 type ChatSession = { token: string; expires_at: string };
 
 const sessionKey = "widya-school-chat-session-v2";
+const contactQuestion = /\b(?:wa|whats[ .-]?app|kontak|narahubung|telepon|telp|hubungi|nomor (?:hp|panitia|sekolah))\b/i;
+const contactSuggestion = /\b(?:hubungi|menghubungi|kontak)\s+(?:langsung\s+)?(?:pihak\s+)?(?:sekolah|panitia|kami)\b|\b(?:via|melalui|lewat)\s+(?:wa|whats[ .-]?app)\b/i;
 
 function storeSession(token: string | null) {
   try {
@@ -54,6 +58,7 @@ function toExchanges(messages: HistoryMessage[]) {
 
 export default function SchoolChat({ content }: { content: CmsContent }) {
   const t = (key: string) => publicText(content, `chat.${key}`);
+  const contact = siteContact(content);
   const shortcuts = publicList(content, "chat.shortcuts", chatShortcuts)
     .flatMap(({ href, label }) => cmsLink(href) ? [{ href: cmsLink(href), label }] : []);
   const [questions, setQuestions] = useState<Exchange[]>([]);
@@ -300,6 +305,20 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                               ? <strong key={index} className="font-semibold text-ink">{part}</strong>
                               : part)}
                         </p>
+                        {!item.pending && (contactQuestion.test(item.text) || contactSuggestion.test(item.reply ?? "")) && (
+                          <aside aria-label="Kontak resmi sekolah"
+                            className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
+                            <div className="min-w-0 text-sm">
+                              <p className="font-semibold text-slate-900">WhatsApp sekolah</p>
+                              <p className="mt-0.5 text-slate-600">{contact.whatsappDisplay}</p>
+                            </div>
+                            <WhatsAppButton
+                              href={contact.whatsappUrl}
+                              label="Buka WhatsApp"
+                              className="h-10 max-w-full gap-2 bg-emerald-700 px-3 text-xs hover:bg-emerald-800 hover:shadow-none"
+                            />
+                          </aside>
+                        )}
                         {!item.pending && !item.reply && (
                           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-primary">
                             {shortcuts.map(({ href, label }, index) => (
