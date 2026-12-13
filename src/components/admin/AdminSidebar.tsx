@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { adminNavigation, type AdminSection } from "@/lib/admin-preview";
 import AdminIcon from "./AdminIcon";
 import { logoutAdmin } from "@/lib/admin-auth";
@@ -23,12 +23,21 @@ export default function AdminSidebar({
   onClose: () => void;
 }) {
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
-  const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   async function confirmLogout() {
-    await logoutAdmin();
-    onClose();
-    router.replace("/admin/login");
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logoutAdmin();
+    } catch {
+      // logoutAdmin clears the local session even when the server is unreachable.
+    } finally {
+      setIsLoggingOut(false);
+      setIsLogoutOpen(false);
+      onClose();
+      window.location.replace("/admin/login");
+    }
   }
 
   return (
@@ -114,37 +123,15 @@ export default function AdminSidebar({
       </div>
 
       {isLogoutOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="logout-dialog-title"
-            className="w-full max-w-sm rounded-2xl bg-white p-6 text-slate-800 shadow-2xl"
-          >
-            <h2 id="logout-dialog-title" className="text-base font-bold">
-              Keluar dari Admin?
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
-              Anda yakin ingin logout dari halaman administrasi?
-            </p>
-            <div className="mt-6 flex justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setIsLogoutOpen(false)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-              >
-                Tidak
-              </button>
-              <button
-                type="button"
-                onClick={confirmLogout}
-                className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-dark"
-              >
-                Ya, Logout
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          title="Keluar dari Admin?"
+          description="Anda yakin ingin logout dari halaman administrasi?"
+          cancelLabel="Tidak"
+          confirmLabel={isLoggingOut ? "Sedang keluar…" : "Ya, Logout"}
+          pending={isLoggingOut}
+          onCancel={() => setIsLogoutOpen(false)}
+          onConfirm={confirmLogout}
+        />
       )}
     </aside>
   );

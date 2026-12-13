@@ -388,11 +388,11 @@ export default async function SpmbPage() {
 
           <div className="mt-2 max-w-xl">
             <h2 className="school-heading">{Object.hasOwn(content, "spmb.workflow.steps") && !Object.hasOwn(content, "spmb.workflow.title") ? "Langkah pendaftaran" : t("workflow.title")}</h2>
-            <p className="body-copy mt-4">{t("workflow.intro")}</p>
+            <p className="body-copy mt-4">{steps.length ? t("workflow.intro") : "Hubungi panitia untuk informasi alur pendaftaran."}</p>
           </div>
 
           {/* Steps grid */}
-          <div className="mt-12 grid gap-x-8 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
+          {steps.length > 0 && <div className="mt-12 grid gap-x-8 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
             {steps.map((step, idx) => {
               const number = String(idx + 1).padStart(2, "0");
               return <Reveal key={`${idx}-${step.title}`}>
@@ -418,7 +418,7 @@ export default async function SpmbPage() {
                 </div>
               </Reveal>;
             })}
-          </div>
+          </div>}
 
           {/* Info box */}
           <Reveal className="mt-8 flex flex-col gap-4 rounded-2xl border border-blue-100 bg-blue-50/60 p-6 sm:flex-row sm:items-center sm:gap-6">

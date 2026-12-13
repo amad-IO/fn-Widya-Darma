@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, CalendarDays, FileText, ListChecks, Settings2 } from "lucide-react";
+import { ArrowUpRight, CalendarDays, FileText, ListChecks, Plus, Settings2, Trash2 } from "lucide-react";
 import { SpmbInfo, SpmbStep, SpmbWave } from "@/types/spmb";
 import { readLocalSpmbDraft, readSpmbInfo, spmbEntries } from "@/lib/spmb-data";
 import { adminApi } from "@/lib/admin-api";
 import { cmsMediaUrl, type CmsContent } from "@/lib/site-content";
 import { cn } from "@/lib/utils";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
 
 interface AdminSpmbSectionProps {
@@ -52,6 +53,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const [wavePendingDeletion, setWavePendingDeletion] = useState<string | null>(null);
   const [requirementPendingDeletion, setRequirementPendingDeletion] =
     useState<number | null>(null);
+  const [stepPendingDeletion, setStepPendingDeletion] = useState<SpmbStep | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [pendingCrop, setPendingCrop] = useState(false);
 
@@ -80,9 +82,10 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const entries = Object.fromEntries(Object.entries(spmbEntries(data)).filter(([key, value]) =>
     JSON.stringify(value) !== JSON.stringify(savedEntries[key])));
   const dirty = Object.keys(entries).length > 0;
+  const missingStepTitle = data.steps.some((step) => !step.title.trim());
 
   async function handleSave() {
-    if (!baseline || busy || !dirty || pendingCrop) return;
+    if (!baseline || busy || !dirty || pendingCrop || missingStepTitle) return;
     setIsSaved(false);
     setError("");
     if (!/^\d{4}\/\d{4}$/.test(data.academicYear.trim())) {
@@ -207,15 +210,32 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     setRequirementPendingDeletion(null);
   };
 
-  const handleUpdateStep = (
-    index: number,
-    field: keyof SpmbStep,
-    value: string | number,
-  ) => {
-    const steps = [...data.steps];
-    steps[index] = { ...steps[index], [field]: value };
-    setData({ ...data, steps });
-  };
+  function addStep() {
+    setData((current) => ({
+      ...current,
+      steps: [...current.steps, {
+        step: (current.steps.at(-1)?.step ?? 0) + 1,
+        title: "",
+        description: "",
+      }],
+    }));
+  }
+
+  function updateStep(stepId: number, field: "title" | "description", value: string) {
+    setData((current) => ({
+      ...current,
+      steps: current.steps.map((step) => step.step === stepId ? { ...step, [field]: value } : step),
+    }));
+  }
+
+  function deleteStep() {
+    if (!stepPendingDeletion) return;
+    setData((current) => ({
+      ...current,
+      steps: current.steps.filter((step) => step.step !== stepPendingDeletion.step),
+    }));
+    setStepPendingDeletion(null);
+  }
 
   const editingWave =
     editingWaveIndex === null ? null : data.waves[editingWaveIndex];
@@ -490,44 +510,46 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
             </section>
 
             <section>
-              <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-base font-semibold text-slate-900">
-                  Alur pendaftaran
-                </h3>
-                <p className="mt-1 text-sm text-slate-500">
-                  Urutan yang ditampilkan kepada calon siswa.
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <h3 className="text-base font-semibold text-slate-900">Alur pendaftaran</h3>
+                <button type="button" onClick={addStep}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-blue-200 px-3 text-sm font-semibold text-primary transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  <Plus aria-hidden="true" size={16} /> Tambah langkah
+                </button>
               </div>
+              {data.steps.length === 0 && (
+                <p className="mt-4 text-sm text-slate-500">Belum ada langkah pendaftaran.</p>
+              )}
               <ol className="mt-3 divide-y divide-slate-100">
                 {data.steps.map((step, index) => (
                   <li key={step.step} className="flex gap-3 py-3.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#31529a] text-xs font-semibold text-white">
-                      {step.step}
+                    <span className="mt-2 flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-primary">
+                      {index + 1}
                     </span>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 space-y-2">
                       <input
                         type="text"
                         value={step.title}
-                        onChange={(event) =>
-                          handleUpdateStep(index, "title", event.target.value)
-                        }
+                        onChange={(event) => updateStep(step.step, "title", event.target.value)}
+                        aria-label={`Judul langkah ${index + 1}`}
+                        aria-required="true"
                         placeholder="Judul tahapan"
-                        className="w-full border-0 bg-transparent p-0 text-sm font-semibold text-slate-800 outline-none focus:ring-0"
+                        className={cn(fieldClass, "font-semibold")}
                       />
                       <textarea
                         rows={2}
                         value={step.description}
-                        onChange={(event) =>
-                          handleUpdateStep(
-                            index,
-                            "description",
-                            event.target.value,
-                          )
-                        }
+                        onChange={(event) => updateStep(step.step, "description", event.target.value)}
+                        aria-label={`Deskripsi langkah ${index + 1}`}
                         placeholder="Keterangan tahapan"
-                        className="mt-1 w-full resize-none border-0 bg-transparent p-0 text-sm leading-6 text-slate-500 outline-none focus:ring-0"
+                        className={cn(fieldClass, "resize-y leading-6")}
                       />
                     </div>
+                    <button type="button" aria-label={`Hapus langkah ${index + 1}`}
+                      onClick={() => setStepPendingDeletion(step)}
+                      className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600">
+                      <Trash2 aria-hidden="true" size={16} />
+                    </button>
                   </li>
                 ))}
               </ol>
@@ -626,10 +648,11 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
         <div className="min-w-0 text-sm">
           {error ? <p role="alert" className="text-red-700">{error}</p> :
             pendingCrop ? <p className="text-slate-600">Terapkan potongan foto sebelum menyimpan.</p> :
+              missingStepTitle ? <p className="text-slate-600">Isi judul setiap langkah sebelum menyimpan.</p> :
               isSaved && !dirty ? <p role="status" className="text-emerald-700">Perubahan tersimpan</p> :
                 dirty ? <p className="text-slate-600">Ada perubahan yang belum disimpan.</p> : null}
         </div>
-        <button type="button" disabled={busy || !dirty || pendingCrop} onClick={() => void handleSave()}
+        <button type="button" disabled={busy || !dirty || pendingCrop || missingStepTitle} onClick={() => void handleSave()}
           className="ml-auto min-h-11 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition enabled:hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
           {saving ? "Menyimpan…" : "Simpan perubahan"}
         </button>
@@ -804,69 +827,35 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       )}
 
       {wavePendingDeletion && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm">
-          <button
-            type="button"
-            aria-label="Tutup konfirmasi hapus gelombang"
-            onClick={() => setWavePendingDeletion(null)}
-            className="absolute inset-0 cursor-default"
-          />
-          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
-            <h3 className="text-base font-bold text-slate-900">Hapus gelombang?</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
-              Anda yakin ingin menghapus gelombang pendaftaran ini?
-            </p>
-            <div className="mt-6 flex justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setWavePendingDeletion(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={confirmDeleteWave}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          title="Hapus gelombang?"
+          description="Anda yakin ingin menghapus gelombang pendaftaran ini?"
+          confirmLabel="Ya, Hapus"
+          onCancel={() => setWavePendingDeletion(null)}
+          onConfirm={confirmDeleteWave}
+        />
       )}
 
       {requirementPendingDeletion !== null && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm">
-          <button
-            type="button"
-            aria-label="Tutup konfirmasi hapus persyaratan"
-            onClick={() => setRequirementPendingDeletion(null)}
-            className="absolute inset-0 cursor-default"
-          />
-          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
-            <h3 className="text-base font-bold text-slate-900">Hapus persyaratan?</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
-              Anda yakin ingin menghapus persyaratan ini?
-            </p>
-            <div className="mt-6 flex justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setRequirementPendingDeletion(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={confirmDeleteReq}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          title="Hapus persyaratan?"
+          description="Anda yakin ingin menghapus persyaratan ini?"
+          confirmLabel="Ya, Hapus"
+          onCancel={() => setRequirementPendingDeletion(null)}
+          onConfirm={confirmDeleteReq}
+        />
+      )}
+
+      {stepPendingDeletion && (
+        <ConfirmDialog
+          title="Hapus langkah pendaftaran?"
+          description={stepPendingDeletion.title.trim()
+            ? `Hapus langkah “${stepPendingDeletion.title.trim()}” dari alur pendaftaran?`
+            : "Hapus langkah tanpa judul dari alur pendaftaran?"}
+          confirmLabel="Ya, Hapus"
+          onCancel={() => setStepPendingDeletion(null)}
+          onConfirm={deleteStep}
+        />
       )}
     </section>
   );
