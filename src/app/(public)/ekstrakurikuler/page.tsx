@@ -30,7 +30,7 @@ export default async function EkstrakurikulerPage() {
                 <div className="relative aspect-[1.4]">
                   <Image
                     src={publicImage(item.image, "/images/48.webp")}
-                    alt={item.alt || item.title}
+                    alt={item.alt.trim() || (item.title.trim() ? `Foto kegiatan ${item.title.trim()}` : "Foto kegiatan ekstrakurikuler SMA Widya Darma")}
                     fill
                     unoptimized
                     style={{ objectPosition: publicPosition(item.position) }}

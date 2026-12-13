@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import Reveal from "@/components/shared/Reveal";
 import { cmsValue, type CmsContent } from "@/lib/site-content";
 import { coreImage, coreTemplate, coreText, coreUnoptimized } from "@/lib/site-content-core";
@@ -22,10 +23,11 @@ function emphasizedTitle(title: string, emphasis: string) {
   );
 }
 
-export function ShowcaseCard({ id, content, priority = false }: {
+export function ShowcaseCard({ id, content, priority = false, photoAction }: {
   id: string;
   content: CmsContent;
   priority?: boolean;
+  photoAction?: ReactNode;
 }) {
   const key = `home.cards.${id}`;
   const values: Record<string, string | number> = id === "spmb" ? {
@@ -52,6 +54,7 @@ export function ShowcaseCard({ id, content, priority = false }: {
           className="object-cover image-zoom"
           priority={priority}
         />
+        {photoAction}
       </div>
       <div className="relative px-1.5 pt-2.5 pb-1.5">
         <p className="mb-1 text-[8px] font-medium uppercase tracking-wider text-muted">

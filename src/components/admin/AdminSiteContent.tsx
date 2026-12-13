@@ -1,16 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Pencil } from "lucide-react";
-import { useEffect, useId, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { ShowcaseCard } from "@/components/sections/ShowcaseSection";
+import HeroHeadingText from "@/components/shared/HeroHeadingText";
 import AdminSaveActions from "./AdminSaveActions";
+import AdminPhotoField, { type PhotoFrame } from "./AdminPhotoField";
 import { adminApi } from "@/lib/admin-api";
 import { updateAdminLocation } from "@/lib/admin-location";
 import { uploadPhoto } from "@/lib/gallery-api";
-import { cmsMediaUrl, type CmsContent, type CmsField, type CmsValue } from "@/lib/site-content";
+import { cmsMediaUrl, type CmsContent, type CmsField, type CmsGroup, type CmsValue } from "@/lib/site-content";
 import { siteContentGroups } from "@/lib/site-content-registry";
+import { getHomeHeroDescription, getHomeHeroHeading } from "@/lib/site-content-core";
+import { collageSlotAspects } from "@/lib/collage-settings";
+import { photoDescriptionKey } from "@/lib/photo-description";
 import type { SpmbInfo } from "@/types/spmb";
 
 const inputClass = "mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900";
@@ -67,6 +71,52 @@ const editorGroups = siteContentGroups.flatMap((group) =>
   group === homeCardGroups[0] ? [homeCardsGroup] : homeCardGroups.includes(group) ? [] : [group],
 );
 
+type CardMove = {
+  cardId: string;
+  from: string | null;
+  to: string | null;
+  origin?: { x: number; y: number };
+  animations: Animation[];
+};
+
+function HomeCardPreview({ card, content, active, editorId, disabled, hidden, onEdit }: {
+  card: CmsGroup;
+  content: CmsContent;
+  active: boolean;
+  editorId: string;
+  disabled: boolean;
+  hidden: boolean;
+  onEdit: () => void;
+}) {
+  return (
+    <div
+      data-home-card={card.id}
+      className={"group/card-preview mx-auto w-full max-w-56 transition-opacity duration-150 motion-reduce:transition-none " + (hidden ? "opacity-0" : "opacity-100")}
+    >
+      <ShowcaseCard
+        id={card.id.slice("home-card-".length)}
+        content={content}
+        photoAction={
+          <button
+            type="button"
+            disabled={disabled}
+            aria-label={"Edit " + labelForSection(card.id, card.label)}
+            aria-expanded={active}
+            aria-controls={active ? editorId + "-card" : undefined}
+            onClick={onEdit}
+            className={"group/card-edit absolute inset-0 grid cursor-pointer place-items-center rounded-xl group-hover/card-preview:bg-slate-950/20 focus-visible:bg-slate-950/20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary " + (active ? "ring-2 ring-inset ring-primary" : "")}
+          >
+            <span className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-primary shadow-sm group-hover/card-preview:opacity-100 group-focus-visible/card-edit:opacity-100 [@media(hover:hover)]:opacity-0">
+              <Pencil aria-hidden="true" size={16} />
+              Edit
+            </span>
+          </button>
+        }
+      />
+    </div>
+  );
+}
+
 function labelForSection(id: string, label: string) {
   if (sectionLabels[id]) return sectionLabels[id];
   if (id.startsWith("spmb-") || id.startsWith("publikasi-") || id.startsWith("halaman-")) {
@@ -118,14 +168,38 @@ function propertyLabel(name: string) {
     .replace(/^./, (first) => first.toUpperCase());
 }
 
-function MediaField({ value, onChange, file, label }: {
-  value: string;
-  onChange: (value: string) => void;
-  file?: boolean;
-  label?: string;
-}) {
+const photoFrames: Partial<Record<string, PhotoFrame>> = {
+  "home.hero.photo.src": [16, 9],
+  "home.intro.photo.src": [4, 3],
+  "school.principal.photo.src": [4, 5],
+  "profile.hero.photo.src": [16, 9],
+  "teachers.hero.photo.src": [16, 9],
+  "teachers.fallbackPhoto": [4, 4.2],
+  "spmb.hero.inlineImage": [38, 17],
+  "spmb.hero.ticketImage": [4, 3],
+  "spmb.fees.image": [4, 3],
+  "publikasi.hero.image": [16, 9],
+  "chat.hero.image": [16, 9],
+  "admin.login.image": [16, 9],
+  "struktur-organisasi.deputies": [4, 5],
+  "ekstrakurikuler.activities": [7, 5],
+};
+
+function frameForPhoto(key: string): PhotoFrame | undefined {
+  if (/^home\.cards\.[^.]+\.photo\.src$/.test(key)) return [3, 4];
+  if (/^profile\.(vision|mission)\.photo[123]\.src$/.test(key)) return key.endsWith("2.src") ? [52, 92] : [11, 20];
+  if (/^seo\..+\.image$/.test(key)) return [1200, 630];
+  return photoFrames[key];
+}
+
+function imagePosition(value: CmsValue | undefined) {
+  return typeof value === "string" && /^\d{1,3}% \d{1,3}%$/.test(value) ? value : "50% 50%";
+}
+
+function DocumentField({ value, label, onChange }: { value: string; label?: string; onChange: (value: string) => void }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const preview = cmsMediaUrl(value);
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0];
@@ -134,14 +208,10 @@ function MediaField({ value, onChange, file, label }: {
     setUploading(true);
     setError("");
     try {
-      if (file) {
-        const body = new FormData();
-        body.append("file", selected);
-        const response = await adminApi<{ path: string }>("/documents", { method: "POST", body });
-        onChange(response.path);
-      } else {
-        onChange(await uploadPhoto(selected, "site-content"));
-      }
+      const body = new FormData();
+      body.append("file", selected);
+      const response = await adminApi<{ path: string }>("/documents", { method: "POST", body });
+      onChange(response.path);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Unggah gagal.");
     } finally {
@@ -149,40 +219,50 @@ function MediaField({ value, onChange, file, label }: {
     }
   }
 
-  const preview = cmsMediaUrl(value);
   return (
-    <div className="mt-2 flex flex-wrap items-start gap-3">
-      {preview && !file && (
-        <Image src={preview} alt="Pratinjau aset" width={192} height={112} unoptimized className="h-28 w-auto max-w-full rounded-lg border border-slate-200 object-contain" />
-      )}
-      <div className="min-w-0 flex-1 space-y-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-primary focus-within:ring-2 focus-within:ring-primary/30">
-            {uploading ? "Mengunggah…" : file ? "Unggah PDF" : preview ? "Ganti gambar" : "Unggah gambar"}
-            <input type="file" accept={file ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,image/gif"} onChange={upload} disabled={uploading} className="sr-only" />
-          </label>
-          {preview && file && <a href={preview} target="_blank" rel="noreferrer" className="text-sm text-primary underline">Buka dokumen</a>}
-        </div>
-        <details>
-          <summary className="w-fit cursor-pointer text-xs font-medium text-slate-600">Gunakan tautan</summary>
-          <input aria-label={label ? `Tautan ${label}` : "Tautan aset"} value={value} onChange={(event) => onChange(event.target.value)} className={inputClass} placeholder={file ? "Alamat PDF" : "Alamat gambar"} />
-        </details>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    <div className="mt-2 space-y-2">
+      <div className="flex items-center gap-3">
+        <label className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-primary focus-within:ring-2 focus-within:ring-primary/30">
+          {uploading ? "Mengunggah…" : "Unggah PDF"}
+          <input type="file" accept="application/pdf,.pdf" onChange={upload} disabled={uploading} className="sr-only" />
+        </label>
+        {preview && <a href={preview} target="_blank" rel="noreferrer">Buka dokumen</a>}
       </div>
+      <AssetLink value={value} label={label} onChange={onChange} pdf />
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     </div>
   );
 }
 
-function ValueInput({ value, template, onChange, type, label, choices }: {
+function AssetLink({ value, onChange, label, pdf }: { value: string; onChange: (value: string) => void; label?: string; pdf?: boolean }) {
+  return (
+    <details>
+      <summary className="w-fit cursor-pointer text-xs text-slate-600">Gunakan tautan</summary>
+      <input aria-label={label ? "Tautan " + label : "Tautan aset"} value={value} onChange={(event) => onChange(event.target.value)} className={inputClass} placeholder={pdf ? "Alamat PDF" : "Alamat gambar"} />
+    </details>
+  );
+}
+
+function ValueInput({ value, template, onChange, type, label, choices, photoFrame, photoPosition, onPhotoApply, onPhotoBusyChange }: {
   value: CmsValue;
   template: CmsValue;
   onChange: (value: CmsValue) => void;
   type?: CmsField["type"];
   label?: string;
   choices?: ContentChoice[];
+  photoFrame?: PhotoFrame;
+  photoPosition?: string;
+  onPhotoApply?: (path: string) => void;
+  onPhotoBusyChange?: (busy: boolean) => void;
 }) {
   if (type === "file" || type === "image") {
-    return <MediaField file={type === "file"} value={typeof value === "string" ? value : ""} onChange={onChange} label={label} />;
+    const asset = typeof value === "string" ? value : "";
+    if (type === "file") return <DocumentField value={asset} onChange={onChange} label={label} />;
+    return (
+      <AdminPhotoField src={cmsMediaUrl(asset)} onApply={onPhotoApply ?? onChange} frame={photoFrame} position={photoPosition} onBusyChange={onPhotoBusyChange}>
+        <AssetLink value={asset} onChange={onChange} label={label} />
+      </AdminPhotoField>
+    );
   }
 
   if (Array.isArray(value)) {
@@ -216,7 +296,7 @@ function ValueInput({ value, template, onChange, type, label, choices }: {
                 {choices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
               </select>
             ) : (
-              <ValueInput value={item} template={sample ?? item} label={`Entri ${index + 1}`} onChange={(newItem) => onChange(value.map((entry, position) => position === index ? newItem : entry))} />
+              <ValueInput value={item} template={sample ?? item} label={`Entri ${index + 1}`} photoFrame={photoFrame} onPhotoBusyChange={onPhotoBusyChange} onChange={(newItem) => onChange(value.map((entry, position) => position === index ? newItem : entry))} />
             )}
           </div>
         ))}
@@ -228,14 +308,28 @@ function ValueInput({ value, template, onChange, type, label, choices }: {
   if (value && typeof value === "object") {
     const schema = template && typeof template === "object" && !Array.isArray(template) ? template : value;
     const entries = { ...schema, ...value };
+    const imageKey = Object.keys(entries).find((key) => typeof entries[key] === "string" && /^(?:image|photo|src|iconImage|imageUrl)$/i.test(key));
+    const slotAspect = collageSlotAspects[Number(entries.slot) - 1];
+    const frame: PhotoFrame | undefined = slotAspect ? [slotAspect * 10, 10] : photoFrame;
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        {Object.entries(entries).map(([key, entry]) => (
+        {Object.entries(entries).filter(([key]) => !imageKey || (key !== "position" && key !== "alt")).map(([key, entry]) => (
           <div key={key}>
             <div className="text-xs font-medium text-slate-600">{propertyLabel(key)}</div>
             <ValueInput value={entry} template={schema[key] ?? entry} label={propertyLabel(key)}
               type={typeof entry === "string" && /^(?:image|photo|src|iconImage|imageUrl)$/i.test(key) ? "image" : undefined}
-              onChange={(newValue) => onChange({ ...entries, [key]: newValue })} />
+              photoFrame={frame}
+              onPhotoBusyChange={onPhotoBusyChange}
+              photoPosition={key === imageKey && "position" in entries ? imagePosition(entries.position) : undefined}
+              onPhotoApply={key === imageKey ? (path) => onChange({
+                ...entries, [key]: path,
+                ...("position" in entries && { position: "50% 50%" }),
+                ...("alt" in entries && { alt: "" }),
+              }) : undefined}
+              onChange={(newValue) => onChange({
+                ...entries, [key]: newValue,
+                ...(key === imageKey && "alt" in entries && { alt: "" }),
+              })} />
           </div>
         ))}
       </div>
@@ -273,13 +367,21 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
   const defaultGroup = area?.id === "profile" ? area.groups.find((item) => item.id === "school-profile") : area?.groups[0];
   const group = area?.groups.find((item) => item.id === selected) ?? defaultGroup;
   const isHomeCards = group === homeCardsGroup;
-  const formGroup = isHomeCards
+  const activeHomeCard = isHomeCards
     ? homeCardGroups.find((item) => item.id === editingCard)
-    : group;
+    : undefined;
+  const formGroup = isHomeCards ? activeHomeCard : group;
+  const automaticDescriptions = new Set(formGroup?.fields
+    .filter((field) => field.type === "image")
+    .map((field) => photoDescriptionKey(field.key)));
   const previewRoute = group ? routeForGroup(group.id, area?.id) : "/";
   const [saved, setSaved] = useState<CmsContent | null>(null);
   const [pending, setPending] = useState<CmsContent>({});
   const [saving, setSaving] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [cardMove, setCardMove] = useState<CardMove | null>(null);
+  const cardMoveRef = useRef<CardMove | null>(null);
+  const cardWorkspace = useRef<HTMLDivElement>(null);
   const [refresh, setRefresh] = useState(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -288,6 +390,9 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
   const [previewRevision, setPreviewRevision] = useState(0);
   const pendingCount = Object.keys(pending).length;
   const cardContent = isHomeCards ? { ...saved, ...pending } : null;
+  const heroHeading = formGroup?.id === "home-hero"
+    ? getHomeHeroHeading({ ...saved, ...pending })
+    : null;
 
   useEffect(() => {
     const refreshContent = () => setRefresh((current) => current + 1);
@@ -308,7 +413,92 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
     return () => { active = false; };
   }, [refresh, canImportAdmission]);
 
+  useLayoutEffect(() => {
+    const move = cardMoveRef.current;
+    if (!move) return;
+
+    function finish() {
+      if (cardMoveRef.current !== move) return;
+      move?.animations.forEach((animation) => animation.cancel());
+      cardMoveRef.current = null;
+      setCardMove(null);
+    }
+
+    if (!isHomeCards || (editingCard !== move.from && (editingCard !== move.to || !move.origin))) {
+      finish();
+      return;
+    }
+    if (!move.origin || editingCard !== move.to) return;
+
+    const card = Array.from(cardWorkspace.current?.querySelectorAll<HTMLElement>("[data-home-card]") ?? [])
+      .find((item) => item.dataset.homeCard === move.cardId);
+    if (!card) {
+      finish();
+      return;
+    }
+
+    const target = card.getBoundingClientRect();
+    const dx = move.origin.x - target.x;
+    const dy = move.origin.y - target.y;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+      finish();
+      return;
+    }
+
+    const slide = card.animate(
+      [{ transform: "translate(" + dx + "px, " + dy + "px)" }, { transform: "translate(0, 0)" }],
+      { duration: 210, easing: "cubic-bezier(0.22, 0.65, 0.35, 1)", fill: "both" },
+    );
+    move.animations.push(slide);
+    void slide.finished.then(finish, finish);
+  }, [editingCard, isHomeCards]);
+
+  async function changeEditingCard(nextCard: string | null) {
+    if (cardMoveRef.current || photoBusy) return;
+    const workspace = cardWorkspace.current;
+    const cardId = editingCard ?? nextCard;
+    if (!workspace || !cardId || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      updateAdminLocation({ kartu: nextCard });
+      return;
+    }
+
+    const cards = Array.from(workspace.querySelectorAll<HTMLElement>("[data-home-card]"));
+    const selectedIndex = cards.findIndex((card) => card.dataset.homeCard === cardId);
+    const selectedCard = cards[selectedIndex];
+    if (!selectedCard) {
+      updateAdminLocation({ kartu: nextCard });
+      return;
+    }
+
+    const move: CardMove = { cardId, from: editingCard, to: nextCard, animations: [] };
+    cardMoveRef.current = move;
+    setCardMove(move);
+    const form = workspace.querySelector("fieldset");
+    if (nextCard) {
+      cards.forEach((card, index) => {
+        if (card === selectedCard) return;
+        const direction = index < selectedIndex ? -1 : 1;
+        move.animations.push(card.animate([
+          { opacity: 1, transform: "none" },
+          { opacity: 0, transform: "translate(" + direction * 64 + "px, 36px) rotate(" + direction * 8 + "deg) scale(0.94)" },
+        ], { duration: 165, easing: "ease-out", fill: "forwards" }));
+      });
+    } else if (form) {
+      move.animations.push(form.animate([
+        { opacity: getComputedStyle(form).opacity, transform: getComputedStyle(form).transform },
+        { opacity: 0, transform: "translateX(16px)" },
+      ], { duration: 120, easing: "ease-out", fill: "forwards" }));
+    }
+    await Promise.allSettled(move.animations.map((animation) => animation.finished));
+    if (cardMoveRef.current !== move || !selectedCard.isConnected) return;
+
+    const { x, y } = selectedCard.getBoundingClientRect();
+    move.origin = { x, y };
+    updateAdminLocation({ kartu: nextCard });
+  }
+
   async function save() {
+    if (photoBusy || saving) return;
     setSaving(true);
     setError("");
     setMessage("");
@@ -377,6 +567,7 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
       } else if (typeof brochure === "string" && brochure) {
         draft["spmb.documents.brochure"] = brochure;
       }
+      if ("spmb.documents.brochure" in draft) draft["spmb.documents.brochureAlt"] = null;
       const registeredKeys = new Set(areas.flatMap((area) => area.groups.flatMap((group) => group.fields.map((field) => field.key))));
       setPending((current) => ({
         ...Object.fromEntries(Object.entries(draft).filter(([key]) => registeredKeys.has(key))),
@@ -391,18 +582,18 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
   }
 
   return (
-    <section className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <section className="space-y-4 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:gap-4 lg:space-y-0">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold text-slate-900">Editor konten website</h2>
         {saved && group && (
           <a href={previewRoute} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary hover:underline">Buka halaman ↗</a>
         )}
       </header>
-      <div className="space-y-4">
+      <div className="space-y-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-4 lg:space-y-0">
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         {message && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
         {saved && localAdmission && (
-          <button type="button" disabled={saving} className={moveButton} onClick={() => void importAdmission()}>Salin draf SPMB dari browser ini</button>
+          <button type="button" disabled={saving || photoBusy} className={moveButton} onClick={() => void importAdmission()}>Salin draf SPMB dari browser ini</button>
         )}
         {!saved ? (
           error
@@ -411,7 +602,7 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
         ) : area && group && (
           <>
             {areas.length > 1 && (
-              <nav aria-label="Halaman website" className="flex flex-wrap gap-2 border-b border-slate-200 pb-4">
+              <nav aria-label="Halaman website" className="flex shrink-0 flex-wrap gap-2 border-b border-slate-200 pb-4">
                 {areas.map((item) => (
                   <button
                     key={item.id}
@@ -428,9 +619,9 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
                 ))}
               </nav>
             )}
-            <div className="grid items-start gap-5 lg:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)]">
-              <aside className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-2 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col">
-                <nav aria-label={`Bagian ${area.label}`} className="lg:overflow-y-auto">
+            <div className="grid items-start gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
+              <aside className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-2 lg:flex lg:max-h-full lg:flex-col lg:self-start">
+                <nav aria-label={`Bagian ${area.label}`} className="lg:min-h-0 lg:overflow-y-auto">
                   <h3 className="px-2 py-1 text-xs font-semibold text-slate-600">Bagian {area.label}</h3>
                   <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
                     {area.groups.map((item) => {
@@ -442,6 +633,7 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
                           type="button"
                           aria-current={active ? "true" : undefined}
                           aria-controls={editorId}
+                          disabled={photoBusy}
                           onClick={() => {
                             if (group.id !== item.id) updateAdminLocation({ bagian: item.id, kartu: null });
                           }}
@@ -457,6 +649,7 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
                 <AdminSaveActions
                   pendingCount={pendingCount}
                   isSaving={saving}
+                  disabled={photoBusy}
                   onSave={() => void save()}
                   onDiscard={() => {
                     setPending({});
@@ -464,79 +657,169 @@ export default function AdminSiteContent({ areaIds, choices, canImportAdmission 
                   }}
                 />
               </aside>
-              <div id={editorId} className="min-w-0">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-slate-900">{labelForSection(group.id, group.label)}</h3>
+              <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col">
+                <header className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2 lg:pr-2">
+                  <h3 id={`${editorId}-section-title`} className="text-base font-bold text-slate-900">{labelForSection(group.id, group.label)}</h3>
+                  {activeHomeCard && (
+                    <button type="button" disabled={photoBusy || !!cardMove} onClick={() => void changeEditingCard(null)} className={moveButton}>
+                      Kembali ke tiga kartu
+                    </button>
+                  )}
                   {!isHomeCards && (
                     <button type="button" aria-pressed={preview !== null} onClick={() => setPreview(preview ? null : "desktop")} className={moveButton}>
                       {preview ? "Tutup pratinjau" : "Pratinjau hasil simpan"}
                     </button>
                   )}
-                </div>
-                {preview && !isHomeCards && (
-                  <div className="mb-4 rounded-xl border border-slate-200 bg-slate-100 p-2">
-                    <div aria-label="Ukuran pratinjau" className="mb-2 flex gap-2">
-                      <button type="button" aria-pressed={preview === "desktop"} onClick={() => setPreview("desktop")} className={`${moveButton} bg-white aria-pressed:border-primary aria-pressed:text-primary`}>Lebar penuh</button>
-                      <button type="button" aria-pressed={preview === "mobile"} onClick={() => setPreview("mobile")} className={`${moveButton} bg-white aria-pressed:border-primary aria-pressed:text-primary`}>Ponsel</button>
+                </header>
+                <div
+                  key={group.id}
+                  ref={isHomeCards ? cardWorkspace : undefined}
+                  id={editorId}
+                  role="region"
+                  aria-labelledby={`${editorId}-section-title`}
+                  tabIndex={0}
+                  className={`relative min-w-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-2 lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden ${activeHomeCard ? "grid content-start items-start gap-4 overflow-x-clip pb-2 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]" : ""}`}
+                >
+                  {preview && !isHomeCards && (
+                    <div className="mb-4 rounded-xl border border-slate-200 bg-slate-100 p-2">
+                      <div aria-label="Ukuran pratinjau" className="mb-2 flex gap-2">
+                        <button type="button" aria-pressed={preview === "desktop"} onClick={() => setPreview("desktop")} className={`${moveButton} bg-white aria-pressed:border-primary aria-pressed:text-primary`}>Lebar penuh</button>
+                        <button type="button" aria-pressed={preview === "mobile"} onClick={() => setPreview("mobile")} className={`${moveButton} bg-white aria-pressed:border-primary aria-pressed:text-primary`}>Ponsel</button>
+                      </div>
+                      <iframe
+                        key={previewRevision}
+                        title="Pratinjau konten yang tersimpan"
+                        src={previewRoute}
+                        className={`mx-auto block h-[520px] w-full rounded-lg border border-slate-200 bg-white ${preview === "mobile" ? "max-w-[390px]" : ""}`}
+                      />
                     </div>
-                    <iframe
-                      key={previewRevision}
-                      title="Pratinjau konten yang tersimpan"
-                      src={previewRoute}
-                      className={`mx-auto block h-[520px] w-full rounded-lg border border-slate-200 bg-white ${preview === "mobile" ? "max-w-[390px]" : ""}`}
-                    />
-                  </div>
-                )}
-                {cardContent && (
-                  <div role="group" aria-label="Pratinjau tiga kartu Beranda" className="mb-4 grid auto-cols-[min(75%,14rem)] grid-flow-col items-start gap-4 overflow-x-auto pb-2 sm:auto-cols-auto sm:grid-cols-3">
-                    {homeCardGroups.map((card) => {
-                      const label = labelForSection(card.id, card.label);
-                      const active = editingCard === card.id;
-                      return (
-                        <div key={card.id} className="relative mx-auto w-full max-w-56">
-                          <ShowcaseCard id={card.id.slice("home-card-".length)} content={cardContent} />
-                          <button
-                            type="button"
-                            aria-label={`Edit ${label}`}
-                            aria-expanded={active}
-                            aria-controls={active ? `${editorId}-card` : undefined}
-                            onClick={() => updateAdminLocation({ kartu: active ? null : card.id })}
-                            className={`group/card-edit absolute inset-0 grid cursor-pointer place-items-center rounded-3xl hover:bg-slate-950/25 focus-visible:bg-slate-950/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${active ? "ring-2 ring-inset ring-primary" : ""}`}
-                          >
-                            <span className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-primary shadow-sm group-hover/card-edit:opacity-100 group-focus-visible/card-edit:opacity-100 [@media(hover:hover)]:opacity-0">
-                              <Pencil aria-hidden="true" size={16} />
-                              Edit
-                            </span>
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                {formGroup && (
-                  <fieldset id={isHomeCards ? `${editorId}-card` : undefined} aria-label={labelForSection(formGroup.id, formGroup.label)} disabled={saving} className="space-y-3">
-                    {isHomeCards && <legend className="mb-2 text-sm font-bold text-slate-900">{labelForSection(formGroup.id, formGroup.label)}</legend>}
-                    {formGroup.fields.map((field) => {
-                      const value = (field.key in pending ? pending[field.key] : saved[field.key]) ?? field.defaultValue;
-                      return (
-                        <div key={field.key} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <p className="text-sm font-semibold">{field.label}</p>
-                            <button type="button" className="shrink-0 text-xs text-primary underline" onClick={() => update(field.key, null)}>Pakai bawaan</button>
+                  )}
+                  {cardContent && (
+                    <div
+                      role="group"
+                      aria-label={activeHomeCard ? "Pratinjau kartu yang sedang diedit" : "Pratinjau tiga kartu Beranda"}
+                      className={activeHomeCard ? "relative z-10 min-w-0 sm:sticky sm:top-0" : "relative mb-4 grid auto-cols-[min(75%,14rem)] grid-flow-col items-start gap-4 overflow-x-auto pb-2 sm:auto-cols-auto sm:grid-cols-3"}
+                    >
+                      {homeCardGroups.filter((card) => !activeHomeCard || activeHomeCard === card).map((card) => (
+                        <HomeCardPreview
+                          key={card.id}
+                          card={card}
+                          content={cardContent}
+                          active={activeHomeCard === card}
+                          editorId={editorId}
+                          disabled={photoBusy || !!cardMove}
+                          hidden={cardMove?.to === null && card.id !== cardMove.cardId}
+                          onEdit={() => void changeEditingCard(activeHomeCard === card ? null : card.id)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                  {formGroup && !cardMove?.to && (
+                    <fieldset
+                      key={formGroup.id}
+                      id={isHomeCards ? `${editorId}-card` : undefined}
+                      aria-label={labelForSection(formGroup.id, formGroup.label)}
+                      disabled={saving || photoBusy}
+                      className={"min-w-0 space-y-3 " + (isHomeCards ? "motion-safe:animate-[admin-card-editor-in_210ms_ease-out_both]" : "")}
+                    >
+                      {isHomeCards && <legend className="mb-2 text-sm font-bold text-slate-900">{labelForSection(formGroup.id, formGroup.label)}</legend>}
+                      {heroHeading && (
+                        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+                          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                            <div className="min-w-0">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <label htmlFor={`${editorId}-hero-title`} className="text-sm font-semibold">Judul utama</label>
+                                <button
+                                  type="button"
+                                  className="shrink-0 text-xs text-primary underline"
+                                  onClick={() => {
+                                    const defaults = getHomeHeroHeading({});
+                                    update("home.hero.title", defaults.title);
+                                    update("home.hero.highlight", defaults.highlight);
+                                  }}
+                                >
+                                  Pakai bawaan
+                                </button>
+                              </div>
+                              <textarea
+                                id={`${editorId}-hero-title`}
+                                aria-describedby={`${editorId}-hero-title-help`}
+                                rows={2}
+                                value={heroHeading.title}
+                                onChange={(event) => update("home.hero.title", event.target.value)}
+                                className={`${inputClass} block`}
+                              />
+                              <p id={`${editorId}-hero-title-help`} className="mt-1 text-xs text-slate-600">Tekan Enter untuk pindah baris di desktop.</p>
+                            </div>
+                            <div className="min-w-0">
+                              <label htmlFor={`${editorId}-hero-highlight`} className="block text-sm font-semibold">Frasa biru dalam kotak kaca</label>
+                              <input
+                                id={`${editorId}-hero-highlight`}
+                                aria-describedby={`${editorId}-hero-highlight-help`}
+                                value={heroHeading.highlight}
+                                onChange={(event) => update("home.hero.highlight", event.target.value)}
+                                placeholder="Salin frasa dari judul"
+                                className={inputClass}
+                              />
+                              <p id={`${editorId}-hero-highlight-help`} className="mt-1 text-xs text-slate-600">
+                                {heroHeading.highlight.trim() && !heroHeading.title.includes(heroHeading.highlight.trim())
+                                  ? "Frasa ini belum ada di judul. Salin kata yang ingin disorot."
+                                  : "Kosongkan isian jika judul tidak memerlukan sorotan."}
+                              </p>
+                            </div>
                           </div>
-                          {field.help && <p className="my-1 text-xs text-slate-600">{field.help}</p>}
-                          <ValueInput key={field.key} value={value} template={field.defaultValue} label={field.label} type={field.type} choices={choices?.[field.key]} onChange={(next) => update(field.key, next)} />
-                          {typeof value === "string" && (field.type === "text" || field.type === "textarea") && (
-                            <p className="mt-1 text-xs text-slate-500">{value.trim() ? value.trim().split(/\s+/).length : 0} kata, {value.length} karakter</p>
-                          )}
+                          <div className="rounded-lg bg-linear-to-br from-blue-100 to-white p-4 text-center">
+                            <p className="mb-2 text-xs font-medium text-slate-600">Pratinjau judul</p>
+                            <p className="text-xl font-bold leading-tight tracking-tight text-ink sm:text-3xl">
+                              <HeroHeadingText {...heroHeading} />
+                            </p>
+                          </div>
                         </div>
-                      );
-                    })}
-                  </fieldset>
-                )}
+                      )}
+                      {formGroup.fields.filter(({ key }) => key !== "home.hero.title" && key !== "home.hero.highlight"
+                        && !automaticDescriptions.has(key)
+                        && !(key.endsWith(".position") && formGroup.fields.some((candidate) => candidate.type === "image" && candidate.key.replace(/\.(src|image)$/, ".position") === key))).map((field) => {
+                        const isHeroDescription = field.key === "home.hero.description";
+                        const value = isHeroDescription
+                          ? getHomeHeroDescription({ ...saved, ...pending })
+                          : (field.key in pending ? pending[field.key] : saved[field.key]) ?? field.defaultValue;
+                        const positionKey = field.key.replace(/\.(src|image)$/, ".position");
+                        const positionField = field.type === "image" && formGroup.fields.find((candidate) => candidate.key === positionKey && candidate.key !== field.key);
+                        const photoPosition = positionField
+                          ? imagePosition((positionKey in pending ? pending[positionKey] : saved[positionKey]) ?? positionField.defaultValue)
+                          : undefined;
+                        const descriptionKey = field.type === "image" ? photoDescriptionKey(field.key) : undefined;
+                        const hasDescription = descriptionKey && formGroup.fields.some((candidate) => candidate.key === descriptionKey);
+                        function changeValue(next: CmsValue) {
+                          update(field.key, next);
+                          if (descriptionKey && hasDescription) update(descriptionKey, null);
+                        }
+                        return (
+                          <div key={field.key} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-sm font-semibold">{field.label}</p>
+                              <button type="button" className="shrink-0 text-xs text-primary underline" onClick={() => {
+                                changeValue(isHeroDescription ? field.defaultValue : null);
+                                if (positionField) update(positionKey, null);
+                              }}>Pakai bawaan</button>
+                            </div>
+                            {field.help && <p className="my-1 text-xs text-slate-600">{field.help}</p>}
+                            <ValueInput key={field.key} value={value} template={field.defaultValue} label={field.label} type={field.type} choices={choices?.[field.key]} onChange={changeValue}
+                              photoFrame={frameForPhoto(field.key)} photoPosition={photoPosition}
+                              onPhotoBusyChange={setPhotoBusy}
+                              onPhotoApply={positionField ? (path) => { changeValue(path); update(positionKey, "50% 50%"); } : undefined} />
+                            {typeof value === "string" && (field.type === "text" || field.type === "textarea") && (
+                              <p className="mt-1 text-xs text-slate-500">{value.trim() ? value.trim().split(/\s+/).length : 0} kata, {value.length} karakter</p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </fieldset>
+                  )}
+                  {area.id === "chat" && <div className="mt-4">{knowledgeBase}</div>}
+                </div>
               </div>
             </div>
-            {area.id === "chat" && knowledgeBase}
           </>
         )}
       </div>

@@ -1,6 +1,7 @@
 type AdminSaveActionsProps = {
   pendingCount: number;
   isSaving: boolean;
+  disabled?: boolean;
   onSave: () => void;
   onDiscard: () => void;
 };
@@ -8,6 +9,7 @@ type AdminSaveActionsProps = {
 export default function AdminSaveActions({
   pendingCount,
   isSaving,
+  disabled,
   onSave,
   onDiscard,
 }: AdminSaveActionsProps) {
@@ -20,7 +22,7 @@ export default function AdminSaveActions({
       </p>
       <button
         type="button"
-        disabled={isSaving || !hasChanges}
+        disabled={disabled || isSaving || !hasChanges}
         onClick={onSave}
         className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
       >
@@ -29,7 +31,7 @@ export default function AdminSaveActions({
       {hasChanges && (
         <button
           type="button"
-          disabled={isSaving}
+          disabled={disabled || isSaving}
           onClick={onDiscard}
           className="rounded-lg px-2 py-2 text-sm text-slate-600 hover:bg-slate-100"
         >

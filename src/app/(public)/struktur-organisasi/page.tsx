@@ -45,7 +45,7 @@ export default async function OrganizationPage() {
                 >
                   <StaffCard
                     person={{ ...person, id: String(index), image: publicImage(person.image, "/images/staff-placeholder.svg") }}
-                    photoAlt={person.alt || person.name}
+                    photoAlt={person.alt.trim() || (person.name.trim() ? `Foto ${person.name.trim()}` : "Foto wakil kepala sekolah SMA Widya Darma")}
                     photoPosition={publicPosition(person.position)}
                   />
                 </div>

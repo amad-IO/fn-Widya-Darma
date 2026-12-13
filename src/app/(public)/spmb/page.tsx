@@ -6,7 +6,7 @@ import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import { cmsLink, cmsMediaUrl } from "@/lib/site-content";
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 import { siteContact } from "@/lib/site-content-core";
-import { admissionDefaults, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
+import { admissionDefaults, publicImage, publicList, publicPhotoAlt, publicPosition, publicText } from "@/lib/site-content-public";
 export function generateMetadata() {
   return sitePageMetadata("spmb", "SPMB");
 }
@@ -139,7 +139,7 @@ export default async function SpmbPage() {
               <div className="relative min-h-[280px] flex-1 sm:min-h-[340px] lg:min-h-[400px]">
                 <Image
                   src={image("hero.ticketImage", "/images/33.webp")}
-                  alt={t("hero.ticketAlt")}
+                  alt={publicPhotoAlt(content, "spmb.hero.ticketImage")}
                   unoptimized
                   style={{ objectPosition: publicPosition(t("hero.ticketPosition")) }}
                   fill
@@ -359,7 +359,7 @@ export default async function SpmbPage() {
               </a>}
               {brochureUrl && (
                 <a href={brochureUrl} className="mt-4 block">
-                  <Image src={brochureUrl} alt={t("documents.brochureAlt")} width={320} height={200} unoptimized className="h-auto w-full rounded-xl" />
+                  <Image src={brochureUrl} alt={publicPhotoAlt(content, "spmb.documents.brochure")} width={320} height={200} unoptimized className="h-auto w-full rounded-xl" />
                 </a>
               )}
             </Reveal>
@@ -443,7 +443,7 @@ export default async function SpmbPage() {
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                 <Image
                   src={image("fees.image", "/images/32.webp")}
-                  alt={t("fees.alt")}
+                  alt={publicPhotoAlt(content, "spmb.fees.image")}
                   unoptimized
                   style={{ objectPosition: publicPosition(t("fees.position")) }}
                   fill

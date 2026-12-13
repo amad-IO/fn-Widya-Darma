@@ -35,7 +35,7 @@ export async function sitePageMetadata(page: string, title: string): Promise<Met
       openGraph: {
         title: `${heading} - ${suffix}`,
         ...(description && { description }),
-        ...(image && { images: [image] }),
+        ...(image && { images: [{ url: image, alt: `Gambar untuk halaman ${heading}` }] }),
       },
     } : {}),
   };

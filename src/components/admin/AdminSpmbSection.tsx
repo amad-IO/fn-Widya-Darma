@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { SpmbInfo, SpmbStep, SpmbWave } from "@/types/spmb";
 import { getStoredSpmbInfo, saveStoredSpmbInfo } from "@/lib/spmb-data";
 import { cn } from "@/lib/utils";
+import { mediaUrl } from "@/lib/gallery-api";
+import AdminPhotoField from "./AdminPhotoField";
 
 interface AdminSpmbSectionProps {
   onNotify?: (message: string) => void;
@@ -31,7 +33,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const [wavePendingDeletion, setWavePendingDeletion] = useState<string | null>(null);
   const [requirementPendingDeletion, setRequirementPendingDeletion] =
     useState<number | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   useEffect(() => {
     setData(getStoredSpmbInfo());
@@ -53,27 +55,18 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     setTimeout(() => setIsSaved(false), 3000);
   };
 
-  const handleBrochureUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Ukuran file maksimal 5MB");
-      return;
-    }
+  const brochureSrc = mediaUrl(data.brochureUrl || "/images/spmb-brochure.jpg");
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const updated: SpmbInfo = {
-        ...data,
-        brochureUrl: reader.result as string,
-        brochureFileName: file.name,
-        brochureUploadedAt: new Date().toISOString().split("T")[0],
-      };
-      setData(updated);
-      saveStoredSpmbInfo(updated);
-      onNotify?.(`Brosur SPMB "${file.name}" berhasil diunggah.`);
+  const applyBrochure = (path: string) => {
+    const updated = {
+      ...data,
+      brochureUrl: path,
+      brochureFileName: "Brosur-SPMB-Widya-Darma.webp",
+      brochureUploadedAt: new Date().toISOString().split("T")[0],
     };
-    reader.readAsDataURL(file);
+    setData(updated);
+    saveStoredSpmbInfo(updated);
+    onNotify?.("Brosur SPMB berhasil diunggah.");
   };
 
   const handleResetBrochure = () => {
@@ -482,7 +475,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                 className="group relative block aspect-[3/4] w-full overflow-hidden rounded-xl bg-slate-100"
               >
                 <Image
-                  src={data.brochureUrl || "/images/spmb-brochure.jpg"}
+                  src={brochureSrc}
                   alt="Brosur Resmi SPMB"
                   fill
                   sizes="224px"
@@ -522,26 +515,10 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                 <p className="text-sm font-medium text-slate-700">
                   Ganti brosur
                 </p>
-                <p className="mt-1 text-sm text-slate-500">
-                  Gunakan JPG, PNG, atau WebP dengan ukuran maksimal 5 MB.
-                </p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png, image/jpeg, image/webp"
-                  onChange={handleBrochureUpload}
-                  className="hidden"
-                />
+                <AdminPhotoField src={brochureSrc} onApply={applyBrochure} onBusyChange={setPhotoBusy} />
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="rounded-lg bg-[#31529a] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#26437f]"
-                  >
-                    Pilih file
-                  </button>
                   <a
-                    href={data.brochureUrl || "/images/spmb-brochure.jpg"}
+                    href={brochureSrc}
                     download={
                       data.brochureFileName || "Brosur-SPMB-Widya-Darma.jpg"
                     }
@@ -553,6 +530,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                   </a>
                   <button
                     type="button"
+                    disabled={photoBusy}
                     onClick={handleResetBrochure}
                     className="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
                   >
@@ -736,7 +714,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
             <div className="flex min-h-0 flex-1 justify-center overflow-auto bg-slate-50 p-5">
               <div className="relative aspect-[3/4] w-full max-w-md overflow-hidden rounded-lg bg-white shadow-sm">
                 <Image
-                  src={data.brochureUrl || "/images/spmb-brochure.jpg"}
+                  src={brochureSrc}
                   alt="Brosur Resmi SPMB"
                   fill
                   sizes="600px"

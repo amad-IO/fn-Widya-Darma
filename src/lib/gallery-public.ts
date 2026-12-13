@@ -7,9 +7,9 @@ import {
 } from "@/lib/school";
 
 export function newsToPublication(record: NewsRecord): Publication {
-  const photos = (record.galleries || []).map((photo) => ({
+  const photos = (record.galleries || []).map((photo, index) => ({
     src: mediaUrl(photo.image_url),
-    alt: photo.caption || record.title,
+    alt: photo.caption?.trim() || `Foto ${index + 1} dari ${record.title}`,
   }));
   return {
     slug: record.slug,
