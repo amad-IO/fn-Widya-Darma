@@ -13,7 +13,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { publicationCategories, type PublicationCategory } from "@/lib/school";
+import { galleryCategories, journalCategoryLabel, normalizeGalleryCategory, type GalleryCategory } from "@/lib/gallery-categories";
 import { gallery } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { CmsContent } from "@/lib/site-content";
@@ -37,8 +37,10 @@ export default function PublicationGrid({
   searchable?: boolean;
 }) {
   const t = (key: string) => publicText(content, `publikasi.${key}`);
-  const categoryLabel = (name: string) => t(`category.${name.replaceAll(" ", "_")}`) || name;
-  const [category, setCategory] = useState<PublicationCategory | "Semua">(
+  const categoryLabel = (name: string) => normalizeGalleryCategory(name) === "Jurnal Karya"
+    ? journalCategoryLabel
+    : t(`category.${name.replaceAll(" ", "_")}`) || name;
+  const [category, setCategory] = useState<GalleryCategory | "Semua">(
     "Semua",
   );
   const [query, setQuery] = useState("");
@@ -46,7 +48,7 @@ export default function PublicationGrid({
   const { items, loading, error, reload } = usePublicGallery();
   const search = query.trim().toLocaleLowerCase("id");
   const matching = items.filter((item) =>
-    (category === "Semua" || item.category === category) &&
+    (category === "Semua" || normalizeGalleryCategory(item.category) === category) &&
     (!search || [item.title, item.excerpt].some((text) => text.toLocaleLowerCase("id").includes(search))),
   );
   const featured = featuredSlugs?.flatMap((slug) => matching.filter((item) => item.slug === slug)) ?? [];
@@ -62,12 +64,12 @@ export default function PublicationGrid({
           aria-label="Filter kategori publikasi"
           className="mb-8 flex flex-wrap gap-2"
         >
-          {["Semua", ...publicationCategories].map((item) => (
+          {(["Semua", ...galleryCategories] as const).map((item) => (
             <button
               key={item}
               type="button"
               aria-pressed={category === item}
-              onClick={() => setCategory(item as typeof category)}
+              onClick={() => setCategory(item)}
               className={cn(
                 "rounded-full border px-4 py-2 text-xs font-medium transition duration-300",
                 category === item
@@ -415,11 +417,11 @@ export function PublicationMosaic({
                         className="absolute inset-0"
                       />
                     )}
-                    {onEditPhoto && image && (slot || override) && (
+                    {onEditPhoto && image && (
                       <button
                         type="button"
                         onClick={() => onEditPhoto({
-                          ...slot,
+                          ...(override ? undefined : slot),
                           id: itemIndex,
                           aspect: collageSlotAspects[itemIndex],
                           image,

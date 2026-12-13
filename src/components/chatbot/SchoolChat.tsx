@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Reveal from "@/components/shared/Reveal";
@@ -13,35 +13,43 @@ import { chatShortcuts, publicImage, publicList, publicPosition, publicText } fr
 import { cn } from "@/lib/utils";
 
 type Exchange = { id: string; text: string; reply?: string; pending?: boolean };
-type HistoryMessage = { message_id: number; sender: string; message: string };
+type HistoryMessage = { message_id: number; sender: string; message: string; reply_to_message_id: number | null };
+type ChatSession = { token: string; expires_at: string };
 
-const visitorKey = "widya-school-chat-visitor";
+const sessionKey = "widya-school-chat-session-v2";
 
-function chatVisitor() {
-  const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+function storeSession(token: string | null) {
   try {
-    const saved = localStorage.getItem(visitorKey);
-    if (saved && /^[a-f0-9]{48}$/.test(saved)) return saved;
-    localStorage.setItem(visitorKey, token);
+    if (token) sessionStorage.setItem(sessionKey, token);
+    else sessionStorage.removeItem(sessionKey);
   } catch {
-    // Private browsing settings may prevent access to storage.
+    // The current page can still chat when storage is unavailable.
   }
-  return token;
+}
+
+async function claimTabToken(token: string, signal: AbortSignal): Promise<boolean> {
+  if (!navigator.locks || !crypto.subtle || signal.aborted) return false;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)).catch(() => null);
+  if (!digest || signal.aborted) return false;
+  const lockName = sessionKey + ":" + Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return new Promise((resolve) => {
+    void navigator.locks.request(lockName, { ifAvailable: true }, (lock) => {
+      if (!lock || signal.aborted) {
+        resolve(false);
+        return;
+      }
+      resolve(true);
+      return new Promise<void>((release) => signal.addEventListener("abort", () => release(), { once: true }));
+    }).catch(() => resolve(false));
+  });
 }
 
 function toExchanges(messages: HistoryMessage[]) {
-  const exchanges: Exchange[] = [];
-  for (const message of messages) {
-    if (message.sender === "user") {
-      exchanges.push({ id: String(message.message_id), text: message.message });
-    } else if (message.sender === "bot") {
-      const last = exchanges.at(-1);
-      if (last) last.reply = message.message;
-    }
-  }
-  return exchanges;
+  const replies = new Map(messages.filter((message) => message.sender === "bot")
+    .map((message) => [message.reply_to_message_id, message.message]));
+  return messages.filter((message) => message.sender === "user").map((message) => ({
+    id: String(message.message_id), text: message.message, reply: replies.get(message.message_id),
+  }));
 }
 
 export default function SchoolChat({ content }: { content: CmsContent }) {
@@ -50,7 +58,11 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
     .flatMap(({ href, label }) => cmsLink(href) ? [{ href: cmsLink(href), label }] : []);
   const [questions, setQuestions] = useState<Exchange[]>([]);
   const [ready, setReady] = useState(false);
-  const visitor = useRef("");
+  const [session, setSession] = useState<ChatSession | null>(null);
+  const [sessionNotice, setSessionNotice] = useState("");
+  const [closing, setClosing] = useState(false);
+  const sessionRef = useRef<ChatSession | null>(null);
+  const tabLifetime = useRef<AbortController | null>(null);
   const conversation = useRef<HTMLDivElement>(null);
   const {
     register,
@@ -65,24 +77,63 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
     reValidateMode: "onChange",
   });
 
+  const updateSession = useCallback((next: ChatSession | null) => {
+    sessionRef.current = next;
+    setSession(next);
+  }, []);
+
+  const finishSession = useCallback((notice: string) => {
+    updateSession(null);
+    storeSession(null);
+    setQuestions([]);
+    reset();
+    setSessionNotice(notice);
+  }, [reset, updateSession]);
+
   useEffect(() => {
     const controller = new AbortController();
-    visitor.current = chatVisitor();
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]);
-    void fetch(`/api/chat/history/${encodeURIComponent(visitor.current)}`, { signal, cache: "no-store" })
-      .then(async (response) => {
+    tabLifetime.current = controller;
+    async function restore() {
+      try {
+        const token = sessionStorage.getItem(sessionKey);
+        if (!token || !/^[a-f0-9]{64}$/.test(token)) return;
+        if (!await claimTabToken(token, controller.signal)) {
+          if (!controller.signal.aborted) storeSession(null);
+          return;
+        }
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]);
+        const response = await fetch("/api/chat/history", {
+          headers: { Authorization: "Bearer " + token }, signal, cache: "no-store",
+        });
+        if (controller.signal.aborted) return;
+        if (response.status === 410) {
+          finishSession("Sesi sebelumnya telah berakhir. Kamu bisa mulai percakapan baru.");
+          return;
+        }
         if (!response.ok) return;
-        const result = await response.json() as { data?: { messages?: HistoryMessage[] } };
-        if (!controller.signal.aborted && Array.isArray(result.data?.messages)) {
+        const result = await response.json() as { data?: { messages?: HistoryMessage[]; expires_at?: string } };
+        if (!controller.signal.aborted && result.data?.expires_at && Array.isArray(result.data.messages)) {
+          updateSession({ token, expires_at: result.data.expires_at });
           setQuestions(toExchanges(result.data.messages));
         }
-      })
-      .catch(() => {})
-      .finally(() => {
+      } catch {
+        // Restoring history is optional when storage or the backend is unavailable.
+      } finally {
         if (!controller.signal.aborted) setReady(true);
-      });
+      }
+    }
+    void restore();
     return () => controller.abort();
-  }, []);
+  }, [finishSession, updateSession]);
+
+  useEffect(() => {
+    if (!session || isSubmitting) return;
+    const remaining = Date.parse(session.expires_at) - Date.now();
+    const timeout = window.setTimeout(() => {
+      if (sessionRef.current === session) finishSession("Sesi berakhir karena tidak ada pesan baru selama 30 menit.");
+    }, Math.max(0, remaining));
+    return () => window.clearTimeout(timeout);
+  }, [session, isSubmitting, finishSession]);
 
   useEffect(() => {
     if (conversation.current)
@@ -90,20 +141,42 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
   }, [questions]);
 
   async function submit(values: QuestionValues) {
-    if (!ready || isSubmitting) return;
+    if (!ready || isSubmitting || closing) return;
+    setSessionNotice("");
     const id = crypto.getRandomValues(new Uint32Array(4)).join("-");
     setQuestions((previous) => [...previous, { id, text: values.question, pending: true }]);
     reset();
     let reply: string | undefined;
     try {
+      let current = sessionRef.current;
+      if (!current || Date.parse(current.expires_at) <= Date.now()) {
+        const start = await fetch("/api/chat/session", { method: "POST", signal: AbortSignal.timeout(5000) });
+        if (!start.ok) throw new Error("Sesi gagal dimulai.");
+        const { data } = await start.json() as { data: ChatSession };
+        const signal = tabLifetime.current?.signal;
+        if (!signal || signal.aborted) return;
+        if (await claimTabToken(data.token, signal)) storeSession(data.token);
+        if (signal.aborted) return;
+        current = data;
+        updateSession(data);
+        setQuestions((items) => items.filter((item) => item.id === id));
+      }
       const response = await fetch("/api/chat/send", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ visitor_token: visitor.current, message: values.question }),
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + current.token },
+        body: JSON.stringify({ message: values.question }),
         signal: AbortSignal.timeout(30_000),
       });
-      const result = await response.json() as { data?: { bot_response?: unknown } };
-      if (response.ok && typeof result.data?.bot_response === "string") reply = result.data.bot_response;
+      if (sessionRef.current?.token !== current.token) return;
+      if (response.status === 410) {
+        finishSession("Sesi berakhir. Kirim kembali pertanyaanmu untuk memulai percakapan baru.");
+        return;
+      }
+      const result = await response.json() as { data?: { bot_response?: unknown; expires_at?: string } };
+      if (response.ok && typeof result.data?.bot_response === "string" && result.data.expires_at) {
+        reply = result.data.bot_response;
+        updateSession({ token: current.token, expires_at: result.data.expires_at });
+      }
     } catch {
       // The exchange remains visible with the configured service error text.
     } finally {
@@ -111,6 +184,22 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
         item.id === id ? { ...item, pending: false, reply } : item,
       ));
       setFocus("question");
+    }
+  }
+
+  async function endConversation() {
+    if (!session || closing) return;
+    setClosing(true);
+    try {
+      const response = await fetch("/api/chat/session", {
+        method: "DELETE", headers: { Authorization: "Bearer " + session.token }, signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error("Sesi gagal diakhiri.");
+      finishSession("Percakapan telah diakhiri. Kamu bisa mulai percakapan baru.");
+    } catch {
+      setSessionNotice("Percakapan belum bisa diakhiri. Coba lagi.");
+    } finally {
+      setClosing(false);
     }
   }
 
@@ -224,6 +313,17 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
             </>
           )}
 
+          {(session || sessionNotice) && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <p role="status" className="text-xs text-slate-600">{sessionNotice}</p>
+              {session && (
+                <button type="button" onClick={() => void endConversation()} disabled={closing}
+                  className="ml-auto rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-primary disabled:opacity-50">
+                  {closing ? "Mengakhiri…" : "Akhiri percakapan"}
+                </button>
+              )}
+            </div>
+          )}
           <form
             noValidate
             onSubmit={(event) => void handleSubmit(submit)(event)}
@@ -284,7 +384,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 <button
                   type="submit"
                   aria-label={t("composer.send")}
-                  disabled={!ready || isSubmitting}
+                  disabled={!ready || isSubmitting || closing}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-md shadow-primary/15 transition duration-300 hover:-translate-y-0.5 hover:bg-primary-dark focus-visible:outline-offset-4 disabled:opacity-50"
                 >
                   <svg

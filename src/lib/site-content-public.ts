@@ -1,4 +1,4 @@
-import { copy, gallery } from "@/lib/constants";
+import { gallery } from "@/lib/constants";
 import { collageSlotAspects, defaultCollageText } from "@/lib/collage-settings";
 import { leadership } from "@/lib/school";
 import { cmsLink, cmsMediaUrl, cmsValue, type CmsContent, type CmsField, type CmsGroup } from "@/lib/site-content";
@@ -95,15 +95,15 @@ const admissionGroups: CmsGroup[] = [
       ["schedule.section", "Judul bagian jadwal dan persyaratan", "Jadwal & persyaratan SPMB"],
       ["schedule.label", "Judul kartu jadwal", "Jadwal Penerimaan"],
       ["schedule.yearLabel", "Label tahun ajaran pada jadwal", "Tahun Ajaran"],
-      ["schedule.intro", "Pengantar jadwal", copy.short, "textarea"],
+      ["schedule.intro", "Pengantar jadwal", "Lihat jadwal setiap gelombang, pengumuman, dan daftar ulang.", "textarea"],
       ["schedule.noteLabel", "Label catatan", "Catatan:"],
-      ["schedule.note", "Catatan jadwal", copy.short, "textarea"],
+      ["schedule.note", "Catatan jadwal", "Konfirmasi jadwal terbaru kepada panitia SPMB sebelum datang ke sekolah.", "textarea"],
       ["requirements.label", "Judul kartu persyaratan", "Persyaratan Calon Siswa"],
       ["requirements.title", "Subjudul persyaratan", "Akademis & Non-Akademis"],
-      ["requirements.intro", "Pengantar persyaratan", copy.short, "textarea"],
+      ["requirements.intro", "Pengantar persyaratan", "Periksa syarat sesuai jalur yang dipilih sebelum mengisi formulir pendaftaran.", "textarea"],
       ["documents.label", "Judul kartu dokumen", "Dokumen Pendaftaran"],
       ["documents.title", "Subjudul dokumen", "Berkas yang Harus Disiapkan"],
-      ["documents.intro", "Pengantar dokumen", copy.short, "textarea"],
+      ["documents.intro", "Pengantar dokumen", "Siapkan berkas di bawah ini agar panitia dapat memeriksa data pendaftaran.", "textarea"],
       ["documents.button", "Teks tombol unduh", "Unduh Formulir Pendaftaran"],
       ["documents.url", "Formulir PDF atau tautan resmi", "", "file"],
       ["documents.brochure", "Gambar brosur (opsional)", "", "image"],
@@ -117,7 +117,7 @@ const admissionGroups: CmsGroup[] = [
     ...fields("spmb", [
       ["workflow.label", "Label bagian alur", "Alur pendaftaran"],
       ["workflow.title", "Judul alur", "Enam langkah menuju kursi impianmu"],
-      ["workflow.intro", "Pengantar alur", copy.body, "textarea"],
+      ["workflow.intro", "Pengantar alur", "Ikuti alur dari pengisian formulir dan pemeriksaan berkas hingga pengumuman dan daftar ulang.", "textarea"],
       ["workflow.stepLabel", "Label sebelum nomor langkah", "Langkah"],
       ["help.title", "Judul kotak bantuan", "Butuh bantuan?"],
       ["help.body", "Bantuan, jam layanan, dan petunjuk", "Hubungi kami melalui WhatsApp atau kunjungi langsung kantor TU pada jam kerja.", "textarea"],
@@ -131,7 +131,7 @@ const admissionGroups: CmsGroup[] = [
     ...fields("spmb", [
       ["fees.label", "Label bagian biaya", "Biaya pendidikan"],
       ["fees.title", "Judul bagian biaya", "Investasi terbaik untuk masa depan"],
-      ["fees.intro", "Pengantar biaya", `${copy.body} ${copy.long}`, "textarea"],
+      ["fees.intro", "Pengantar biaya", "Lihat komponen biaya masuk. Untuk nominal dan ketentuan pembayaran terbaru, hubungi bagian tata usaha.", "textarea"],
       ["fees.image", "Foto bagian biaya", "/images/32.webp", "image"],
       ["fees.alt", "Keterangan gambar biaya", "Suasana kegiatan siswa SMA Widya Darma"],
       ["fees.position", "Titik fokus foto biaya", "50% 50%"],
@@ -142,7 +142,7 @@ const admissionGroups: CmsGroup[] = [
       ["fees.registration", "Nominal biaya pendaftaran (opsional)", ""],
       ["scholarship.label", "Label beasiswa", "Program Beasiswa"],
       ["scholarship.title", "Judul beasiswa", "Tersedia keringanan biaya & beasiswa prestasi"],
-      ["scholarship.body", "Penjelasan beasiswa", copy.short, "textarea"],
+      ["scholarship.body", "Penjelasan beasiswa", "Tanyakan kepada panitia SPMB tentang pilihan keringanan biaya, persyaratan, dan cara pengajuannya.", "textarea"],
       ["scholarship.button", "Teks tombol beasiswa", "Pelajari selengkapnya"],
       ["scholarship.url", "Tautan informasi beasiswa", "#alur-pendaftaran", "url"],
     ]),
@@ -152,7 +152,7 @@ const admissionGroups: CmsGroup[] = [
     ...fields("spmb", [
       ["cta.title", "Judul baris pertama", "Jangan lewatkan kesempatan"],
       ["cta.titleSecond", "Judul baris kedua", "bergabung bersama kami."],
-      ["cta.body", "Deskripsi ajakan", copy.body, "textarea"],
+      ["cta.body", "Deskripsi ajakan", "Periksa jadwal dan persyaratan, lalu siapkan dokumen untuk mendaftar di SMA Widya Darma.", "textarea"],
       ["cta.button", "Teks tombol daftar", "Daftar Sekarang"],
       ["cta.url", "Tujuan tombol daftar", "#jadwal-syarat", "url"],
       ["cta.whatsapp", "Teks tombol WhatsApp", ""],
@@ -249,12 +249,9 @@ const chatGroups: CmsGroup[] = [
 ];
 
 export const extracurricularDefaults = [
-  { title: "Lorem ipsum", desc: copy.short, image: "/images/48.webp", alt: "", position: "50% 50%", button: "Lorem ipsum", href: "/kontak" },
-  { title: "Dolor sit amet", desc: copy.short, image: "/images/39.webp", alt: "", position: "50% 50%", button: "Lorem ipsum", href: "/kontak" },
-  { title: "Consectetur elit", desc: copy.short, image: "/images/40.webp", alt: "", position: "50% 50%", button: "Lorem ipsum", href: "/kontak" },
-  { title: "Sed do eiusmod", desc: copy.short, image: "/images/48.webp", alt: "", position: "50% 50%", button: "Lorem ipsum", href: "/kontak" },
-  { title: "Tempor incididunt", desc: copy.short, image: "/images/39.webp", alt: "", position: "50% 50%", button: "Lorem ipsum", href: "/kontak" },
-  { title: "Ut enim veniam", desc: copy.short, image: "/images/40.webp", alt: "", position: "50% 50%", button: "Lorem ipsum", href: "/kontak" },
+  { title: "Pramuka Widya Darma", desc: "Melatih kemandirian, kepemimpinan, dan kepedulian terhadap lingkungan melalui kegiatan kepramukaan.", image: "/images/48.webp", alt: "", position: "50% 50%", button: "Tanya jadwal kegiatan", href: "/kontak" },
+  { title: "Futsal & Bola Basket", desc: "Mengembangkan kebugaran, keterampilan bermain dalam tim, dan sportivitas.", image: "/images/39.webp", alt: "", position: "50% 50%", button: "Tanya jadwal kegiatan", href: "/kontak" },
+  { title: "Seni Tari & Musik Modern", desc: "Wadah bagi siswa untuk berlatih tari, bernyanyi dalam paduan suara, dan bermain musik bersama.", image: "/images/40.webp", alt: "", position: "50% 50%", button: "Tanya jadwal kegiatan", href: "/kontak" },
 ];
 
 export const deputyDefaults = leadership.slice(1).map(({ name, role, image }) => ({
@@ -265,23 +262,23 @@ export const legacyGalleryDefaults = gallery.map(({ src, alt, category }) => ({
   image: src, alt, category, position: "50% 50%",
 }));
 
-const legacyPageTitles = {
-  "visi-misi": "Visi & Misi",
-  "struktur-organisasi": "Struktur Organisasi",
-  ekstrakurikuler: "Ekstrakurikuler",
-  berita: "Berita",
-  kegiatan: "Kegiatan",
-  galeri: "Galeri Foto",
-};
+const legacyPages = [
+  { id: "visi-misi", label: "Visi & Misi", intro: "Kenali arah pendidikan dan pembinaan karakter di SMA Widya Darma." },
+  { id: "struktur-organisasi", label: "Struktur Organisasi", intro: "Kenali jajaran pimpinan dan tenaga kependidikan SMA Widya Darma." },
+  { id: "ekstrakurikuler", label: "Ekstrakurikuler", intro: "Temukan kegiatan untuk mengembangkan minat di bidang kepanduan, olahraga, dan seni." },
+  { id: "berita", label: "Berita", intro: "Ikuti kabar dan informasi terbaru dari SMA Widya Darma." },
+  { id: "kegiatan", label: "Kegiatan", intro: "Lihat cerita dan dokumentasi kegiatan siswa SMA Widya Darma." },
+  { id: "galeri", label: "Galeri Foto", intro: "Cerita keseharian dan kegiatan siswa SMA Widya Darma dalam foto." },
+];
 
 const legacyGroups: CmsGroup[] = [
-  ...Object.entries(legacyPageTitles).map(([id, label]) => ({
+  ...legacyPages.map(({ id, label, intro }) => ({
     id: `halaman-${id}`,
     label: `Halaman tambahan · ${label}`,
     fields: fields(id, [
       ["header.label", "Label pembuka", label],
       ["header.title", "Judul pembuka", label === "Galeri Foto" ? "Momen belajar, berkarya, dan berprestasi" : label],
-      ["header.intro", "Pengantar halaman", label === "Galeri Foto" ? "Cerita keseharian dan kegiatan siswa SMA Widya Darma." : copy.body, "textarea"],
+      ["header.intro", "Pengantar halaman", intro, "textarea"],
       ...(id === "berita" || id === "kegiatan"
         ? [["detail.back", "Teks kembali dari detail", `Kembali ke ${label.toLowerCase()}`] as TextDefinition]
         : []),
@@ -299,9 +296,9 @@ const legacyGroups: CmsGroup[] = [
   { id: "halaman-bagan", label: "Halaman tambahan · Bagan organisasi", fields: [
     ...fields("struktur-organisasi", [
       ["chart.label", "Judul bagan", "Bagan organisasi · Kepala sekolah dan wakil kepala sekolah"],
-      ["chart.body", "Pengantar bagan", copy.body, "textarea"],
+      ["chart.body", "Pengantar bagan", "Bagan ini menunjukkan pembagian peran kepala sekolah dan wakil kepala sekolah.", "textarea"],
       ["staff.title", "Judul tenaga kependidikan", "Guru & tenaga kependidikan"],
-      ["staff.body", "Ringkasan tenaga kependidikan", copy.short, "textarea"],
+      ["staff.body", "Ringkasan tenaga kependidikan", "Lihat profil para guru yang mendampingi siswa di SMA Widya Darma.", "textarea"],
       ["staff.button", "Teks tombol profil guru", "Lihat profil guru"],
     ]),
     { key: "struktur-organisasi.deputies", label: "Wakil kepala sekolah", type: "json", defaultValue: deputyDefaults },
@@ -328,8 +325,8 @@ const legacyGroups: CmsGroup[] = [
   { id: "halaman-galeri-foto", label: "Halaman tambahan · Foto dan filter", fields: [
     ...fields("galeri", [
       ["filters.all", "Label semua foto", "Semua foto"],
-      ["filters.lorem", "Label kategori pertama (lorem)", "Kegiatan sekolah"],
-      ["filters.ipsum", "Label kategori kedua (ipsum)", "Keseharian siswa"],
+      ["filters.kegiatan", "Label kategori kegiatan sekolah", "Kegiatan sekolah"],
+      ["filters.keseharian", "Label kategori keseharian siswa", "Keseharian siswa"],
       ["empty", "Pesan galeri kosong", "Belum ada foto dalam kategori ini."],
       ["expand", "Label memperbesar foto", "Perbesar"],
       ["close", "Label menutup foto", "Tutup foto"],
@@ -337,7 +334,7 @@ const legacyGroups: CmsGroup[] = [
       ["next", "Label foto berikutnya", "Foto berikutnya"],
     ]),
     { key: "galeri.photos", label: "Foto galeri dan urutannya", type: "json", defaultValue: legacyGalleryDefaults,
-      help: "Isian kategori menggunakan lorem untuk kategori pertama atau ipsum untuk kategori kedua. Judul kategori diatur terpisah." },
+      help: "Isi kategori dengan kegiatan atau keseharian." },
   ] },
 ];
 

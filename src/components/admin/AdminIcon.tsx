@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import { HeadCircuitIcon } from "@phosphor-icons/react";
 
 const paths = {
   dashboard: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -38,13 +39,17 @@ const paths = {
     "M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2m-6 5v6m4-6v6",
 } as const;
 
-export type AdminIconName = keyof typeof paths;
+export type AdminIconName = keyof typeof paths | "ai";
 
 export default function AdminIcon({
   name,
   className = "h-5 w-5",
   ...props
 }: SVGProps<SVGSVGElement> & { name: AdminIconName }) {
+  if (name === "ai") {
+    return <HeadCircuitIcon aria-hidden="true" className={className} {...props} />;
+  }
+
   return (
     <svg
       aria-hidden="true"

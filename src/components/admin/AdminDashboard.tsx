@@ -8,6 +8,9 @@ import AdminGalleryDetailModal from "./AdminGalleryDetailModal";
 import AdminTeacherModal from "./AdminTeacherModal";
 import AdminTeacherTable from "./AdminTeacherTable";
 import AdminOverview from "./AdminOverview";
+import AdminKnowledgeBase from "./AdminKnowledgeBase";
+import AdminChatHistory from "./AdminChatHistory";
+import AdminAnnouncement from "./AdminAnnouncement";
 import AdminGallerySection, {
   galleryCategoryForTab,
   galleryTabForCategory,
@@ -30,6 +33,7 @@ export default function AdminDashboard() {
   const router = useRouter();
   const [isSessionChecked, setIsSessionChecked] = useState(false);
   const [section, setSection] = useState<AdminSection>("dashboard");
+  const [showChatHistory, setShowChatHistory] = useState(false);
   const { notice, setNotice, clearNotice } = useAdminNotice();
 
   const {
@@ -224,17 +228,22 @@ export default function AdminDashboard() {
         />
       ) : section === "spmb" ? (
         <AdminSpmbSection onNotify={(msg) => setNotice(msg)} />
-      ) : section === "kelas" || section === "pengaturan" ? (
-        <section className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-xs">
-          <h2 className="text-lg font-bold text-slate-900">
-            {section === "kelas" ? "Kelas" : "Pengaturan"}
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-            {section === "kelas"
-              ? "Menu pengelolaan kelas akan tersedia di sini."
-              : "Menu pengaturan administrasi akan tersedia di sini."}
-          </p>
-        </section>
+      ) : section === "basis-pengetahuan" ? (
+        <div className="space-y-4">
+          <div role="group" aria-label="Pengelolaan Tanya AI" className="flex flex-wrap gap-2">
+            <button type="button" aria-pressed={!showChatHistory} onClick={() => setShowChatHistory(false)}
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold aria-pressed:bg-primary aria-pressed:text-white">
+              Basis Pengetahuan
+            </button>
+            <button type="button" aria-pressed={showChatHistory} onClick={() => setShowChatHistory(true)}
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold aria-pressed:bg-primary aria-pressed:text-white">
+              Riwayat Tanya AI
+            </button>
+          </div>
+          {showChatHistory ? <AdminChatHistory /> : <AdminKnowledgeBase />}
+        </div>
+      ) : section === "pengumuman" ? (
+        <AdminAnnouncement />
       ) : null}
 
       {/* Admin Gallery Modal */}

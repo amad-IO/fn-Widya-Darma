@@ -1,4 +1,3 @@
-import { copy } from "./constants";
 import { imageAsset } from "./media";
 
 export const profileLinks = [
@@ -29,42 +28,6 @@ export type Publication = {
   activityDate?: string;
   article?: string[];
 };
-const publicationImageIds = [
-  3, 5, 9, 31, 33, 41, 34, 35, 11, 36, 50, 39, 40, 47, 48,
-];
-
-export const publications: Publication[] = publicationCategories
-  .flatMap((category, index) =>
-    [0, 1, 2].map((item) => ({
-      slug: `${category.toLowerCase().replace(/\s+/g, "-")}-${item + 1}`,
-      category,
-      title: [
-        "Lorem ipsum dolor sit amet.",
-        "Consectetur adipiscing elit.",
-        "Sed do eiusmod tempor.",
-      ][item],
-      excerpt: copy.body,
-      image: imageAsset(
-        publicationImageIds[(index * 3 + item) % publicationImageIds.length],
-      ),
-    })),
-  )
-  .map((item) => ({
-    ...item,
-    coverPosition: "50% 50%",
-    authorName: "Tim Dokumentasi Sekolah (contoh)",
-    activityDate: "2026-10-01",
-    article: [copy.body, copy.long],
-    photos: [
-      { src: item.image, alt: item.title },
-      {
-        src: imageAsset(32),
-        alt: "Siswa bekerja sama dalam kegiatan belajar",
-      },
-      { src: imageAsset(14), alt: "Gedung dan halaman SMA Widya Darma" },
-    ],
-  }));
-
 export type Staff = {
   id: string;
   code?: string | number;
@@ -111,47 +74,27 @@ export const teachers: Staff[] = teacherNames.map((name, index) => ({
 export const leadership: Staff[] = [
   {
     id: "kepala",
-    name: "Lorem Ipsum, M.Pd.",
-    role: "Kepala sekolah",
-    badge: "Kepala Sekolah",
-    department: "Pimpinan & Manajemen Sekolah",
-    alumni: "Alumni S2 Universitas Lorem Ipsum",
-    experience:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Berpengalaman memimpin pengembangan akademik dan karakter siswa.",
+    name: "Kepala Sekolah",
+    role: "Pimpinan sekolah",
     image: imageAsset(2),
   },
   {
     id: "kurikulum",
-    name: "Dolor Sit Amet, M.Pd.",
+    name: "",
     role: "Wakil kepala sekolah · Kurikulum",
-    badge: "Wakasek Kurikulum",
-    department: "Bidang Studi Matematika",
-    alumni: "Alumni S2 Universitas Dolor Sit Amet",
-    experience:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-    image: imageAsset(50),
+    image: "/images/staff-placeholder.svg",
   },
   {
     id: "kesiswaan",
-    name: "Consectetur Elit, S.Pd.",
+    name: "",
     role: "Wakil kepala sekolah · Kesiswaan",
-    badge: "Wakasek Kesiswaan",
-    department: "Pembinaan Karakter & Ekstrakurikuler",
-    alumni: "Alumni S1 Universitas Consectetur Elit",
-    experience:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-    image: imageAsset(34),
+    image: "/images/staff-placeholder.svg",
   },
   {
     id: "sarana",
-    name: "Lorem Ipsum, S.AP.",
+    name: "",
     role: "Wakil kepala sekolah · Sarana dan prasarana",
-    badge: "Tenaga Kependidikan",
-    department: "Administrasi & Sarana Prasarana",
-    alumni: "Alumni S1 Institut Lorem Ipsum",
-    experience:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.",
-    image: imageAsset(11),
+    image: "/images/staff-placeholder.svg",
   },
 ];
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Upload } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { PhotoCropCanvas } from "./CropPreview";
 import { uploadPhoto } from "@/lib/gallery-api";
@@ -45,7 +46,7 @@ function shiftCropPosition(position: number, delta: number, overflow: number) {
 export type PhotoFrame = readonly [width: number, height: number];
 
 export default function AdminPhotoField({
-  src, onApply, frame, position, folder = "site-content", disabled = false, onBusyChange, children,
+  src, onApply, frame, position, folder = "site-content", disabled = false, onBusyChange, children, dropZone = false,
 }: {
   src: string;
   onApply: (path: string) => void | Promise<void>;
@@ -55,7 +56,9 @@ export default function AdminPhotoField({
   disabled?: boolean;
   onBusyChange?: (busy: boolean) => void;
   children?: ReactNode;
+  dropZone?: boolean;
 }) {
+  const [dragging, setDragging] = useState(false);
   const [stage, setStage] = useState<keyof typeof mediaStatus | null>(null);
   const [error, setError] = useState("");
   const [cropPhoto, setCropPhoto] = useState<{ blob: Blob; image: HTMLImageElement }>();
@@ -161,9 +164,30 @@ export default function AdminPhotoField({
       )}
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <label className={`relative grid items-center overflow-hidden rounded-lg border px-3 py-1.5 text-sm font-semibold focus-within:ring-2 focus-within:ring-primary/30 ${transferring ? "cursor-wait border-red-200 bg-red-50 text-red-700" : "cursor-pointer border-slate-300 bg-white text-primary"}`}>
+          <label
+            onDragOver={dropZone ? (event) => {
+              event.preventDefault();
+              event.dataTransfer.dropEffect = inactive ? "none" : "copy";
+              if (!inactive) setDragging(true);
+            } : undefined}
+            onDragLeave={dropZone ? (event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+            } : undefined}
+            onDrop={dropZone ? (event) => {
+              event.preventDefault();
+              setDragging(false);
+              if (inactive) return;
+              const files = event.dataTransfer.files;
+              if (files.length !== 1 || !PHOTO_ACCEPT.split(",").includes(files[0].type)) {
+                setError("Seret satu gambar JPG, PNG, WebP, atau GIF.");
+                return;
+              }
+              void startCrop(files[0]);
+            } : undefined}
+            className={`relative grid items-center overflow-hidden rounded-lg border px-3 py-1.5 text-sm font-semibold focus-within:ring-2 focus-within:ring-primary/30 ${transferring ? "cursor-wait border-red-200 bg-red-50 text-red-700" : "cursor-pointer border-slate-300 bg-white text-primary"} ${dropZone ? "w-full justify-items-center gap-2 border-dashed py-5 text-center" : ""} ${dragging ? "border-primary bg-blue-50" : ""}`}>
             <span aria-hidden="true" className={`col-start-1 row-start-1 ${stage === "success" ? "opacity-0 motion-safe:animate-[media-label-in_2.1s_ease_both]" : ""}`}>
-              {busy && stage ? mediaStatus[stage] : uploadLabel}
+              {dropZone && <Upload className="mx-auto mb-2" size={22} />}
+              {busy && stage ? mediaStatus[stage] : dropZone ? "Seret gambar ke sini atau klik untuk memilih" : uploadLabel}
             </span>
             {stage === "success" && (
               <span aria-hidden="true" className="col-start-1 row-start-1 text-emerald-700 before:absolute before:inset-0 before:bg-emerald-500/10 before:content-[''] motion-safe:animate-[media-status-out_2.1s_ease_both]">

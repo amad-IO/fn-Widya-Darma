@@ -2,20 +2,8 @@ import type { AdminIconName } from "@/components/admin/AdminIcon";
 import { teachers } from "./school";
 
 export type AdminSection =
-  "dashboard" | "guru" | "spmb" | "galeri" | "kelas" | "pengaturan";
-export type PublicationCategory =
-  "Berita" | "Jurnal" | "Karya" | "Prestasi" | "Ekstrakurikuler";
+  "dashboard" | "guru" | "spmb" | "galeri" | "basis-pengetahuan" | "pengumuman";
 export type PublicationStatus = "Terbit" | "Draf" | "Dalam tinjauan";
-export type PreviewPublication = {
-  id: number;
-  title: string;
-  category: PublicationCategory;
-  status: PublicationStatus;
-  date: string;
-  image: string;
-  content: string;
-};
-
 export const adminNavigation: {
   id: AdminSection;
   label: string;
@@ -47,84 +35,16 @@ export const adminNavigation: {
     caption: "Dokumentasi foto dan artikel kegiatan sekolah.",
   },
   {
-    id: "kelas",
-    label: "Kelas",
-    icon: "book",
-    caption: "Pengelolaan data kelas dan rombongan belajar.",
+    id: "basis-pengetahuan",
+    label: "Basis Pengetahuan AI",
+    icon: "ai",
+    caption: "Kelola materi resmi yang digunakan Tanya AI.",
   },
   {
-    id: "pengaturan",
-    label: "Pengaturan",
-    icon: "settings",
-    caption: "Pengaturan akun dan informasi administrasi.",
-  },
-];
-
-export const publicationCategories: PublicationCategory[] = [
-  "Berita",
-  "Jurnal",
-  "Karya",
-  "Prestasi",
-  "Ekstrakurikuler",
-];
-
-const lorem =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
-
-export const previewPublications: PreviewPublication[] = [
-  {
-    id: 1,
-    title: "Lorem ipsum dolor sit amet",
-    category: "Berita",
-    status: "Terbit",
-    date: "06 Okt 2026",
-    image: "/images/31.webp",
-    content: lorem,
-  },
-  {
-    id: 2,
-    title: "Consectetur adipiscing elit",
-    category: "Jurnal",
-    status: "Dalam tinjauan",
-    date: "05 Okt 2026",
-    image: "/images/33.webp",
-    content: lorem,
-  },
-  {
-    id: 3,
-    title: "Sed do eiusmod tempor",
-    category: "Karya",
-    status: "Draf",
-    date: "05 Okt 2026",
-    image: "/images/32.webp",
-    content: lorem,
-  },
-  {
-    id: 4,
-    title: "Ut labore et dolore magna",
-    category: "Prestasi",
-    status: "Terbit",
-    date: "04 Okt 2026",
-    image: "/images/14.webp",
-    content: lorem,
-  },
-  {
-    id: 5,
-    title: "Ut enim ad minim veniam",
-    category: "Ekstrakurikuler",
-    status: "Terbit",
-    date: "03 Okt 2026",
-    image: "/images/34.webp",
-    content: lorem,
-  },
-  {
-    id: 6,
-    title: "Quis nostrud exercitation",
-    category: "Berita",
-    status: "Draf",
-    date: "02 Okt 2026",
-    image: "/images/35.webp",
-    content: lorem,
+    id: "pengumuman",
+    label: "Pengumuman",
+    icon: "article",
+    caption: "Kelola pengumuman yang muncul saat pengunjung membuka website.",
   },
 ];
 

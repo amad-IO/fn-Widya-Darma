@@ -1,42 +1,11 @@
-                                                                                                                                import type { Article, GalleryImage } from "@/types";
+import type { GalleryImage } from "@/types";
 import { imageAsset } from "./media";
-export const copy = {
-  short: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-  body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-  long: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-};
 export const navigation = [
   { label: "Beranda", href: "/" },
   { label: "Profil", href: "/profil" },
   { label: "SPMB", href: "/spmb" },
   { label: "Galeri Kegiatan", href: "/publikasi" },
   { label: "Tanya AI", href: "/tanya-ai" },
-];
-export const articles: Article[] = [
-  {
-    slug: "lorem-ipsum",
-    title: "Lorem ipsum dolor sit amet, consectetur.",
-    excerpt: copy.body,
-    image: imageAsset(3),
-    category: "lorem",
-    date: "01 / 10 / 2026",
-  },
-  {
-    slug: "dolor-sit-amet",
-    title: "Sed do eiusmod tempor incididunt.",
-    excerpt: copy.body,
-    image: imageAsset(31),
-    category: "ipsum",
-    date: "24 / 09 / 2026",
-  },
-  {
-    slug: "consectetur-adipiscing",
-    title: "Ut enim ad minim veniam, quis nostrud.",
-    excerpt: copy.body,
-    image: imageAsset(33),
-    category: "dolor",
-    date: "18 / 09 / 2026",
-  },
 ];
 const galleryDescriptions = [
   "Gedung SMA Widya Darma dilihat dari halaman sekolah",
@@ -95,5 +64,5 @@ export const gallery: GalleryImage[] = galleryDescriptions.map((alt, index) => (
   id: String(index + 1),
   src: imageAsset(index + 1),
   alt,
-  category: (index % 2 === 0 ? "lorem" : "ipsum") as GalleryImage["category"],
+  category: index % 2 === 0 ? "kegiatan" : "keseharian",
 }));

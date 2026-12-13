@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { PublicationMosaic } from "@/components/shared/PublicationGrid";
 import { useCollage } from "@/hooks/useCollage";
+import { adminApi } from "@/lib/admin-api";
+import type { CmsContent } from "@/lib/site-content";
+import { collageOverrideDefaults, getPublicationCollage, publicList } from "@/lib/site-content-public";
 import {
   type CollageSlot,
   type CollageText,
@@ -21,7 +24,10 @@ const buttonClass =
   "rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-60";
 
 export default function CollageEditor() {
-  const { slots, loading, error, reload, updateSlot, replaceSlots } = useCollage();
+  const [content, setContent] = useState<CmsContent | null>(null);
+  const [contentError, setContentError] = useState("");
+  const collage = getPublicationCollage(content ?? {});
+  const { slots, loading, error, reload, updateSlot, replaceSlots } = useCollage(content !== null, collage.photoIds);
   const [photo, setPhoto] = useState<CollageSlot | null>(null);
   const [notice, setNotice] = useState("");
   const [arrangingSlots, setArrangingSlots] = useState<CollageSlot[] | null>(null);
@@ -31,8 +37,36 @@ export default function CollageEditor() {
   const isArranging = arrangingSlots !== null;
   const visibleSlots = arrangingSlots ?? slots;
 
+  useEffect(() => {
+    let active = true;
+    adminApi<CmsContent>("/site-content")
+      .then((data) => { if (active) setContent(data); })
+      .catch((error: Error) => { if (active) setContentError(error.message); });
+    return () => { active = false; };
+  }, []);
+
+  async function saveSlotPhoto(slot: CollageSlot, path: string) {
+    const key = "publikasi.collage.overrides";
+    const current = await adminApi<CmsContent>("/site-content");
+    const position = slot.id + 1;
+    const entries = publicList(current, key, collageOverrideDefaults)
+      .filter((item) => Number(item.slot) !== position);
+    const next = await adminApi<CmsContent>("/site-content", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ entries: {
+        [key]: [...entries, { slot: String(position), image: path, alt: "", position: "50% 50%" }],
+      } }),
+    });
+    setContent(next);
+  }
+
   function movePhotoToPosition(targetPosition: number) {
     if (!arrangingSlots || draggedPosition === null || draggedPosition === targetPosition) return;
+    if (collage.photoOverrides.some((override) => override.slot === targetPosition)) {
+      setDraggedPosition(null);
+      return;
+    }
     setArrangingSlots((current) => {
       if (!current) return current;
       const source = current.find(
@@ -123,6 +157,7 @@ export default function CollageEditor() {
       {loading && (
         <SaveFeedback stage="preparing" message="Memuat foto kolase…" />
       )}
+      {contentError && <SaveFeedback stage="error" error={contentError} />}
       {error && (
         <div className="mb-4">
           <SaveFeedback stage="error" error={error} />
@@ -143,7 +178,9 @@ export default function CollageEditor() {
       <PublicationMosaic
         compact
         slots={visibleSlots}
-        fillEmptySlots={!isArranging && !loading && !error}
+        text={collage.text}
+        photoOverrides={collage.photoOverrides}
+        fillEmptySlots={content !== null && !isArranging && !loading && !error}
         showEmptySlots={isArranging}
         animated={false}
         draggedPosition={isArranging ? draggedPosition : undefined}
@@ -154,9 +191,8 @@ export default function CollageEditor() {
           isArranging ? (position) => movePhotoToPosition(position) : undefined
         }
         onEditPhoto={
-          !loading && !error && !isArranging
+          content !== null && !loading && !error && !isArranging
             ? (slot) => {
-                if (!slot.backendId) return;
                 setNotice("");
                 setPhoto(slot);
               }
@@ -208,9 +244,10 @@ export default function CollageEditor() {
         <CollagePhotoEditor
           key={photo.id}
           slot={photo}
+          saveSlotPhoto={saveSlotPhoto}
           onClose={() => setPhoto(null)}
           onSaved={(slot) => {
-            updateSlot(slot);
+            if (slot?.backendId) updateSlot(slot);
             setPhoto(null);
             setNotice("Foto kolase berhasil disimpan ke backend.");
           }}
@@ -222,12 +259,14 @@ export default function CollageEditor() {
 
 function CollagePhotoEditor({
   slot,
+  saveSlotPhoto,
   onClose,
   onSaved,
 }: {
   slot: CollageSlot;
+  saveSlotPhoto: (slot: CollageSlot, path: string) => Promise<void>;
   onClose: () => void;
-  onSaved: (slot: CollageSlot) => void;
+  onSaved: (slot?: CollageSlot) => void;
 }) {
   const [image, setImage] = useState(slot.image);
   const [busy, setBusy] = useState(false);
@@ -237,7 +276,11 @@ function CollagePhotoEditor({
       : ([Math.round(slot.aspect * 10), 10] as const);
 
   async function save(path: string) {
-    if (!slot.backendId) throw new Error("Slot kolase belum terhubung ke galeri.");
+    if (!slot.backendId) {
+      await saveSlotPhoto(slot, path);
+      onSaved();
+      return;
+    }
     const record = await apiRequest<GalleryRecord>(
       `/api/admin/galleries/${slot.backendId}`,
       {

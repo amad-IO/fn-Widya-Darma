@@ -1,4 +1,3 @@
-import { copy } from "@/lib/constants";
 import { leadership, schoolContact } from "@/lib/school";
 import { cmsLink, cmsMediaUrl, cmsValue, type CmsContent, type CmsField, type CmsGroup } from "@/lib/site-content";
 import { photoDescription } from "@/lib/photo-description";
@@ -33,27 +32,27 @@ const cards = [
   {
     id: "profil",
     label: "Profil sekolah",
-    title: "Lorem ipsum. Dolor sit amet, consectetur elit.",
+    title: "Kenali lebih dekat SMA Widya Darma",
     emphasis: "",
-    description: "Sed do eiusmod.",
+    description: "Profil, visi, dan misi",
     image: "/images/03.webp",
     alt: "Foto kegiatan siswa SMA Widya Darma",
   },
   {
     id: "spmb",
     label: "Informasi SPMB",
-    title: "Lorem ipsum dolor sit amet, consectetur",
-    emphasis: "amet, consectetur",
-    description: "Adipiscing elit.",
+    title: "Penerimaan murid baru {tahun}",
+    emphasis: "murid baru",
+    description: "Jadwal, syarat, dan alur",
     image: "/images/01.webp",
     alt: "Foto gedung dan fasilitas sekolah",
   },
   {
     id: "galeri",
     label: "Publikasi & galeri",
-    title: "Lorem ipsum dolor sit amet, consectetur.",
-    emphasis: "dolor sit amet",
-    description: "Tempor incididunt.",
+    title: "Cerita, karya, dan prestasi siswa",
+    emphasis: "prestasi siswa",
+    description: "Dokumentasi kegiatan",
     image: "/images/31.webp",
     alt: "Foto ruang kelas dan kegiatan pembelajaran",
   },
@@ -63,32 +62,32 @@ const focus = [
   {
     label: "Akademik",
     title: "Kurikulum Terstruktur & Adaptif",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.",
+    description: "Pembelajaran aktif berbasis kurikulum nasional yang adaptif terhadap perkembangan sains dan teknologi.",
   },
   {
     label: "Karakter",
     title: "Pembinaan Minat, Bakat & Etika",
-    description: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.",
+    description: "Pengembangan karakter melalui bimbingan konseling, kepemimpinan OSIS, dan kegiatan ekstrakurikuler.",
   },
   {
     label: "Fasilitas",
     title: "Lingkungan Belajar Nyaman & Modern",
-    description: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.",
+    description: "Ruang kelas, perpustakaan, laboratorium sains, dan sarana olahraga mendukung kegiatan belajar siswa.",
   },
 ];
 
 const mission = [
   {
-    title: "Lorem ipsum dolor sit amet",
-    description: "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    title: "Pembelajaran aktif dan kreatif",
+    description: "Menyelenggarakan pembelajaran aktif, kreatif, dan berbasis teknologi informasi.",
   },
   {
-    title: "Sed do eiusmod tempor",
-    description: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    title: "Pengembangan potensi siswa",
+    description: "Mengembangkan potensi dan bakat siswa melalui kegiatan ekstrakurikuler yang beragam.",
   },
   {
-    title: "Duis aute irure dolor in reprehenderit",
-    description: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+    title: "Pembentukan karakter",
+    description: "Membentuk karakter disiplin, santun, dan bertanggung jawab dalam kehidupan sehari-hari.",
   },
 ];
 
@@ -108,13 +107,13 @@ const contactLabels = [
 ];
 
 const defaultHomeHeroHeading = {
-  line1: "Lorem ipsum dolor sit",
-  line2: "amet,",
-  accent: "consectetur.",
+  line1: "Selamat datang di",
+  line2: "",
+  accent: "SMA Widya Darma",
 };
 const defaultHomeHeroDescription = [
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-  "Sed do eiusmod tempor incididunt ut labore et dolore.",
+  "Kenali SMA Widya Darma Surabaya, tempat siswa belajar, berkarya, dan mengembangkan potensi.",
+  "Temukan profil sekolah, informasi pendaftaran, dan kegiatan siswa.",
 ];
 
 export const coreContentGroups: CmsGroup[] = [
@@ -140,7 +139,7 @@ export const coreContentGroups: CmsGroup[] = [
     id: "home-hero",
     label: "Beranda — pembuka",
     fields: [
-      field("home.hero.title", "Judul utama", `${defaultHomeHeroHeading.line1}\n${defaultHomeHeroHeading.line2} ${defaultHomeHeroHeading.accent}`, "textarea"),
+      field("home.hero.title", "Judul utama", `${defaultHomeHeroHeading.line1}\n${defaultHomeHeroHeading.accent}`, "textarea"),
       field("home.hero.highlight", "Frasa sorotan", defaultHomeHeroHeading.accent),
       field("home.hero.description", "Deskripsi pembuka", defaultHomeHeroDescription.join("\n"), "textarea", "Tekan Enter untuk pindah baris di desktop."),
       ...imageFields("home.hero.photo", "Foto latar beranda", "/images/14.webp"),
@@ -170,11 +169,11 @@ export const coreContentGroups: CmsGroup[] = [
     fields: [
       field("intro.title", "Judul Sekilas Sekolah", "Membangun generasi unggul melalui"),
       field("intro.accent", "Frasa aksen", "pendidikan berkualitas."),
-      field("home.intro.paragraph1", "Paragraf 1 di Beranda", copy.body, "textarea"),
-      field("home.intro.paragraph2", "Paragraf 2 di Beranda", copy.short, "textarea"),
-      field("profile.intro.history", "Paragraf sejarah di Profil", copy.body, "textarea"),
-      field("profile.intro.progress", "Paragraf perkembangan di Profil", copy.short, "textarea"),
-      field("profile.intro.present", "Paragraf kondisi sekarang di Profil", `${copy.body} Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.`, "textarea"),
+      field("home.intro.paragraph1", "Paragraf 1 di Beranda", "SMA Widya Darma Surabaya mendampingi siswa mengembangkan kemampuan akademik, minat, dan bakat.", "textarea"),
+      field("home.intro.paragraph2", "Paragraf 2 di Beranda", "Pembelajaran dan kegiatan sekolah memberi ruang bagi siswa untuk berlatih bekerja sama dan bertanggung jawab.", "textarea"),
+      field("profile.intro.history", "Paragraf sejarah di Profil", "SMA Widya Darma didirikan untuk menyediakan pendidikan menengah yang dapat diakses masyarakat.", "textarea"),
+      field("profile.intro.progress", "Paragraf perkembangan di Profil", "Sekolah mengembangkan pembelajaran aktif dan memberi ruang bagi siswa untuk menekuni minat melalui kegiatan ekstrakurikuler.", "textarea"),
+      field("profile.intro.present", "Paragraf kondisi sekarang di Profil", "Kegiatan belajar didukung oleh ruang kelas, perpustakaan, laboratorium sains, dan sarana olahraga.", "textarea"),
       ...imageFields("home.intro.photo", "Foto kampus di Beranda", "/images/14.webp", "Lingkungan SMA Widya Darma"),
       field("home.intro.badge", "Label atas foto", "Kampus Utama"),
       field("home.intro.captionLabel", "Label bawah foto", "Suasana Belajar"),
@@ -233,8 +232,8 @@ export const coreContentGroups: CmsGroup[] = [
       field("profile.hero.label", "Label pembuka", "PROFIL"),
       field("profile.hero.title", "Judul pembuka", "", "text", "Kosong memakai nama singkat sekolah."),
       ...imageFields("profile.hero.photo", "Foto kampus", "/images/01.webp", "Foto kampus SMA Widya Darma"),
-      field("profile.hero.paragraph1", "Paragraf perkenalan 1", "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.", "textarea"),
-      field("profile.hero.paragraph2", "Paragraf perkenalan 2", "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.", "textarea"),
+      field("profile.hero.paragraph1", "Paragraf perkenalan 1", "SMA Widya Darma adalah sekolah menengah atas di Ketintang, Surabaya. Sekolah mendampingi siswa mengembangkan kemampuan akademik, karakter, dan minat melalui pembelajaran di kelas dan kegiatan di luar kelas.", "textarea"),
+      field("profile.hero.paragraph2", "Paragraf perkenalan 2", "Siswa dapat mengembangkan bakat dan belajar bekerja sama melalui kegiatan seperti Pramuka, olahraga, tari, dan musik.", "textarea"),
     ],
   },
   {
@@ -243,8 +242,8 @@ export const coreContentGroups: CmsGroup[] = [
     fields: [
       field("profile.vision.heading", "Judul bagian visi dan misi", "Visi & Misi"),
       field("profile.vision.label", "Label visi", "Visi Sekolah"),
-      field("profile.vision.quote", "Kutipan visi resmi", "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", "textarea"),
-      field("profile.vision.description", "Penjelasan visi", "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.", "textarea"),
+      field("profile.vision.quote", "Kutipan visi resmi", "Mewujudkan peserta didik yang unggul dalam prestasi akademik dan non-akademik, berbudi pekerti luhur, serta berwawasan teknologi dan lingkungan.", "textarea"),
+      field("profile.vision.description", "Penjelasan visi", "Visi ini menjadi arah pembelajaran, pembinaan karakter, dan pengembangan minat siswa di sekolah.", "textarea"),
       ...imageFields("profile.vision.photo1", "Foto visi 1", "/images/32.webp", "Siswa SMA Widya Darma", "35% 20%"),
       ...imageFields("profile.vision.photo2", "Foto visi 2", "/images/14.webp", "Kampus SMA Widya Darma", "50% 65%"),
       ...imageFields("profile.vision.photo3", "Foto visi 3", "/images/31.webp", "Kelas SMA Widya Darma", "30% 25%"),
@@ -255,7 +254,7 @@ export const coreContentGroups: CmsGroup[] = [
     label: "Misi Sekolah",
     fields: [
       field("profile.mission.label", "Label misi", "Misi Sekolah"),
-      field("profile.mission.heading", "Judul pengantar misi", "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor."),
+      field("profile.mission.heading", "Judul pengantar misi", "Pembelajaran, pengembangan potensi, dan pembentukan karakter."),
       field("profile.mission.points", "Poin misi", mission, "json", "Isi judul (title) dan penjelasan (description) setiap poin. Urutan mengikuti daftar."),
       ...imageFields("profile.mission.photo1", "Foto misi 1", "/images/33.webp", "Perpustakaan SMA Widya Darma", "50% 25%"),
       ...imageFields("profile.mission.photo2", "Foto misi 2", "/images/34.webp", "Aktivitas siswa SMA Widya Darma", "70% 25%"),

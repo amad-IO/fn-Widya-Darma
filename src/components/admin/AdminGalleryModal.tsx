@@ -9,6 +9,7 @@ import { saveStageLabels, type SaveStage } from "@/lib/gallery-api";
 import { GalleryActivity, GalleryPhoto, CropConfig } from "@/types/gallery";
 import {
   galleryCategories,
+  journalCategoryLabel,
   normalizeGalleryCategory,
 } from "@/lib/gallery-categories";
 
@@ -460,7 +461,7 @@ export default function AdminGalleryModal({
                 >
                   {DEFAULT_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
-                      {cat}
+                      {cat === "Jurnal Karya" ? journalCategoryLabel : cat}
                     </option>
                   ))}
                 </select>

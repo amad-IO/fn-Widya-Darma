@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Upload } from "lucide-react";
 import { adminApi } from "@/lib/admin-api";
+import { readKnowledgeFile } from "@/lib/knowledge-import";
 
 type KnowledgeInput = {
   title: string;
@@ -24,6 +26,10 @@ export default function AdminKnowledgeBase() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [importFeedback, setImportFeedback] = useState<{ text: string; error?: boolean }>();
+  const locked = busy || importing;
 
   useEffect(() => {
     let active = true;
@@ -36,10 +42,27 @@ export default function AdminKnowledgeBase() {
   function resetForm() {
     setEditing(null);
     setForm(initial);
+    setImportFeedback(undefined);
+  }
+
+  async function importFile(file: File) {
+    if (locked) return;
+    setImporting(true);
+    setImportFeedback(undefined);
+    try {
+      const draft = await readKnowledgeFile(file);
+      setForm((current) => ({ ...current, title: current.title || draft.title, content: draft.content }));
+      setImportFeedback({ text: "Teks masuk ke draf. Periksa isinya sebelum menyimpan." });
+    } catch (error) {
+      setImportFeedback({ text: error instanceof Error ? error.message : "File tidak dapat dibaca.", error: true });
+    } finally {
+      setImporting(false);
+    }
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (locked) return;
     setBusy(true);
     setError("");
     setMessage("");
@@ -97,11 +120,12 @@ export default function AdminKnowledgeBase() {
                 <p className="text-xs text-slate-600">{entry.category} · {entry.is_active ? "Aktif" : "Nonaktif"}</p>
               </div>
               <div className="flex gap-2">
-                <button disabled={busy} type="button" onClick={() => {
+                <button disabled={locked} type="button" onClick={() => {
+                  setImportFeedback(undefined);
                   setEditing(entry.kb_id);
                   setForm({ title: entry.title, category: entry.category, content: entry.content, is_active: entry.is_active });
                 }} className="text-sm font-semibold text-primary">Edit</button>
-                <button disabled={busy} type="button" onClick={() => setRemoving(entry)} className="text-sm font-semibold text-red-700">Hapus</button>
+                <button disabled={locked} type="button" onClick={() => setRemoving(entry)} className="text-sm font-semibold text-red-700">Hapus</button>
               </div>
             </div>
           ))}
@@ -118,14 +142,54 @@ export default function AdminKnowledgeBase() {
         <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm">
           <p>Hapus materi “{removing.title}”?</p>
           <div className="mt-2 flex gap-3">
-            <button type="button" disabled={busy} onClick={() => void remove()} className="font-semibold text-red-800">Ya, hapus</button>
+            <button type="button" disabled={locked} onClick={() => void remove()} className="font-semibold text-red-800">Ya, hapus</button>
             <button type="button" disabled={busy} onClick={() => setRemoving(null)}>Batal</button>
           </div>
         </div>
       )}
       <form onSubmit={save}>
-        <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
+        <fieldset disabled={locked} className="grid gap-3 sm:grid-cols-2">
           <legend className="mb-2 text-sm font-bold">{editing === null ? "Tambah materi" : "Edit materi"}</legend>
+          <div className="space-y-1 sm:col-span-2">
+            <label
+              onDragOver={(event) => {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = locked ? "none" : "copy";
+                if (!locked) setDragging(true);
+              }}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                if (locked) return;
+                if (event.dataTransfer.files.length > 1) {
+                  setImportFeedback({ text: "Impor satu file tiap kali.", error: true });
+                  return;
+                }
+                const file = event.dataTransfer.files[0];
+                if (file) void importFile(file);
+              }}
+              className={`flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed p-4 text-center text-sm focus-within:ring-2 focus-within:ring-primary/30 ${dragging ? "border-primary bg-blue-100" : "border-blue-200 bg-blue-50/50"}`}
+            >
+              <Upload size={22} aria-hidden="true" className="text-primary" />
+              <span className="font-semibold text-primary">{importing ? "Membaca file…" : "Seret file ke sini atau pilih file"}</span>
+              <span className="text-xs text-slate-600">PDF atau Markdown, maksimal 10 MB. Teks file mengganti isi materi di draf.</span>
+              <input
+                aria-label="Impor materi dari PDF atau Markdown"
+                type="file"
+                accept=".pdf,.md,.markdown"
+                className="sr-only"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) void importFile(file);
+                }}
+              />
+            </label>
+            {importFeedback && <p role={importFeedback.error ? "alert" : "status"} className={`text-xs ${importFeedback.error ? "text-red-700" : "text-green-700"}`}>{importFeedback.text}</p>}
+          </div>
           <label className="text-sm font-medium">Judul
             <input required maxLength={255} className={fieldClass} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
           </label>

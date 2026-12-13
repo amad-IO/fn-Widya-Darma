@@ -1,12 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/shared/Reveal";
-import SectionLabel from "@/components/shared/SectionLabel";
 import PublicationGrid from "@/components/shared/PublicationGrid";
-import WhatsAppButton from "@/components/shared/WhatsAppButton";
-import { ArrowUpRight } from "@/components/shared/Svg";
 import { Button } from "@/components/ui/button";
-import { copy } from "@/lib/constants";
 import { getPublicTeachers } from "@/lib/public-teachers";
 import type { CmsContent } from "@/lib/site-content";
 import { coreImage, coreLink, coreList, coreNumber, coreText, coreUnoptimized } from "@/lib/site-content-core";
@@ -181,53 +177,3 @@ export function PublicationPreview({ content }: { content: CmsContent }) {
     </section>
   );
 }
-
-export function SpmbPreview() {
-  return (
-    <section
-      className={sectionClass}
-      aria-label="Informasi penerimaan siswa baru"
-    >
-      <div className="container-width">
-        <Reveal className="grid gap-10 rounded-[2rem] border border-blue-100 bg-white/70 p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:p-14">
-          <div>
-            <SectionLabel number="05">
-              Informasi SPMB · Penerimaan siswa baru
-            </SectionLabel>
-            <h2 className="school-heading">
-              Lorem ipsum.
-              <br />
-              <span className="text-primary">Dolor sit amet.</span>
-            </h2>
-            <p className="body-copy mt-5 max-w-lg">{copy.body}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild className="rounded-xl">
-                <Link href="/spmb">
-                  Informasi SPMB
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <WhatsAppButton />
-            </div>
-          </div>
-          <div className="flex flex-col justify-center divide-y divide-blue-100">
-            {["Jadwal penerimaan", "Persyaratan", "Alur pendaftaran"].map(
-              (label, index) => (
-                <div key={label} className="flex gap-5 py-5">
-                  <span className="text-sm text-primary/40">0{index + 1}</span>
-                  <div>
-                    <h3 className="text-sm font-semibold">{label}</h3>
-                    <p className="mt-2 text-xs leading-6 text-muted">
-                      {copy.short}
-                    </p>
-                  </div>
-                </div>
-              ),
-            )}
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-

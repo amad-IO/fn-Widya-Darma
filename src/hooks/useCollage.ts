@@ -123,7 +123,7 @@ export function useCollage(enabled = true, photoIds?: string[]) {
   }, [enabled, revision, selection]);
   function updateSlot(next: CollageSlot) {
     setSlots((current) =>
-      current.map((slot) => (slot.id === next.id ? next : slot)),
+      current.map((slot) => slot.backendId === next.backendId ? { ...slot, image: next.image } : slot),
     );
   }
   function replaceSlots(next: CollageSlot[]) {

@@ -44,7 +44,7 @@ export default async function OrganizationPage() {
                   className="relative md:before:absolute md:before:-top-10 md:before:left-1/2 md:before:h-10 md:before:w-px md:before:bg-blue-200"
                 >
                   <StaffCard
-                    person={{ ...person, id: String(index), image: publicImage(person.image, "/images/staff-placeholder.svg") }}
+                    person={{ ...person, id: String(index), name: person.name.trim() || person.role, role: person.name.trim() ? person.role : "", image: publicImage(person.image, "/images/staff-placeholder.svg") }}
                     photoAlt={person.alt.trim() || (person.name.trim() ? `Foto ${person.name.trim()}` : "Foto wakil kepala sekolah SMA Widya Darma")}
                     photoPosition={publicPosition(person.position)}
                   />

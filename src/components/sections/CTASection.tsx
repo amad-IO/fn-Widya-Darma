@@ -2,13 +2,12 @@ import Link from "next/link";
 import Reveal from "@/components/shared/Reveal";
 import { ArrowUpRight, Flower } from "@/components/shared/Svg";
 import { Button } from "@/components/ui/button";
-import { copy } from "@/lib/constants";
 export default function CTASection({
-  label = "Lorem ipsum dolor",
-  title = "Lorem ipsum.",
-  accent = "Dolor sit amet?",
-  body = copy.body,
-  button = "Lorem ipsum dolor",
+  label = "Kontak sekolah",
+  title = "Butuh informasi lebih lanjut?",
+  accent = "Hubungi kami.",
+  body = "Tim sekolah dapat membantu menjawab pertanyaan tentang kegiatan dan pendaftaran.",
+  button = "Hubungi sekolah",
   href = "/kontak",
 }: {
   label?: string;

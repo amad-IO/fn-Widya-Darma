@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Image from "next/image";
 import type { GalleryActivity } from "@/types/gallery";
 import CollageEditor from "./CollageEditor";
-import { normalizeGalleryCategory } from "@/lib/gallery-categories";
+import { journalCategoryLabel, normalizeGalleryCategory } from "@/lib/gallery-categories";
 import { cn } from "@/lib/utils";
 
 export type GalleryTab =
@@ -16,7 +16,7 @@ export const galleryTabs: {
   category: string;
 }[] = [
   { id: "semua", label: "Semua", category: "Galeri Kegiatan" },
-  { id: "jurnal-karya", label: "Jurnal Karya", category: "Jurnal Karya" },
+  { id: "jurnal-karya", label: journalCategoryLabel, category: "Jurnal Karya" },
   { id: "prestasi", label: "Prestasi", category: "Prestasi" },
   {
     id: "galeri-kegiatan",
@@ -80,7 +80,7 @@ export default function AdminGallerySection({
     "jurnal-karya": {
       title: "Belum ada jurnal karya",
       description: "Tambahkan jurnal karya pertama untuk ditampilkan.",
-      action: "Tambah Jurnal Karya",
+      action: `Tambah ${journalCategoryLabel}`,
     },
     prestasi: {
       title: "Belum ada prestasi",

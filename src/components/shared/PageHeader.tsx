@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { copy } from "@/lib/constants";
 import Reveal from "./Reveal";
 export default function PageHeader({
   title,
-  label = "Lorem ipsum dolor",
-  intro = copy.body,
+  label = title,
+  intro = "",
   homeLabel = "Beranda",
 }: {
   title: string;

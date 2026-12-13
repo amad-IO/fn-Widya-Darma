@@ -1,15 +1,23 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { CmsContent } from "@/lib/site-content";
+import { cmsValue, type CmsContent } from "@/lib/site-content";
 import { legacyGalleryDefaults, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
 import { Button } from "@/components/ui/button";
 import { Arrow, Close, Plus } from "./Svg";
 import { cn } from "@/lib/utils";
+
+const galleryFilters = [
+  { id: "all" },
+  { id: "kegiatan", previousId: "lorem" },
+  { id: "keseharian", previousId: "ipsum" },
+] as const;
+
 export default function GalleryGrid({ content = {} }: { content?: CmsContent }) {
   const t = (key: string) => publicText(content, `galeri.${key}`);
   const gallery = publicList(content, "galeri.photos", legacyGalleryDefaults).map((item, index) => ({
     ...item,
+    category: galleryFilters.find((filter) => "previousId" in filter && filter.previousId === String(item.category))?.id ?? item.category,
     id: String(index),
     src: publicImage(item.image),
     alt: item.alt.trim() || `Foto ${index + 1} dalam galeri SMA Widya Darma`,
@@ -113,7 +121,7 @@ export default function GalleryGrid({ content = {} }: { content?: CmsContent }) 
         role="group"
         aria-label="Filter galeri"
       >
-        {["all", "lorem", "ipsum"].map((tab) => (
+        {galleryFilters.map(({ id: tab, ...filter }) => (
           <Button
             key={tab}
             variant="outline"
@@ -125,7 +133,9 @@ export default function GalleryGrid({ content = {} }: { content?: CmsContent }) 
             onClick={() => setCategory(tab)}
             aria-pressed={category === tab}
           >
-            {t(`filters.${tab}`)}
+            {cmsValue(content, `galeri.filters.${tab}`, ("previousId" in filter
+              ? cmsValue(content, `galeri.filters.${filter.previousId}`, t(`filters.${tab}`))
+              : t(`filters.${tab}`)))}
           </Button>
         ))}
       </div>
