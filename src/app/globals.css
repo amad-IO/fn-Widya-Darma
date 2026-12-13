@@ -119,6 +119,9 @@ button:disabled {
   color: #fff;
   box-shadow: 0 8px 24px -12px #042b4d40;
 }
+.school-navbar.is-chat {
+  max-width: 1200px;
+}
 .school-navbar-link {
   color: #70757f;
 }

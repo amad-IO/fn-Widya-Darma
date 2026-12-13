@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import PublicFooterVisibility from "@/components/layout/PublicFooterVisibility";
 import VisitorTracker from "@/components/analytics/VisitorTracker";
 import AnnouncementPopup from "@/components/shared/AnnouncementPopup";
 import { getAnnouncement } from "@/lib/announcement";
@@ -21,7 +22,9 @@ export default async function PublicLayout({
       <VisitorTracker />
       <Navbar />
       <main id="main-content">{children}</main>
-      <Footer />
+      <PublicFooterVisibility>
+        <Footer />
+      </PublicFooterVisibility>
       {announcement.enabled && image && (
         <AnnouncementPopup image={image} description={announcement.description} link={announcement.link} />
       )}

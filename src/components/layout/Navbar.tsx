@@ -72,7 +72,7 @@ export default function Navbar() {
         className={cn(
           "top-0 z-40 px-4 transition-[padding] duration-500 motion-reduce:transition-none sm:px-6",
           isChatPage
-            ? "sticky bg-slate-50 py-2 sm:py-3"
+            ? "sticky py-2 sm:py-3"
             : cn("fixed inset-x-0 pt-5 sm:pt-6", scrolled && "pt-3 sm:pt-4"),
         )}
       >
@@ -80,7 +80,8 @@ export default function Navbar() {
           aria-label="Navigasi utama"
           className={cn(
             "school-navbar mx-auto flex w-full items-center justify-between gap-4",
-            scrolled && !isChatPage && "is-scrolled backdrop-blur-xl",
+            (scrolled || isChatPage) && "is-scrolled backdrop-blur-xl",
+            isChatPage && "is-chat",
             isHeroPage && !scrolled && "is-hero",
           )}
         >
