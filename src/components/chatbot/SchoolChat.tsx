@@ -23,7 +23,7 @@ type ChatSession = { token: string; expires_at: string };
 
 const sessionKey = "widya-school-chat-session-v2";
 const minimumThinkingMs = 600;
-const contactQuestion = /\b(?:wa|whats[ .-]?app|kontak|narahubung|telepon|telp|hubungi|nomor (?:hp|panitia|sekolah))\b/i;
+const whatsappQuestion = /\b(?:wa|whats[ .-]?app)\b/i;
 const contactSuggestion = /\b(?:hubungi|menghubungi|kontak)\s+(?:langsung\s+)?(?:pihak\s+)?(?:sekolah|panitia|kami)\b|\b(?:via|melalui|lewat)\s+(?:wa|whats[ .-]?app)\b/i;
 
 function storeSession(token: string | null) {
@@ -345,8 +345,8 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                               ))}
                             </ul>
                           )}
-                          {!item.reply?.startsWith("Akses ditolak.") &&
-                            (contactQuestion.test(item.text) || contactSuggestion.test(item.reply ?? "")) && (
+                          {item.reply && !item.reply.startsWith("Akses ditolak.") &&
+                            (whatsappQuestion.test(item.text) || whatsappQuestion.test(item.reply) || contactSuggestion.test(item.reply)) && (
                             <div className="mt-3 sm:max-w-sm">
                               <ChatLinkCard
                                 href={contact.whatsappUrl}
