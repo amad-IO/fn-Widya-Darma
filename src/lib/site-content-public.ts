@@ -235,7 +235,7 @@ const chatGroups: CmsGroup[] = [
       ["hero.intro", "Deskripsi pembuka", "Ruang untuk bertanya dan mengenal sekolah lebih dekat.", "textarea"],
       ["conversation.title", "Judul percakapan", "Percakapan Tanya AI"],
       ["conversation.assistant", "Nama asisten", "Tanya AI"],
-      ["conversation.pending", "Teks ketika menunggu jawaban", "Menyiapkan jawaban…"],
+      ["conversation.pending", "Teks ketika menunggu jawaban", "Sedang berpikir…"],
       ["conversation.error", "Pesan ketika layanan gagal", "Layanan AI belum dapat menjawab. Kamu bisa mencoba lagi atau membuka informasi sekolah berikut.", "textarea"],
       ["composer.label", "Label kolom pertanyaan", "Pertanyaan untuk AI"],
       ["composer.placeholder", "Petunjuk isi kolom", "Tulis pertanyaanmu tentang sekolah di sini..."],

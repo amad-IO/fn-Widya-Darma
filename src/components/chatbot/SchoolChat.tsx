@@ -19,6 +19,7 @@ type HistoryMessage = { message_id: number; sender: string; message: string; rep
 type ChatSession = { token: string; expires_at: string };
 
 const sessionKey = "widya-school-chat-session-v2";
+const minimumThinkingMs = 600;
 const contactQuestion = /\b(?:wa|whats[ .-]?app|kontak|narahubung|telepon|telp|hubungi|nomor (?:hp|panitia|sekolah))\b/i;
 const contactSuggestion = /\b(?:hubungi|menghubungi|kontak)\s+(?:langsung\s+)?(?:pihak\s+)?(?:sekolah|panitia|kami)\b|\b(?:via|melalui|lewat)\s+(?:wa|whats[ .-]?app)\b/i;
 
@@ -146,6 +147,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
 
   async function submit(values: QuestionValues) {
     if (!ready || isSubmitting || closing) return;
+    const startedAt = performance.now();
     setSessionNotice("");
     const id = crypto.getRandomValues(new Uint32Array(4)).join("-");
     setQuestions((previous) => [...previous, { id, text: values.question, pending: true }]);
@@ -184,6 +186,10 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
     } catch {
       // The exchange remains visible with the configured service error text.
     } finally {
+      const remaining = minimumThinkingMs - (performance.now() - startedAt);
+      if (reply && remaining > 0) {
+        await new Promise<void>((resolve) => window.setTimeout(resolve, remaining));
+      }
       setQuestions((previous) => previous.map((item) =>
         item.id === id ? { ...item, pending: false, reply } : item,
       ));
@@ -286,50 +292,56 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-start gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-white"
-                      >
-                        <Sparkle className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-white/90 px-3.5 py-3 sm:px-5">
-                        <p className="mb-2 text-xs font-semibold text-ink">
-                          {t("conversation.assistant")}
-                        </p>
-                        <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700 [overflow-wrap:anywhere]">
-                          {(item.pending ? t("conversation.pending") : item.reply || t("conversation.error"))
-                            .replace(/^([ \t]*)(?:[-*][ \t]+|\*(?=\*\*[^*]))/gm, "$1• ")
-                            .split(/\*\*([^*\n]+)\*\*/)
-                            .map((part, index) => index % 2
-                              ? <strong key={index} className="font-semibold text-ink">{part}</strong>
-                              : part)}
-                        </p>
-                        {!item.pending && (contactQuestion.test(item.text) || contactSuggestion.test(item.reply ?? "")) && (
-                          <aside aria-label="Kontak resmi sekolah"
-                            className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
-                            <div className="min-w-0 text-sm">
-                              <p className="font-semibold text-slate-900">WhatsApp sekolah</p>
-                              <p className="mt-0.5 text-slate-600">{contact.whatsappDisplay}</p>
+                    {item.pending ? (
+                      <p role="status" className="w-fit px-1 py-2 text-sm font-medium text-slate-600 motion-safe:animate-pulse">
+                        {t("conversation.pending")}
+                      </p>
+                    ) : (
+                      <div className="flex items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-white"
+                        >
+                          <Sparkle className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-white/90 px-3.5 py-3 sm:px-5">
+                          <p className="mb-2 text-xs font-semibold text-ink">
+                            {t("conversation.assistant")}
+                          </p>
+                          <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700 [overflow-wrap:anywhere]">
+                            {(item.reply || t("conversation.error"))
+                              .replace(/^([ \t]*)(?:[-*][ \t]+|\*(?=\*\*[^*]))/gm, "$1• ")
+                              .split(/\*\*([^*\n]+)\*\*/)
+                              .map((part, index) => index % 2
+                                ? <strong key={index} className="font-semibold text-ink">{part}</strong>
+                                : part)}
+                          </p>
+                          {(contactQuestion.test(item.text) || contactSuggestion.test(item.reply ?? "")) && (
+                            <aside aria-label="Kontak resmi sekolah"
+                              className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
+                              <div className="min-w-0 text-sm">
+                                <p className="font-semibold text-slate-900">WhatsApp sekolah</p>
+                                <p className="mt-0.5 text-slate-600">{contact.whatsappDisplay}</p>
+                              </div>
+                              <WhatsAppButton
+                                href={contact.whatsappUrl}
+                                label="Buka WhatsApp"
+                                className="h-10 max-w-full gap-2 bg-emerald-700 px-3 text-xs hover:bg-emerald-800 hover:shadow-none"
+                              />
+                            </aside>
+                          )}
+                          {!item.reply && (
+                            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-primary">
+                              {shortcuts.map(({ href, label }, index) => (
+                                <Link key={`${href}-${index}`} href={href} className="underline-offset-4 hover:underline">
+                                  {label}
+                                </Link>
+                              ))}
                             </div>
-                            <WhatsAppButton
-                              href={contact.whatsappUrl}
-                              label="Buka WhatsApp"
-                              className="h-10 max-w-full gap-2 bg-emerald-700 px-3 text-xs hover:bg-emerald-800 hover:shadow-none"
-                            />
-                          </aside>
-                        )}
-                        {!item.pending && !item.reply && (
-                          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-primary">
-                            {shortcuts.map(({ href, label }, index) => (
-                              <Link key={`${href}-${index}`} href={href} className="underline-offset-4 hover:underline">
-                                {label}
-                              </Link>
-                            ))}
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 ))}
               </div>
