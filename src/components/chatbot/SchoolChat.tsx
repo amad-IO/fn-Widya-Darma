@@ -342,6 +342,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 id="ai-question"
                 rows={1}
                 maxLength={2000}
+                enterKeyHint="enter"
                 placeholder={t("composer.placeholder")}
                 className="field-sizing-content max-h-28 min-h-6 w-full resize-none bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-slate-400 focus-visible:outline-none"
                 aria-invalid={!!errors.question}
@@ -352,13 +353,13 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 }
                 {...register("question")}
                 onKeyDown={(event) => {
-                  if (
-                    event.key === "Enter" &&
-                    (event.ctrlKey || event.metaKey) &&
-                    !event.nativeEvent.isComposing
-                  ) {
-                    event.preventDefault();
-                    void handleSubmit(submit)();
+                  if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing ||
+                      event.ctrlKey || event.metaKey || event.altKey) return;
+                  if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+
+                  event.preventDefault();
+                  if (ready && !isSubmitting && !closing && !event.repeat) {
+                    event.currentTarget.form?.requestSubmit();
                   }
                 }}
               />
@@ -378,8 +379,10 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 {t("composer.topic")}
               </span>
               <div className="flex items-center gap-3">
-                <span className="hidden text-[10px] text-slate-400 sm:block">
-                  <kbd className="font-sans">Ctrl + Enter</kbd> {t("composer.shortcut")}
+                <span className="hidden text-[10px] text-slate-500 sm:block [@media(hover:none)_and_(pointer:coarse)]:hidden">
+                  <kbd className="font-sans">Enter</kbd> {t("composer.shortcut")}
+                  {" · "}
+                  <kbd className="font-sans">Shift + Enter</kbd> untuk baris baru
                 </span>
                 <button
                   type="submit"
