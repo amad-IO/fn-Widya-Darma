@@ -327,7 +327,7 @@ export default function AdminGalleryModal({
           <h2 className="text-lg font-bold text-slate-900">
             {initialData ? "Edit Galeri Kegiatan" : "Tambah Kegiatan Baru"}
           </h2>
-          <button
+          {!inline && <button
             type="button"
             aria-label="Tutup formulir publikasi"
             disabled={busy}
@@ -335,7 +335,7 @@ export default function AdminGalleryModal({
             className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition"
           >
             ✕
-          </button>
+          </button>}
         </div>
         {inline && (
           <div className="flex shrink-0 justify-end border-b border-slate-100 px-4 py-2 sm:px-6">
