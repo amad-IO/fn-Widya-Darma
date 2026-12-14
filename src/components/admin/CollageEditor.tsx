@@ -110,10 +110,7 @@ export default function CollageEditor() {
   }
 
   return (
-    <section
-      aria-labelledby="collage-preview-heading"
-      className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-7"
-    >
+    <section aria-labelledby="collage-preview-heading">
       <div className="mb-6 flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
         <div>
           <h3 id="collage-preview-heading" className="text-lg font-semibold text-primary">
