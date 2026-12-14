@@ -80,6 +80,10 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
   }, [router]);
 
   function navigate(next: AdminSection) {
+    setIsGalleryModalOpen(false);
+    setEditingGalleryActivity(null);
+    setIsTeacherModalOpen(false);
+    setEditingTeacher(null);
     updateAdminLocation({ section: next === "dashboard" ? null : next });
     setNotice("");
     mobileDialogRef.current?.close();
@@ -143,6 +147,10 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
     if (!teacherPendingDeletion) return;
     try {
       await removeTeacher(teacherPendingDeletion.id);
+      if (editingTeacher?.id === teacherPendingDeletion.id) {
+        setEditingTeacher(null);
+        setIsTeacherModalOpen(false);
+      }
       setNotice(`Data guru "${teacherPendingDeletion.name}" berhasil dihapus.`);
       setTeacherPendingDeletion(null);
     } catch (reason) {
@@ -170,6 +178,29 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
       </div>
     );
   }
+
+  const galleryEditor = isGalleryModalOpen && (
+    <AdminGalleryModal
+      key={editingGalleryActivity?.id ?? "new"}
+      onClose={() => { setIsGalleryModalOpen(false); setEditingGalleryActivity(null); }}
+      onSave={handleSaveGallery}
+      onDelete={handleDeleteGallery}
+      initialData={editingGalleryActivity}
+      initialCategory={galleryCategoryForTab(galleryTab)}
+      inline={Boolean(editingGalleryActivity)}
+    />
+  );
+  const teacherEditor = isTeacherModalOpen && (
+    <AdminTeacherModal
+      key={editingTeacher?.id ?? "new"}
+      onClose={() => { setIsTeacherModalOpen(false); setEditingTeacher(null); }}
+      onSave={handleSaveTeacher}
+      initialData={editingTeacher}
+      codeLabel={teacherCodeLabel}
+      fallbackPhoto={teacherFallbackPhoto}
+      inline={Boolean(editingTeacher)}
+    />
+  );
 
   return (
     <AdminLayout
@@ -221,6 +252,8 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
             onView={setViewingGalleryActivity}
             activeTab={galleryTab}
             onTabChange={setGalleryTab}
+            editingActivity={editingGalleryActivity}
+            editor={editingGalleryActivity ? galleryEditor : null}
           />
         </>
       ) : section === "guru" ? (
@@ -232,6 +265,8 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
           onEdit={handleOpenEditTeacher}
           onDelete={handleDeleteTeacher}
           onViewDetail={(t) => setViewingTeacher(t)}
+          editingTeacher={editingTeacher}
+          editor={editingTeacher ? teacherEditor : null}
         />
       ) : section === "spmb" ? (
         <AdminSpmbSection onNotify={(message) => { setNotice(message); void refreshStats(); }} />
@@ -254,14 +289,7 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
       ) : null}
 
       {/* Admin Gallery Modal */}
-      {isGalleryModalOpen && <AdminGalleryModal
-        key={editingGalleryActivity?.id ?? "new"}
-        onClose={() => setIsGalleryModalOpen(false)}
-        onSave={handleSaveGallery}
-        onDelete={handleDeleteGallery}
-        initialData={editingGalleryActivity}
-        initialCategory={galleryCategoryForTab(galleryTab)}
-      /> }
+      {section === "galeri" && !editingGalleryActivity && galleryEditor}
 
       {/* Admin Gallery Detail Modal */}
       <AdminGalleryDetailModal
@@ -274,16 +302,7 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
       />
 
       {/* Admin Teacher Modal (Add / Edit) */}
-      {isTeacherModalOpen && (
-        <AdminTeacherModal
-          key={editingTeacher?.id ?? "new"}
-          onClose={() => setIsTeacherModalOpen(false)}
-          onSave={handleSaveTeacher}
-          initialData={editingTeacher}
-          codeLabel={teacherCodeLabel}
-          fallbackPhoto={teacherFallbackPhoto}
-        />
-      )}
+      {section === "guru" && !editingTeacher && teacherEditor}
 
       {/* Teacher Detail Modal (Profil Lengkap) */}
       <TeacherDetailModal

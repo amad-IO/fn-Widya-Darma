@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState, type FormEvent } from "react";
 import { Upload } from "lucide-react";
 import { adminApi } from "@/lib/admin-api";
@@ -17,6 +18,7 @@ const initial: KnowledgeInput = { title: "", category: "", content: "", is_activ
 const fieldClass = "mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm";
 
 export default function AdminKnowledgeBase() {
+  const reduced = useReducedMotion();
   const [entries, setEntries] = useState<KnowledgePage | null>(null);
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
@@ -113,23 +115,30 @@ export default function AdminKnowledgeBase() {
       {entries && (
         <div className="space-y-2">
           {entries.data.length === 0 && <p className="text-sm text-slate-600">Belum ada materi.</p>}
-          {entries.data.map((entry) => (
-            <div key={entry.kb_id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3">
-              <div>
-                <p className="text-sm font-semibold">{entry.title}</p>
-                <p className="text-xs text-slate-600">{entry.category} · {entry.is_active ? "Aktif" : "Nonaktif"}</p>
-              </div>
-              <div className="flex gap-2">
-                <button disabled={locked} type="button" onClick={() => {
-                  setImportFeedback(undefined);
-                  setEditing(entry.kb_id);
-                  setForm({ title: entry.title, category: entry.category, content: entry.content, is_active: entry.is_active });
-                }} className="text-sm font-semibold text-primary">Edit</button>
-                <button disabled={locked} type="button" onClick={() => setRemoving(entry)} className="text-sm font-semibold text-red-700">Hapus</button>
-              </div>
-            </div>
-          ))}
-          {entries.last_page > 1 && (
+          <AnimatePresence initial={false}>
+            {entries.data.map((entry) => editing !== null && editing !== entry.kb_id ? null : (
+              <motion.div key={entry.kb_id}
+                initial={reduced ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduced ? 0 : 0.16 }}
+                className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3">
+                <div>
+                  <p className="text-sm font-semibold">{entry.title}</p>
+                  <p className="text-xs text-slate-600">{entry.category} · {entry.is_active ? "Aktif" : "Nonaktif"}</p>
+                </div>
+                <div className="flex gap-2">
+                  <button disabled={locked} type="button" onClick={() => {
+                    setImportFeedback(undefined);
+                    setEditing(entry.kb_id);
+                    setForm({ title: entry.title, category: entry.category, content: entry.content, is_active: entry.is_active });
+                  }} className="text-sm font-semibold text-primary">Edit</button>
+                  <button disabled={locked} type="button" onClick={() => setRemoving(entry)} className="text-sm font-semibold text-red-700">Hapus</button>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          {entries.last_page > 1 && editing === null && (
             <div className="flex items-center gap-3 text-sm">
               <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="text-primary disabled:opacity-40">Sebelumnya</button>
               <span>{entries.current_page} / {entries.last_page}</span>

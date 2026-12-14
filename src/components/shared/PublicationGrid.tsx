@@ -224,6 +224,7 @@ export function PublicationMosaic({
   photoOverrides,
   fillEmptySlots = false,
   animated = true,
+  sharedEditLayout = false,
 }: {
   slots?: CollageSlot[];
   text?: CollageText;
@@ -239,6 +240,7 @@ export function PublicationMosaic({
   photoOverrides?: { slot: number; image: string; alt: string; position: string }[];
   fillEmptySlots?: boolean;
   animated?: boolean;
+  sharedEditLayout?: boolean;
 }) {
   const { slots: remoteSlots, loading } = useCollage(!suppliedSlots, photoIds, photoLayout);
   const slots = suppliedSlots || remoteSlots;
@@ -370,7 +372,8 @@ export function PublicationMosaic({
                     },
                   }}
                 >
-                  <div
+                  <motion.div
+                    layoutId={sharedEditLayout ? `edit-collage-${position}` : undefined}
                     className={cn(
                       "group relative block w-full overflow-hidden rounded-[1.35rem] bg-blue-50 outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary",
                       animateMosaic && "transition-transform duration-500 ease-out hover:scale-[0.97]",
@@ -436,7 +439,7 @@ export function PublicationMosaic({
                         <Pencil size={16} />
                       </button>
                     )}
-                  </div>
+                  </motion.div>
                 </motion.div>
               );
             })}

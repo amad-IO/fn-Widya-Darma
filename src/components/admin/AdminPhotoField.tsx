@@ -46,9 +46,10 @@ function shiftCropPosition(position: number, delta: number, overflow: number) {
 export type PhotoFrame = readonly [width: number, height: number];
 
 export default function AdminPhotoField({
-  src, onApply, frame, position, folder = "site-content", disabled = false, onBusyChange, onCropPendingChange, children, dropZone = false,
+  src, onApply, frame, position, folder = "site-content", disabled = false, onBusyChange, onCropPendingChange, children, dropZone = false, hidePreview = false,
 }: {
   src: string;
+  hidePreview?: boolean;
   onApply: (path: string) => void | Promise<void>;
   frame?: PhotoFrame;
   position?: string;
@@ -164,7 +165,7 @@ export default function AdminPhotoField({
   const uploadLabel = src || showCrop ? "Ganti gambar" : "Unggah gambar";
   return (
     <div className="mt-2 flex flex-wrap items-start gap-3">
-      {src && !showCrop && (
+      {src && !showCrop && !hidePreview && (
         <Image src={src} alt="Pratinjau foto" width={144} height={frame ? Math.round(144 / aspect) : 144} unoptimized
           className={"w-28 rounded-lg border border-slate-200 bg-white " + (frame ? "object-cover" : "max-h-32 object-contain")}
           style={{ aspectRatio: frame ? aspect : undefined, height: frame ? "auto" : undefined, objectPosition: position }} />

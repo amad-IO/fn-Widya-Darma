@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { X } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { PublicationMosaic } from "@/components/shared/PublicationGrid";
 import { useCollage } from "@/hooks/useCollage";
 import { adminApi } from "@/lib/admin-api";
@@ -18,6 +20,7 @@ import {
 } from "@/lib/gallery-api";
 import AdminPhotoField from "./AdminPhotoField";
 import SaveFeedback from "./SaveFeedback";
+import InlineEditorPanel from "./InlineEditorPanel";
 
 type CollageOverride = ReturnType<typeof getPublicationCollage>["photoOverrides"][number];
 
@@ -30,6 +33,7 @@ export default function CollageEditor() {
   const collage = getPublicationCollage(content ?? {});
   const { slots, loading, error, reload } = useCollage(content !== null, collage.photoIds, collage.photoLayout);
   const [photo, setPhoto] = useState<CollageSlot | null>(null);
+  const reduced = useReducedMotion();
   const [notice, setNotice] = useState("");
   const [arrangement, setArrangement] = useState<{
     slots: CollageSlot[];
@@ -120,7 +124,7 @@ export default function CollageEditor() {
             Susunan ini sama dengan kolase yang muncul di halaman publik.
           </p>
         </div>
-        {(slots.length > 0 || collage.photoOverrides.length > 0) && !loading && !error && !isArranging && (
+        {(slots.length > 0 || collage.photoOverrides.length > 0) && !loading && !error && !isArranging && !photo && (
           <button
             type="button"
             onClick={() => {
@@ -156,30 +160,53 @@ export default function CollageEditor() {
           <SaveFeedback stage="success" message={notice} />
         </div>
       )}
-      <PublicationMosaic
-        compact
-        slots={visibleSlots}
-        text={collage.text}
-        photoOverrides={visibleOverrides}
-        fillEmptySlots={content !== null && !isArranging && !loading && !error}
-        showEmptySlots={isArranging}
-        animated={false}
-        draggedPosition={isArranging ? draggedPosition : undefined}
-        onArrangeDragStart={
-          isArranging ? (position) => setDraggedPosition(position) : undefined
-        }
-        onArrangeDrop={
-          isArranging ? (position) => movePhotoToPosition(position) : undefined
-        }
-        onEditPhoto={
-          content !== null && !loading && !error && !isArranging
-            ? (slot) => {
-                setNotice("");
-                setPhoto(slot);
-              }
-            : undefined
-        }
-      />
+      <LayoutGroup>
+        <div className="relative grid [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:self-start">
+          <AnimatePresence initial={false}>
+            {!photo && (
+              <motion.div key="mosaic" exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.18 }}>
+                <PublicationMosaic
+                  compact
+                  sharedEditLayout={!reduced}
+                  slots={visibleSlots}
+                  text={collage.text}
+                  photoOverrides={visibleOverrides}
+                  fillEmptySlots={content !== null && !isArranging && !loading && !error}
+                  showEmptySlots={isArranging}
+                  animated={false}
+                  draggedPosition={isArranging ? draggedPosition : undefined}
+                  onArrangeDragStart={
+                    isArranging ? (position) => setDraggedPosition(position) : undefined
+                  }
+                  onArrangeDrop={
+                    isArranging ? (position) => movePhotoToPosition(position) : undefined
+                  }
+                  onEditPhoto={
+                    content !== null && !loading && !error && !isArranging
+                      ? (slot) => {
+                          setNotice("");
+                          setPhoto(slot);
+                        }
+                      : undefined
+                  }
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+          {photo && (
+            <CollagePhotoEditor
+              key={photo.id}
+              slot={photo}
+              saveSlotPhoto={saveSlotPhoto}
+              onClose={() => setPhoto(null)}
+              onSaved={() => {
+                setPhoto(null);
+                setNotice("Foto kolase berhasil disimpan ke backend.");
+              }}
+            />
+          )}
+        </div>
+      </LayoutGroup>
       {!loading && !error && !slots.length && !collage.photoOverrides.length && (
         <p className="mt-5 text-center text-sm text-slate-500">
           Unggah foto melalui publikasi kegiatan terlebih dahulu. Foto yang tersimpan akan otomatis muncul sebagai slot kolase di sini.
@@ -221,18 +248,6 @@ export default function CollageEditor() {
           </div>
         </section>
       )}
-      {photo && (
-        <CollagePhotoEditor
-          key={photo.id}
-          slot={photo}
-          saveSlotPhoto={saveSlotPhoto}
-          onClose={() => setPhoto(null)}
-          onSaved={() => {
-            setPhoto(null);
-            setNotice("Foto kolase berhasil disimpan ke backend.");
-          }}
-        />
-      )}
     </section>
   );
 }
@@ -249,6 +264,7 @@ function CollagePhotoEditor({
   onSaved: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const reduced = useReducedMotion();
   const frame =
     slot.aspect === 1
       ? ([1, 1] as const)
@@ -260,34 +276,42 @@ function CollagePhotoEditor({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="crop-title"
-        className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-5 sm:p-7"
+    <div className="relative z-10 grid items-start gap-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+      <motion.div
+        layoutId={reduced ? undefined : `edit-collage-${slot.id + 1}`}
+        className="relative w-36 overflow-hidden rounded-2xl bg-blue-50 md:w-full"
+        style={{ aspectRatio: slot.aspect }}
       >
-        <div className="mb-5 flex items-center justify-between">
-          <h2 id="crop-title" className="text-xl font-semibold">
-            Atur foto kolase {slot.id + 1}
-          </h2>
-          <button
-            aria-label="Tutup editor foto"
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-          >
-            <X size={22} />
-          </button>
-        </div>
-        <AdminPhotoField
-          src={mediaUrl(slot.image)}
-          frame={frame}
-          folder="collage"
-          onBusyChange={setBusy}
-          onApply={save}
-        />
-      </section>
+        <Image src={mediaUrl(slot.image)} alt={slot.caption || ""} fill unoptimized sizes="224px" className="object-cover" />
+      </motion.div>
+      <InlineEditorPanel>
+        <section
+          aria-labelledby="crop-title"
+          className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7"
+        >
+          <div className="mb-5 flex items-center justify-between">
+            <h2 id="crop-title" className="text-xl font-semibold">
+              Atur foto kolase {slot.id + 1}
+            </h2>
+            <button
+              aria-label="Tutup editor foto"
+              type="button"
+              disabled={busy}
+              onClick={onClose}
+            >
+              <X size={22} />
+            </button>
+          </div>
+          <AdminPhotoField
+            src={mediaUrl(slot.image)}
+            frame={frame}
+            folder="collage"
+            onBusyChange={setBusy}
+            onApply={save}
+            hidePreview
+          />
+        </section>
+      </InlineEditorPanel>
     </div>
   );
 }

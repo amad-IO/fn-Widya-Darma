@@ -22,6 +22,7 @@ interface AdminGalleryModalProps {
   onDelete?: (id: string) => Promise<void>;
   initialData?: GalleryActivity | null;
   initialCategory?: string;
+  inline?: boolean;
 }
 
 const DEFAULT_CATEGORIES = galleryCategories;
@@ -77,6 +78,7 @@ function toDateValue(date: Date) {
 }
 
 export default function AdminGalleryModal({
+  inline = false,
   onClose,
   onSave,
   onDelete,
@@ -293,8 +295,8 @@ export default function AdminGalleryModal({
   const activePhoto = photos.find((photo) => photo.id === cropTargetId) || photos[0];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+    <div className={inline ? "min-w-0" : "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-xs"}>
+      <div className={inline ? "relative flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" : "relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"}>
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/50">
           <h2 className="text-lg font-bold text-slate-900">
@@ -302,6 +304,7 @@ export default function AdminGalleryModal({
           </h2>
           <button
             type="button"
+            aria-label="Tutup formulir publikasi"
             disabled={busy}
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition"
@@ -342,7 +345,8 @@ export default function AdminGalleryModal({
                 </label>
                 <button
                   type="button"
-                  onClick={openDatePicker}
+                  onClick={isDatePickerOpen ? () => setIsDatePickerOpen(false) : openDatePicker}
+                  aria-expanded={isDatePickerOpen}
                   className="mt-1 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-left text-sm text-slate-800 transition hover:border-primary/50 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
                 >
                   <span>{date ? formatEventDate(date) : "Pilih tanggal"}</span>
@@ -350,6 +354,131 @@ export default function AdminGalleryModal({
                     ⌄
                   </span>
                 </button>
+                {isDatePickerOpen && (
+                    <div
+                      aria-labelledby="date-picker-title"
+                      className="mt-2 w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white"
+                    >
+                      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                        <h3
+                          id="date-picker-title"
+                          className="text-lg font-bold text-slate-900"
+                        >
+                          Pilih Tanggal
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setIsDatePickerOpen(false)}
+                          className="rounded-lg px-2 py-1 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                        >
+                          Tutup
+                        </button>
+                      </div>
+
+                      <div className="p-5">
+                        <div className="mb-5 flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCalendarMonth(
+                                (current) =>
+                                  new Date(
+                                    current.getFullYear(),
+                                    current.getMonth() - 1,
+                                    1,
+                                  ),
+                              )
+                            }
+                            aria-label="Bulan sebelumnya"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-primary/40 hover:text-primary"
+                          >
+                            ←
+                          </button>
+                          <span className="text-sm font-bold text-slate-800">
+                            {INDONESIAN_MONTHS[calendarMonth.getMonth()]}{" "}
+                            {calendarMonth.getFullYear()}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCalendarMonth(
+                                (current) =>
+                                  new Date(
+                                    current.getFullYear(),
+                                    current.getMonth() + 1,
+                                    1,
+                                  ),
+                              )
+                            }
+                            aria-label="Bulan berikutnya"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-primary/40 hover:text-primary"
+                          >
+                            →
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400">
+                          {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map(
+                            (day) => (
+                              <span
+                                key={day}
+                                className={day === "Min" ? "text-rose-500" : ""}
+                              >
+                                {day}
+                              </span>
+                            ),
+                          )}
+                        </div>
+
+                        <div className="mt-3 grid grid-cols-7 gap-y-1">
+                          {calendarDays.map((calendarDate, index) => {
+                            if (!calendarDate) return <span key={`empty-${index}`} />;
+
+                            const value = toDateValue(calendarDate);
+                            const isSelected = value === pendingDate;
+                            const isToday = value === toDateValue(new Date());
+
+                            return (
+                              <button
+                                key={value}
+                                type="button"
+                                onClick={() => setPendingDate(value)}
+                                className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition ${
+                                  isSelected
+                                    ? "bg-primary text-white shadow-sm"
+                                    : isToday
+                                      ? "border border-primary/40 text-primary"
+                                      : "text-slate-700 hover:bg-slate-100"
+                                }`}
+                              >
+                                {calendarDate.getDate()}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-4">
+                        <button
+                          type="button"
+                          onClick={() => setIsDatePickerOpen(false)}
+                          className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
+                        >
+                          Batal
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDate(pendingDate);
+                            setIsDatePickerOpen(false);
+                          }}
+                          className="rounded-xl bg-primary px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-primary-dark"
+                        >
+                          Pilih Tanggal
+                        </button>
+                      </div>
+                    </div>
+                )}
                 {errors.date && (
                   <p className="mt-1 text-xs text-rose-500">{errors.date}</p>
                 )}
@@ -611,142 +740,6 @@ export default function AdminGalleryModal({
           </fieldset>
         </form>
       </div>
-
-      {isDatePickerOpen && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget)
-              setIsDatePickerOpen(false);
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="date-picker-title"
-            className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h3
-                id="date-picker-title"
-                className="text-lg font-bold text-slate-900"
-              >
-                Pilih Tanggal
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsDatePickerOpen(false)}
-                className="rounded-lg px-2 py-1 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-              >
-                Tutup
-              </button>
-            </div>
-
-            <div className="p-5">
-              <div className="mb-5 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCalendarMonth(
-                      (current) =>
-                        new Date(
-                          current.getFullYear(),
-                          current.getMonth() - 1,
-                          1,
-                        ),
-                    )
-                  }
-                  aria-label="Bulan sebelumnya"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-primary/40 hover:text-primary"
-                >
-                  ←
-                </button>
-                <span className="text-sm font-bold text-slate-800">
-                  {INDONESIAN_MONTHS[calendarMonth.getMonth()]}{" "}
-                  {calendarMonth.getFullYear()}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCalendarMonth(
-                      (current) =>
-                        new Date(
-                          current.getFullYear(),
-                          current.getMonth() + 1,
-                          1,
-                        ),
-                    )
-                  }
-                  aria-label="Bulan berikutnya"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-primary/40 hover:text-primary"
-                >
-                  →
-                </button>
-              </div>
-
-              <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400">
-                {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map(
-                  (day) => (
-                    <span
-                      key={day}
-                      className={day === "Min" ? "text-rose-500" : ""}
-                    >
-                      {day}
-                    </span>
-                  ),
-                )}
-              </div>
-
-              <div className="mt-3 grid grid-cols-7 gap-y-1">
-                {calendarDays.map((calendarDate, index) => {
-                  if (!calendarDate) return <span key={`empty-${index}`} />;
-
-                  const value = toDateValue(calendarDate);
-                  const isSelected = value === pendingDate;
-                  const isToday = value === toDateValue(new Date());
-
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setPendingDate(value)}
-                      className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition ${
-                        isSelected
-                          ? "bg-primary text-white shadow-sm"
-                          : isToday
-                            ? "border border-primary/40 text-primary"
-                            : "text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      {calendarDate.getDate()}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-4">
-              <button
-                type="button"
-                onClick={() => setIsDatePickerOpen(false)}
-                className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDate(pendingDate);
-                  setIsDatePickerOpen(false);
-                }}
-                className="rounded-xl bg-primary px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-primary-dark"
-              >
-                Pilih Tanggal
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {isActivityDeleteOpen && initialData && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm">

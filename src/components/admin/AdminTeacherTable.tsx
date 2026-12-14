@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, type ReactNode } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Teacher } from "@/types/teacher";
 import AdminIcon from "./AdminIcon";
+import InlineEditorPanel from "./InlineEditorPanel";
 
 interface AdminTeacherTableProps {
+  editingTeacher?: Teacher | null;
+  editor?: ReactNode;
   teachers: Teacher[];
   isLoading?: boolean;
   error?: string;
@@ -16,6 +20,8 @@ interface AdminTeacherTableProps {
 }
 
 export default function AdminTeacherTable({
+  editingTeacher,
+  editor,
   teachers,
   isLoading = false,
   error = "",
@@ -25,6 +31,7 @@ export default function AdminTeacherTable({
   onViewDetail,
 }: AdminTeacherTableProps) {
   const itemsPerPage = 10;
+  const reduced = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
 
@@ -41,7 +48,7 @@ export default function AdminTeacherTable({
   const totalPages = Math.max(1, Math.ceil(filteredTeachers.length / itemsPerPage));
   const activePage = Math.min(page, totalPages);
   const firstItemIndex = (activePage - 1) * itemsPerPage;
-  const visibleTeachers = filteredTeachers.slice(
+  const visibleTeachers = editingTeacher ? [editingTeacher] : filteredTeachers.slice(
     firstItemIndex,
     firstItemIndex + itemsPerPage,
   );
@@ -58,7 +65,7 @@ export default function AdminTeacherTable({
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-        <div className="flex justify-end border-b border-slate-100 px-5 py-3.5 sm:px-6">
+        {!editingTeacher && <div className="flex justify-end border-b border-slate-100 px-5 py-3.5 sm:px-6">
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative w-full sm:w-64">
               <input
@@ -109,7 +116,7 @@ export default function AdminTeacherTable({
               <span>Tambah Guru Baru</span>
             </button>
           </div>
-        </div>
+        </div>}
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -135,7 +142,7 @@ export default function AdminTeacherTable({
                     {error}
                   </td>
                 </tr>
-              ) : filteredTeachers.length === 0 ? (
+              ) : visibleTeachers.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}
@@ -164,116 +171,122 @@ export default function AdminTeacherTable({
                   </td>
                 </tr>
               ) : (
-                visibleTeachers.map((teacher, index) => (
-                  <tr
-                    key={teacher.id}
-                    className="hover:bg-slate-50/80 transition duration-150 group"
-                  >
-                    {/* No */}
-                    <td className="px-4 py-3.5 text-center font-medium text-slate-400 text-[11px]">
-                      {firstItemIndex + index + 1}
-                    </td>
+                <AnimatePresence initial={false}>
+                  {visibleTeachers.map((teacher, index) => (
+                    <motion.tr
+                      key={teacher.id}
+                      initial={reduced ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: reduced ? 0 : 0.16 }}
+                      className="hover:bg-slate-50/80 transition duration-150 group"
+                    >
+                      {/* No */}
+                      <td className="px-4 py-3.5 text-center font-medium text-slate-400 text-[11px]">
+                        {firstItemIndex + index + 1}
+                      </td>
 
-                    {/* Guru & Profil (Avatar + Nama + Jabatan) */}
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div
-                          onClick={() => onViewDetail(teacher)}
-                          className="relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded-full border border-slate-200 bg-slate-100 shadow-2xs group-hover:ring-2 group-hover:ring-primary/20 transition"
-                          title="Klik untuk melihat profil lengkap"
-                        >
-                          <Image
-                            src={teacher.image || "/images/staff-placeholder.svg"}
-                            alt={teacher.name}
-                            fill
-                            sizes="40px"
-                            unoptimized={teacher.image?.startsWith("/api/media?")}
-                            className="object-cover"
-                          />
+                      {/* Guru & Profil (Avatar + Nama + Jabatan) */}
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div
+                            onClick={() => onViewDetail(teacher)}
+                            className="relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded-full border border-slate-200 bg-slate-100 shadow-2xs group-hover:ring-2 group-hover:ring-primary/20 transition"
+                            title="Klik untuk melihat profil lengkap"
+                          >
+                            <Image
+                              src={teacher.image || "/images/staff-placeholder.svg"}
+                              alt={teacher.name}
+                              fill
+                              sizes="40px"
+                              unoptimized={teacher.image?.startsWith("/api/media?")}
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => onViewDetail(teacher)}
+                              className="text-left font-semibold text-slate-900 hover:text-primary transition truncate block max-w-[200px]"
+                              title={teacher.name}
+                            >
+                              {teacher.name}
+                            </button>
+                            <span className="mt-0.5 block text-[11px] text-slate-500">
+                              {teacher.status}
+                            </span>
+                          </div>
                         </div>
-                        <div className="min-w-0">
+                      </td>
+
+                      {/* Kode Guru */}
+                      <td className="px-4 py-3.5 font-medium text-slate-700">
+                        {teacher.code || "—"}
+                      </td>
+
+                      {/* Pendidikan */}
+                      <td className="px-4 py-3.5 text-slate-600">
+                        <span className="line-clamp-2 max-w-[220px]">
+                          {teacher.education?.[0] || "-"}
+                        </span>
+                      </td>
+
+                      {/* Tindakan (Eye, Edit, Delete yang Modern & Human-Centered) */}
+                      <td className="px-4 py-3.5 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          {/* View Detail */}
                           <button
                             type="button"
                             onClick={() => onViewDetail(teacher)}
-                            className="text-left font-semibold text-slate-900 hover:text-primary transition truncate block max-w-[200px]"
-                            title={teacher.name}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-primary transition shadow-2xs"
+                            title="Lihat Profil Lengkap"
                           >
-                            {teacher.name}
+                            <AdminIcon name="book" className="h-3.5 w-3.5" />
                           </button>
-                          <span className="mt-0.5 block text-[11px] text-slate-500">
-                            {teacher.status}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
 
-                    {/* Kode Guru */}
-                    <td className="px-4 py-3.5 font-medium text-slate-700">
-                      {teacher.code || "—"}
-                    </td>
-
-                    {/* Pendidikan */}
-                    <td className="px-4 py-3.5 text-slate-600">
-                      <span className="line-clamp-2 max-w-[220px]">
-                        {teacher.education?.[0] || "-"}
-                      </span>
-                    </td>
-
-                    {/* Tindakan (Eye, Edit, Delete yang Modern & Human-Centered) */}
-                    <td className="px-4 py-3.5 text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        {/* View Detail */}
-                        <button
-                          type="button"
-                          onClick={() => onViewDetail(teacher)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-primary transition shadow-2xs"
-                          title="Lihat Profil Lengkap"
-                        >
-                          <AdminIcon name="book" className="h-3.5 w-3.5" />
-                        </button>
-
-                        {/* Edit */}
-                        <button
-                          type="button"
-                          onClick={() => onEdit(teacher)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 transition shadow-2xs"
-                          title="Edit Data Guru"
-                        >
-                          <AdminIcon name="edit" className="h-3.5 w-3.5" />
-                        </button>
-
-                        {/* Delete */}
-                        <button
-                          type="button"
-                          onClick={() => onDelete(teacher.id)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition shadow-2xs"
-                          title="Hapus Data Guru"
-                        >
-                          <svg
-                            className="h-3.5 w-3.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="2"
+                          {/* Edit */}
+                          <button
+                            type="button"
+                            onClick={() => onEdit(teacher)}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 transition shadow-2xs"
+                            title="Edit Data Guru"
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                            <AdminIcon name="edit" className="h-3.5 w-3.5" />
+                          </button>
+
+                          {/* Delete */}
+                          <button
+                            type="button"
+                            onClick={() => onDelete(teacher.id)}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition shadow-2xs"
+                            title="Hapus Data Guru"
+                          >
+                            <svg
+                              className="h-3.5 w-3.5"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </AnimatePresence>
               )}
             </tbody>
           </table>
         </div>
 
         {/* 4. Footer Info Total Data yang Ringkas */}
-        <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        {!editingTeacher && <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
             Menampilkan{" "}
             <span className="font-semibold text-slate-800">
@@ -306,8 +319,9 @@ export default function AdminTeacherTable({
               Berikutnya
             </button>
           </div>
-        </div>
+        </div>}
       </div>
+      {editor && <InlineEditorPanel>{editor}</InlineEditorPanel>}
     </div>
   );
 }

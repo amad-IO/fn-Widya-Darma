@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { GalleryActivity } from "@/types/gallery";
 import CollageEditor from "./CollageEditor";
 import { journalCategoryLabel, normalizeGalleryCategory } from "@/lib/gallery-categories";
 import { cn } from "@/lib/utils";
+import InlineEditorPanel from "./InlineEditorPanel";
 
 export type GalleryTab =
   "semua" | "jurnal-karya" | "prestasi" | "galeri-kegiatan";
@@ -52,6 +54,8 @@ interface AdminGallerySectionProps {
   onView: (activity: GalleryActivity) => void;
   activeTab: GalleryTab;
   onTabChange: (tab: GalleryTab) => void;
+  editingActivity?: GalleryActivity | null;
+  editor?: ReactNode;
 }
 
 export default function AdminGallerySection({
@@ -61,7 +65,10 @@ export default function AdminGallerySection({
   onView,
   activeTab,
   onTabChange,
+  editingActivity,
+  editor,
 }: AdminGallerySectionProps) {
+  const reduced = useReducedMotion();
   const visibleActivities = useMemo(
     () =>
       activities.filter(
@@ -71,6 +78,9 @@ export default function AdminGallerySection({
       ),
     [activities, activeTab],
   );
+  const displayedActivities = editingActivity
+    ? [activities.find(({ id }) => id === editingActivity.id) ?? editingActivity]
+    : visibleActivities;
   const emptyState = {
     semua: {
       title: "Belum ada publikasi",
@@ -112,6 +122,7 @@ export default function AdminGallerySection({
             key={tab.id}
             type="button"
             aria-pressed={activeTab === tab.id}
+              disabled={Boolean(editingActivity)}
             onClick={() => onTabChange(tab.id)}
             className={cn(
               "rounded-full border px-4 py-2 text-xs font-medium transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
@@ -126,7 +137,7 @@ export default function AdminGallerySection({
       </div>
 
       <div>
-        {visibleActivities.length === 0 ? (
+        {displayedActivities.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <h4 className="font-semibold text-slate-900">
               {emptyState.title}
@@ -143,98 +154,113 @@ export default function AdminGallerySection({
             </button>
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {visibleActivities.map((activity) => {
-              const cover =
-                activity.photos.find(
-                  (photo) => photo.id === activity.coverPhotoId,
-                ) || activity.photos[0];
-              const crop = activity.cropConfig || { zoom: 1, x: 0, y: 0 };
-              return (
-                <article
-                  key={activity.id}
-                  className="group flex flex-col rounded-3xl border border-slate-100 bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onEdit(activity)}
-                    aria-label={`Edit ${activity.title}`}
-                    className="flex flex-1 flex-col text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary"
+          <div className={cn("relative grid items-start gap-5", editingActivity ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : "sm:grid-cols-2 xl:grid-cols-3")}>
+            <AnimatePresence initial={false} mode="popLayout">
+              {displayedActivities.map((activity) => {
+                const cover =
+                  activity.photos.find(
+                    (photo) => photo.id === activity.coverPhotoId,
+                  ) || activity.photos[0];
+                const crop = activity.cropConfig || { zoom: 1, x: 0, y: 0 };
+                return (
+                  <motion.article
+                    key={activity.id}
+                    layout={reduced ? false : "position"}
+                    initial={reduced ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, scale: reduced ? 1 : 0.96 }}
+                    transition={{ duration: reduced ? 0 : 0.18 }}
+                    className={cn(
+                      "group flex flex-col rounded-3xl border border-slate-100 bg-white p-3 shadow-sm",
+                      !editingActivity && "transition-shadow hover:border-blue-200 hover:shadow-lg",
+                    )}
                   >
-                    <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-2xl bg-blue-50">
-                      <Image
-                        src={cover?.url || "/images/32.webp"}
-                        alt={activity.title}
-                        fill
-                        unoptimized
-                        sizes="(min-width: 1280px) 28vw, (min-width: 640px) 45vw, 90vw"
-                        className="object-cover"
-                        style={{
-                          transform: `scale(${crop.zoom}) translate(${crop.x}%, ${crop.y}%)`,
-                        }}
-                      />
-                      <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700">
-                        {activity.status}
-                      </span>
-                      <span className="absolute inset-0 flex items-center justify-center bg-slate-950/20 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
-                        <span className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-primary">
-                          Edit publikasi
-                        </span>
-                      </span>
-                    </span>
-                    <span className="block p-4">
-                      <span className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                        <span className="font-semibold text-primary">
-                          {normalizeGalleryCategory(activity.category)}
-                        </span>
-                        <span>{activity.date}</span>
-                      </span>
-                      <span className="mt-3 block text-lg font-semibold leading-snug text-slate-900 group-hover:text-primary">
-                        {activity.title}
-                      </span>
-                      <span
-                        className="mt-2 block h-[4.5rem] overflow-hidden text-sm leading-6 text-slate-500"
-                        style={{
-                          display: "-webkit-box",
-                          WebkitBoxOrient: "vertical",
-                          WebkitLineClamp: 3,
-                        }}
-                      >
-                        {previewContent(
-                          activity.content ||
-                            "Tambahkan cerita dan dokumentasi kegiatan sekolah.",
-                        )}
-                      </span>
-                    </span>
-                  </button>
-                  <div className="mx-4 flex items-center justify-between gap-3 border-t border-slate-100 py-3 text-xs text-slate-500">
-                    <span>{activity.photos.length} foto</span>
                     <button
                       type="button"
-                      onClick={() => onView(activity)}
-                      className="rounded px-1 py-1 text-sm font-medium text-primary hover:underline"
+                      onClick={() => onEdit(activity)}
+                      disabled={Boolean(editingActivity)}
+                      aria-label={`Edit ${activity.title}`}
+                      className="flex flex-1 flex-col text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary"
                     >
-                      Lihat detail
+                      <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-2xl bg-blue-50">
+                        <Image
+                          src={cover?.url || "/images/32.webp"}
+                          alt={activity.title}
+                          fill
+                          unoptimized
+                          sizes="(min-width: 1280px) 28vw, (min-width: 640px) 45vw, 90vw"
+                          className="object-cover"
+                          style={{
+                            transform: `scale(${crop.zoom}) translate(${crop.x}%, ${crop.y}%)`,
+                          }}
+                        />
+                        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700">
+                          {activity.status}
+                        </span>
+                        <span className="absolute inset-0 flex items-center justify-center bg-slate-950/20 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+                          <span className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-primary">
+                            Edit publikasi
+                          </span>
+                        </span>
+                      </span>
+                      <span className="block p-4">
+                        <span className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                          <span className="font-semibold text-primary">
+                            {normalizeGalleryCategory(activity.category)}
+                          </span>
+                          <span>{activity.date}</span>
+                        </span>
+                        <span className="mt-3 block text-lg font-semibold leading-snug text-slate-900 group-hover:text-primary">
+                          {activity.title}
+                        </span>
+                        <span
+                          className="mt-2 block h-[4.5rem] overflow-hidden text-sm leading-6 text-slate-500"
+                          style={{
+                            display: "-webkit-box",
+                            WebkitBoxOrient: "vertical",
+                            WebkitLineClamp: 3,
+                          }}
+                        >
+                          {previewContent(
+                            activity.content ||
+                              "Tambahkan cerita dan dokumentasi kegiatan sekolah.",
+                          )}
+                        </span>
+                      </span>
                     </button>
-                  </div>
-                </article>
-              );
-            })}
-            <button
-              type="button"
-              onClick={onAdd}
-              className="group flex min-h-[340px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-blue-200 bg-white p-5 text-center transition hover:border-primary hover:bg-blue-50/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-            >
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-3xl font-light leading-none text-primary transition group-hover:scale-110 group-hover:bg-primary group-hover:text-white">
-                +
-              </span>
-              <span className="mt-4 text-base font-semibold text-slate-800">
-                Tambah Kegiatan
-              </span>
-              <span className="mt-1 text-sm text-slate-500">
-                Buat publikasi dan unggah foto baru
-              </span>
-            </button>
+                    <div className="mx-4 flex items-center justify-between gap-3 border-t border-slate-100 py-3 text-xs text-slate-500">
+                      <span>{activity.photos.length} foto</span>
+                      {!editingActivity && <button
+                        type="button"
+                        onClick={() => onView(activity)}
+                        className="rounded px-1 py-1 text-sm font-medium text-primary hover:underline"
+                      >
+                        Lihat detail
+                      </button>}
+                    </div>
+                  </motion.article>
+                );
+              })}
+              {!editingActivity && <motion.button
+                key="add-gallery"
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduced ? 0 : 0.18 }}
+                type="button"
+                onClick={onAdd}
+                className="group flex min-h-[340px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-blue-200 bg-white p-5 text-center transition hover:border-primary hover:bg-blue-50/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              >
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-3xl font-light leading-none text-primary transition group-hover:scale-110 group-hover:bg-primary group-hover:text-white">
+                  +
+                </span>
+                <span className="mt-4 text-base font-semibold text-slate-800">
+                  Tambah Kegiatan
+                </span>
+                <span className="mt-1 text-sm text-slate-500">
+                  Buat publikasi dan unggah foto baru
+                </span>
+              </motion.button>}
+            </AnimatePresence>
+            {editor && <InlineEditorPanel>{editor}</InlineEditorPanel>}
           </div>
         )}
       </div>

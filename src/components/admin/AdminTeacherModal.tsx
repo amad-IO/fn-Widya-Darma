@@ -8,6 +8,7 @@ import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
 import { mediaUrl } from "@/lib/gallery-api";
 
 interface AdminTeacherModalProps {
+  inline?: boolean;
   onClose: () => void;
   onSave: (teacher: Teacher, imagePath?: string) => Promise<void> | void;
   initialData?: Teacher | null;
@@ -19,6 +20,7 @@ const TEACHER_STATUSES: readonly TeacherStatus[] = ["Guru Tetap", "Guru Honorer"
 const DEFAULT_ROLE = "Guru Mata Pelajaran";
 
 export default function AdminTeacherModal({
+  inline = false,
   onClose,
   onSave,
   initialData,
@@ -94,10 +96,10 @@ export default function AdminTeacherModal({
     "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#31529a] focus:bg-white focus:ring-2 focus:ring-[#31529a]/15";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/70 p-3 backdrop-blur-xs sm:p-5">
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+    <div className={inline ? "min-w-0" : "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/70 p-3 backdrop-blur-xs sm:p-5"}>
+      {!inline && <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />}
 
-      <div className="relative z-10 my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div className={inline ? "w-full overflow-hidden rounded-2xl border border-slate-200 bg-white" : "relative z-10 my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"}>
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-6 py-4">
           <h2 className="text-base font-bold text-slate-900">
             {initialData ? "Edit Data Guru" : "Tambah Guru Baru"}
@@ -114,7 +116,7 @@ export default function AdminTeacherModal({
 
         <form
           onSubmit={handleSave}
-          className="max-h-[82vh] space-y-5 overflow-y-auto p-6 sm:p-8"
+          className={inline ? "space-y-5 p-6 sm:p-8" : "max-h-[82vh] space-y-5 overflow-y-auto p-6 sm:p-8"}
         >
           <div>
             <label htmlFor="teacher-name" className="mb-1.5 block text-xs font-semibold text-slate-700">

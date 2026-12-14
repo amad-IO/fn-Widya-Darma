@@ -8,6 +8,8 @@ import { readLocalSpmbDraft, readSpmbInfo, spmbEntries } from "@/lib/spmb-data";
 import { adminApi } from "@/lib/admin-api";
 import { cmsMediaUrl, type CmsContent } from "@/lib/site-content";
 import { cn } from "@/lib/utils";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import InlineEditorPanel from "./InlineEditorPanel";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
 
@@ -49,6 +51,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const [activeTab, setActiveTab] = useState<SpmbTab>("umum");
   const [isSaved, setIsSaved] = useState(false);
   const [previewBrochureOpen, setPreviewBrochureOpen] = useState(false);
+  const reduced = useReducedMotion();
   const [editingWaveIndex, setEditingWaveIndex] = useState<number | null>(null);
   const [wavePendingDeletion, setWavePendingDeletion] = useState<string | null>(null);
   const [requirementPendingDeletion, setRequirementPendingDeletion] =
@@ -279,7 +282,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
             key={id}
             type="button"
             aria-pressed={activeTab === id}
-            onClick={() => setActiveTab(id)}
+            onClick={() => { setActiveTab(id); setEditingWaveIndex(null); }}
             className="inline-flex min-h-11 items-center justify-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:bg-blue-50 aria-pressed:text-primary @sm:px-3 @2xl:justify-center @2xl:text-sm"
           >
             <Icon aria-hidden="true" size={17} strokeWidth={1.8} className="shrink-0" />
@@ -402,6 +405,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
             <button
               type="button"
               onClick={handleAddWave}
+              disabled={editingWaveIndex !== null}
               className="self-start rounded-lg bg-[#31529a] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#26437f] sm:self-auto"
             >
               + Tambah gelombang
@@ -420,44 +424,170 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {data.waves.map((wave, index) => (
-                  <tr
-                    key={wave.id || index}
-                    className="transition hover:bg-slate-50/70"
-                  >
-                    <td className="px-5 py-4 font-medium text-slate-900 sm:px-7">
-                      {wave.name}
-                    </td>
-                    <td className="px-5 py-4 text-slate-600">{wave.period}</td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={cn(
-                          "rounded-full px-2.5 py-1 text-xs font-medium",
-                          wave.status === "Aktif"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : wave.status === "Segera Dibuka"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-slate-100 text-slate-600",
-                        )}
-                      >
-                        {wave.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-slate-600">{wave.quota}</td>
-                    <td className="px-5 py-4 text-right sm:px-7">
-                      <button
-                        type="button"
-                        onClick={() => setEditingWaveIndex(index)}
-                        className="rounded-lg px-3 py-1.5 text-sm font-semibold text-[#31529a] transition hover:bg-blue-50"
-                      >
-                        Edit
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                <AnimatePresence initial={false}>
+                  {data.waves.map((wave, index) => editingWaveIndex !== null && editingWaveIndex !== index ? null : (
+                    <motion.tr
+                      key={wave.id || index}
+                      initial={reduced ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: reduced ? 0 : 0.16 }}
+                      className="transition hover:bg-slate-50/70"
+                    >
+                      <td className="px-5 py-4 font-medium text-slate-900 sm:px-7">
+                        {wave.name}
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">{wave.period}</td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-1 text-xs font-medium",
+                            wave.status === "Aktif"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : wave.status === "Segera Dibuka"
+                                ? "bg-amber-50 text-amber-700"
+                                : "bg-slate-100 text-slate-600",
+                          )}
+                        >
+                          {wave.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">{wave.quota}</td>
+                      <td className="px-5 py-4 text-right sm:px-7">
+                        <button
+                          type="button"
+                          onClick={() => setEditingWaveIndex(index)}
+                          className="rounded-lg px-3 py-1.5 text-sm font-semibold text-[#31529a] transition hover:bg-blue-50"
+                        >
+                          Edit
+                        </button>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </AnimatePresence>
               </tbody>
             </table>
           </div>
+          {editingWave && editingWaveIndex !== null && (
+            <InlineEditorPanel>
+              <div className="border-t border-slate-200 bg-white">
+                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                  <div>
+                    <h3 className="text-base font-semibold text-slate-900">
+                      Edit gelombang
+                    </h3>
+                    <p className="mt-0.5 text-sm text-slate-500">
+                      Perbarui detail jadwal pendaftaran.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditingWaveIndex(null)}
+                    aria-label="Tutup editor"
+                    className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="grid gap-4 p-5 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                      Nama gelombang
+                    </label>
+                    <input
+                      type="text"
+                      value={editingWave.name}
+                      onChange={(event) =>
+                        handleUpdateWave(editingWaveIndex, {
+                          name: event.target.value,
+                        })
+                      }
+                      className={fieldClass}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                      Periode
+                    </label>
+                    <input
+                      type="text"
+                      value={editingWave.period}
+                      onChange={(event) =>
+                        handleUpdateWave(editingWaveIndex, {
+                          period: event.target.value,
+                        })
+                      }
+                      className={fieldClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                      Status
+                    </label>
+                    <select
+                      value={editingWave.status}
+                      onChange={(event) =>
+                        handleUpdateWave(editingWaveIndex, {
+                          status: event.target.value as SpmbWave["status"],
+                        })
+                      }
+                      className={fieldClass}
+                    >
+                      <option value="Aktif">Aktif</option>
+                      <option value="Segera Dibuka">Segera dibuka</option>
+                      <option value="Ditutup">Ditutup</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                      Kuota
+                    </label>
+                    <input
+                      type="text"
+                      value={editingWave.quota}
+                      onChange={(event) =>
+                        handleUpdateWave(editingWaveIndex, {
+                          quota: event.target.value,
+                        })
+                      }
+                      className={fieldClass}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                      Potongan / beasiswa
+                    </label>
+                    <input
+                      type="text"
+                      value={editingWave.discount || ""}
+                      onChange={(event) =>
+                        handleUpdateWave(editingWaveIndex, {
+                          discount: event.target.value,
+                        })
+                      }
+                      className={fieldClass}
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteWave(editingWave.id)}
+                    className="text-sm font-semibold text-rose-600 transition hover:text-rose-700"
+                  >
+                    Hapus gelombang
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingWaveIndex(null)}
+                    className="rounded-lg bg-[#31529a] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#26437f]"
+                  >
+                    Selesai
+                  </button>
+                </div>
+              </div>
+            </InlineEditorPanel>
+          )}
         </div>
       )}
 
@@ -657,133 +787,6 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
           {saving ? "Menyimpan…" : "Simpan perubahan"}
         </button>
       </div>
-
-      {editingWave && editingWaveIndex !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
-          <button
-            type="button"
-            aria-label="Tutup editor gelombang"
-            className="absolute inset-0 cursor-default"
-            onClick={() => setEditingWaveIndex(null)}
-          />
-          <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <div>
-                <h3 className="text-base font-semibold text-slate-900">
-                  Edit gelombang
-                </h3>
-                <p className="mt-0.5 text-sm text-slate-500">
-                  Perbarui detail jadwal pendaftaran.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEditingWaveIndex(null)}
-                aria-label="Tutup editor"
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                ×
-              </button>
-            </div>
-            <div className="grid gap-4 p-5 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Nama gelombang
-                </label>
-                <input
-                  type="text"
-                  value={editingWave.name}
-                  onChange={(event) =>
-                    handleUpdateWave(editingWaveIndex, {
-                      name: event.target.value,
-                    })
-                  }
-                  className={fieldClass}
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Periode
-                </label>
-                <input
-                  type="text"
-                  value={editingWave.period}
-                  onChange={(event) =>
-                    handleUpdateWave(editingWaveIndex, {
-                      period: event.target.value,
-                    })
-                  }
-                  className={fieldClass}
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Status
-                </label>
-                <select
-                  value={editingWave.status}
-                  onChange={(event) =>
-                    handleUpdateWave(editingWaveIndex, {
-                      status: event.target.value as SpmbWave["status"],
-                    })
-                  }
-                  className={fieldClass}
-                >
-                  <option value="Aktif">Aktif</option>
-                  <option value="Segera Dibuka">Segera dibuka</option>
-                  <option value="Ditutup">Ditutup</option>
-                </select>
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Kuota
-                </label>
-                <input
-                  type="text"
-                  value={editingWave.quota}
-                  onChange={(event) =>
-                    handleUpdateWave(editingWaveIndex, {
-                      quota: event.target.value,
-                    })
-                  }
-                  className={fieldClass}
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Potongan / beasiswa
-                </label>
-                <input
-                  type="text"
-                  value={editingWave.discount || ""}
-                  onChange={(event) =>
-                    handleUpdateWave(editingWaveIndex, {
-                      discount: event.target.value,
-                    })
-                  }
-                  className={fieldClass}
-                />
-              </div>
-            </div>
-            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
-              <button
-                type="button"
-                onClick={() => handleDeleteWave(editingWave.id)}
-                className="text-sm font-semibold text-rose-600 transition hover:text-rose-700"
-              >
-                Hapus gelombang
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditingWaveIndex(null)}
-                className="rounded-lg bg-[#31529a] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#26437f]"
-              >
-                Selesai
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {previewBrochureOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm sm:p-6">
