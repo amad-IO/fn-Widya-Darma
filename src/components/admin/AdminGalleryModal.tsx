@@ -118,10 +118,40 @@ export default function AdminGalleryModal({
     photos.map((photo) => [photo.id, photo.cropConfig ||
       (photo.id === initialData?.coverPhotoId ? initialData.cropConfig : undefined) || { zoom: 1, x: 0, y: 0 }]),
   ));
+  const [status, setStatus] = useState<GalleryActivity["status"]>(initialData?.status ?? "Draf");
+  const [original] = useState(() => ({
+    title: title.trim(),
+    date,
+    authorName: authorName.trim(),
+    category,
+    content: content.trim(),
+    status,
+    photos,
+    photoCrops,
+  }));
   const cropTargetId = photos.some((photo) => photo.id === cropPhotoId)
     ? cropPhotoId
     : coverPhotoId;
-  const [status, setStatus] = useState<GalleryActivity["status"]>(initialData?.status ?? "Draf");
+  const hasChanges = !initialData
+    || title.trim() !== original.title
+    || date !== original.date
+    || authorName.trim() !== original.authorName
+    || category !== original.category
+    || content.trim() !== original.content
+    || status !== original.status
+    || photos.length !== original.photos.length
+    || photos.some((photo, index) => {
+      const previous = original.photos[index];
+      const crop = photoCrops[photo.id];
+      const previousCrop = original.photoCrops[photo.id];
+      return photo.id !== previous.id
+        || photo.url !== previous.url
+        || photo.storedUrl !== previous.storedUrl
+        || (photo.caption ?? "") !== (previous.caption ?? "")
+        || (crop?.zoom ?? 1) !== (previousCrop?.zoom ?? 1)
+        || (crop?.x ?? 0) !== (previousCrop?.x ?? 0)
+        || (crop?.y ?? 0) !== (previousCrop?.y ?? 0);
+    });
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isActivityDeleteOpen, setIsActivityDeleteOpen] = useState(false);
   const [photoPendingDeletion, setPhotoPendingDeletion] = useState<
@@ -232,7 +262,7 @@ export default function AdminGalleryModal({
   // Form Validation & Save
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (busy || pendingCrop) return;
+    if (busy || pendingCrop || !hasChanges) return;
     const form = e.currentTarget;
     setSaveError("");
     const newErrors: { [key: string]: string } = {};
@@ -308,8 +338,8 @@ export default function AdminGalleryModal({
           Hapus
         </button>
       )}
-      <button type="submit" form={formId} disabled={busy || pendingCrop}
-        className="rounded-xl bg-primary px-6 py-2 text-xs font-bold text-white shadow-md transition hover:bg-primary-dark disabled:opacity-60">
+      <button type="submit" form={formId} disabled={busy || pendingCrop || !hasChanges}
+        className="rounded-xl bg-primary px-6 py-2 text-xs font-bold text-white shadow-md transition enabled:hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50">
         {saveStageLabels[saveStage]}
       </button>
     </div>
