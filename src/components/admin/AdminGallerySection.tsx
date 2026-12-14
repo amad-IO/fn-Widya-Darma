@@ -105,26 +105,24 @@ export default function AdminGallerySection({
       <div
         role="group"
         aria-label="Filter kategori galeri kegiatan"
-        className="grid w-full grid-cols-2 gap-1.5 rounded-2xl bg-gradient-to-r from-[#07528c] via-[#0b639f] to-[#07528c] p-1.5 shadow-sm sm:grid-cols-4"
+        className="flex flex-wrap gap-2"
       >
-        {galleryTabs.map((tab) => {
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              aria-pressed={activeTab === tab.id}
-              onClick={() => onTabChange(tab.id)}
-              className={cn(
-                "rounded-xl px-3 py-2.5 text-sm font-semibold transition",
-                activeTab === tab.id
-                  ? "bg-white text-[#31529a] shadow-sm"
-                  : "text-white/80 hover:bg-white/12 hover:text-white",
-              )}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+        {galleryTabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-pressed={activeTab === tab.id}
+            onClick={() => onTabChange(tab.id)}
+            className={cn(
+              "rounded-full border px-4 py-2 text-xs font-medium transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+              activeTab === tab.id
+                ? "border-primary bg-primary text-white"
+                : "border-blue-100 bg-white text-muted hover:border-primary hover:text-primary",
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       <div>
