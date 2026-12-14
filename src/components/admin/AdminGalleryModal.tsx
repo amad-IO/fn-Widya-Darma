@@ -112,7 +112,7 @@ export default function AdminGalleryModal({
   const [content, setContent] = useState(initialData?.content ?? "");
   const [photos, setPhotos] = useState<GalleryPhoto[]>(() =>
     [...(initialData?.photos ?? [])].sort((first, second) => first.order - second.order));
-  const [coverPhotoId, setCoverPhotoId] = useState(initialData?.coverPhotoId || photos[0]?.id || "");
+  const coverPhotoId = photos[0]?.id ?? "";
   const [cropPhotoId, setCropPhotoId] = useState("");
   const [photoCrops, setPhotoCrops] = useState<Record<string, CropConfig>>(() => Object.fromEntries(
     photos.map((photo) => [photo.id, photo.cropConfig ||
@@ -189,7 +189,6 @@ export default function AdminGalleryModal({
         ),
       );
       setPhotos((current) => [...current, ...nextPhotos]);
-      if (!coverPhotoId) setCoverPhotoId(nextPhotos[0].id);
       setSaveStage("idle");
     } catch (error) {
       setSaveError((error as Error).message);
@@ -198,28 +197,17 @@ export default function AdminGalleryModal({
   };
 
   const handleDeletePhoto = (id: string) => {
-    setPhotos((prev) => {
-      const filtered = prev.filter((p) => p.id !== id);
-      const reordered = filtered.map((p, idx) => ({ ...p, order: idx + 1 }));
-      if (coverPhotoId === id && reordered.length > 0) {
-        setCoverPhotoId(reordered[0].id);
-      }
-      return reordered;
-    });
+    setPhotos((current) => current.filter((photo) => photo.id !== id));
   };
 
-  const handleMovePhoto = (index: number, direction: "up" | "down") => {
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= photos.length) return;
-
-    const updated = [...photos];
-    const temp = updated[index];
-    updated[index] = updated[targetIndex];
-    updated[targetIndex] = temp;
-
-    // Re-assign order sequence
-    const reordered = updated.map((p, idx) => ({ ...p, order: idx + 1 }));
-    setPhotos(reordered);
+  const handleMovePhoto = (index: number, targetIndex: number) => {
+    setPhotos((current) => {
+      if (targetIndex < 0 || targetIndex >= current.length || !current[index]) return current;
+      const reordered = [...current];
+      const [photo] = reordered.splice(index, 1);
+      reordered.splice(targetIndex, 0, photo);
+      return reordered;
+    });
   };
 
   const handleDeleteActivity = () => {
@@ -265,9 +253,6 @@ export default function AdminGalleryModal({
     if (photos.length === 0) {
       newErrors.photos = "Minimal 1 foto kegiatan harus diunggah!";
     }
-    if (!coverPhotoId && photos.length > 0) {
-      setCoverPhotoId(photos[0].id);
-    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -277,8 +262,6 @@ export default function AdminGalleryModal({
       }
       return;
     }
-
-    const currentCover = photos.find((p) => p.id === coverPhotoId) || photos[0];
 
     const savedActivity: GalleryActivity = {
       backendId: initialData?.backendId,
@@ -295,8 +278,8 @@ export default function AdminGalleryModal({
         order: idx + 1,
         cropConfig: photoCrops[p.id],
       })),
-      coverPhotoId: currentCover ? currentCover.id : photos[0]?.id || "",
-      cropConfig: photoCrops[currentCover?.id || ""] || { zoom: 1, x: 0, y: 0 },
+      coverPhotoId,
+      cropConfig: photoCrops[coverPhotoId] || { zoom: 1, x: 0, y: 0 },
       status,
       createdAt:
         initialData?.createdAt || new Date().toISOString().split("T")[0],
@@ -663,19 +646,18 @@ export default function AdminGalleryModal({
                                 {photo.caption || `Foto Kegiatan #${index + 1}`}
                               </p>
                               <div className="mt-0.5 flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => setCoverPhotoId(photo.id)}
-                                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full transition ${
-                                    isCover
-                                      ? "bg-primary text-white"
-                                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                                  }`}
-                                >
-                                  {isCover
-                                    ? "★ Sampul Utama"
-                                    : "Set Jadi Sampul"}
-                                </button>
+                                {isCover ? (
+                                  <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-white">★ Sampul Utama</span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMovePhoto(index, 0)}
+                                    title="Pindahkan foto ke urutan pertama"
+                                    className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-200"
+                                  >
+                                    Set Jadi Sampul
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => setCropPhotoId(photo.id)}
@@ -693,7 +675,7 @@ export default function AdminGalleryModal({
                             <button
                               type="button"
                               disabled={index === 0}
-                              onClick={() => handleMovePhoto(index, "up")}
+                              onClick={() => handleMovePhoto(index, index - 1)}
                               title="Pindahkan ke Atas"
                               className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-30"
                             >
@@ -702,7 +684,7 @@ export default function AdminGalleryModal({
                             <button
                               type="button"
                               disabled={index === photos.length - 1}
-                              onClick={() => handleMovePhoto(index, "down")}
+                              onClick={() => handleMovePhoto(index, index + 1)}
                               title="Pindahkan ke Bawah"
                               className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-30"
                             >

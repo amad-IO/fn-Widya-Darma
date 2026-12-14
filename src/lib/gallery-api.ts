@@ -221,15 +221,9 @@ export async function saveNews(
   onStage: (stage: SaveStage) => void,
 ): Promise<GalleryActivity> {
   onStage("preparing");
-  const cover =
-    activity.photos.find((photo) => photo.id === activity.coverPhotoId) ||
-    activity.photos[0];
-  const ordered = cover
-    ? [cover, ...activity.photos.filter((photo) => photo.id !== cover.id)]
-    : [];
   const photos: { id?: number; url: string; caption: string; order: number }[] = [];
   const updatePhotos = !activity.backendId || activity.photosChanged !== false;
-  for (const [index, photo] of (updatePhotos ? ordered : []).entries()) {
+  for (const [index, photo] of (updatePhotos ? activity.photos : []).entries()) {
     const crop = photo.cropConfig;
     const changedCrop = crop && (crop.zoom !== 1 || crop.x !== 0 || crop.y !== 0);
     const id = /^\d+$/.test(photo.id) ? Number(photo.id) : undefined;
