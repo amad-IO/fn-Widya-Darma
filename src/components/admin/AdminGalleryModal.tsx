@@ -323,25 +323,22 @@ export default function AdminGalleryModal({
     <div className={inline ? "h-full min-h-0 min-w-0" : "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-xs"}>
       <div className={inline ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" : "relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"}>
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/50">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-100 bg-slate-50/50 px-4 py-3 sm:px-6 sm:py-4">
           <h2 className="text-lg font-bold text-slate-900">
             {initialData ? "Edit Galeri Kegiatan" : "Tambah Kegiatan Baru"}
           </h2>
-          {!inline && <button
-            type="button"
-            aria-label="Tutup formulir publikasi"
-            disabled={busy}
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition"
-          >
-            ✕
-          </button>}
+          {inline ? <div className="ml-auto">{actions}</div> : (
+            <button
+              type="button"
+              aria-label="Tutup formulir publikasi"
+              disabled={busy}
+              onClick={onClose}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition"
+            >
+              ✕
+            </button>
+          )}
         </div>
-        {inline && (
-          <div className="flex shrink-0 justify-end border-b border-slate-100 px-4 py-2 sm:px-6">
-            {actions}
-          </div>
-        )}
 
         {/* Modal Form Body */}
         <form
