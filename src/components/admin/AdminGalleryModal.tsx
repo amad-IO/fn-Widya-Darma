@@ -10,6 +10,7 @@ import { saveStageLabels, type SaveStage } from "@/lib/gallery-api";
 import { GalleryActivity, GalleryPhoto, CropConfig } from "@/types/gallery";
 import type { Teacher } from "@/types/teacher";
 import RoundedSelect from "@/components/ui/rounded-select";
+import SearchableSelect from "@/components/ui/searchable-select";
 import {
   galleryCategories,
   journalCategoryLabel,
@@ -525,18 +526,16 @@ export default function AdminGalleryModal({
                 </div>
 
                 <div className="min-w-0">
-                  <label htmlFor={`${formId}-author`} className="block text-xs font-semibold text-slate-700">
+                  <label id={`${formId}-author-label`} htmlFor={`${formId}-author`} className="block text-xs font-semibold text-slate-700">
                     Nama Penulis <span className="text-rose-500">*</span>
                   </label>
-                  <RoundedSelect
+                  <SearchableSelect
                     id={`${formId}-author`}
                     value={authorName}
                     onValueChange={setAuthorName}
                     disabled={busy || !authorOptions.length}
-                    required
                     invalid={Boolean(errors.authorName)}
-                    className="mt-1"
-                    placeholder={authorsLoading ? "Memuat daftar penulis…" : authorsError ? "Daftar penulis gagal dimuat" : authorOptions.length ? "Pilih guru atau tenaga kependidikan" : "Belum ada data penulis"}
+                    placeholder={authorsLoading ? "Memuat daftar penulis…" : authorsError ? "Daftar penulis gagal dimuat" : authorOptions.length ? "Cari nama penulis" : "Belum ada data penulis"}
                     options={[
                       ...(showSavedAuthor ? [{ value: savedAuthor, label: `${savedAuthor} (tersimpan)` }] : []),
                       ...authorOptions.map((name) => ({ value: name, label: name })),
