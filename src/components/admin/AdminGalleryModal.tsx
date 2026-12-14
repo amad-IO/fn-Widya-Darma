@@ -603,9 +603,10 @@ export default function AdminGalleryModal({
 
               <section className="border-t border-slate-200 pt-5">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-bold text-slate-800">
-                    Edit Foto
-                  </h3>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-800">Edit Foto</h3>
+                    {inline && <p className="mt-1 text-xs text-slate-500">{photos.length} foto</p>}
+                  </div>
                   <input
                     type="file"
                     ref={fileInputRef}
@@ -762,13 +763,12 @@ export default function AdminGalleryModal({
               )}
             </div>
 
-            {/* Footer Actions */}
-            <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-4 bg-white sticky bottom-0">
-              <span className="text-xs text-slate-500">
-                {photos.length} Foto
-              </span>
-              {!inline && actions}
-            </div>
+            {!inline && (
+              <div className="sticky bottom-0 mt-8 flex items-center justify-between border-t border-slate-100 bg-white pt-4">
+                <span className="text-xs text-slate-500">{photos.length} Foto</span>
+                {actions}
+              </div>
+            )}
           </fieldset>
         </form>
       </div>
