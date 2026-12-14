@@ -8,6 +8,24 @@ export type CmsValue =
 
 export type CmsContent = Record<string, CmsValue>;
 
+export const spmbContentKeys = [
+  "spmb.period.year",
+  "spmb.period.status",
+  "spmb.period.wave",
+  "spmb.hero.customTitle",
+  "spmb.hero.subtitle",
+  "spmb.fees.registration",
+  "spmb.help.whatsapp",
+  "spmb.help.email",
+  "spmb.documents.brochure",
+  "spmb.documents.url",
+  "spmb.documents.brochureName",
+  "spmb.documents.brochureDate",
+  "spmb.schedule.rows",
+  "spmb.requirements.items",
+  "spmb.workflow.steps",
+] as const;
+
 export type CmsField = {
   key: string;
   label: string;

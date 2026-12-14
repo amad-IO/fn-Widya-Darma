@@ -8,7 +8,7 @@ import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 import { siteContact } from "@/lib/site-content-core";
 import { admissionDefaults, publicImage, publicList, publicPhotoAlt, publicPosition, publicText } from "@/lib/site-content-public";
 export function generateMetadata() {
-  return sitePageMetadata("spmb", "SPMB");
+  return sitePageMetadata("SPMB");
 }
 
 // ─── Static barcode pattern (server/client safe) ───────────────────────────

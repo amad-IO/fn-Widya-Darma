@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
-import { getSiteContent } from "@/lib/site-content-server";
-import { cmsMediaUrl, cmsValue } from "@/lib/site-content";
 import "./globals.css";
 
 const jakarta = localFont({
@@ -11,18 +9,14 @@ const jakarta = localFont({
     display: "swap",
     weight: "200 800",
 });
-export async function generateMetadata(): Promise<Metadata> {
-    const content = await getSiteContent();
-    const suffix = cmsValue(content, "seo.default.suffix", "SMA Widya Darma").trim() || "SMA Widya Darma";
-    const description = cmsValue(content, "seo.default.description", "Website resmi SMA Widya Darma Surabaya.");
-    const icon = cmsMediaUrl(cmsValue(content, "school.favicon", "")) || "/icon.png";
+export function generateMetadata(): Metadata {
     const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL;
     const metadataBase = siteOrigin && URL.canParse(siteOrigin) ? new URL(siteOrigin) : undefined;
     return {
-        title: { default: suffix, template: `%s - ${suffix}` },
-        description,
+        title: { default: "SMA Widya Darma", template: "%s - SMA Widya Darma" },
+        description: "Website resmi SMA Widya Darma Surabaya.",
         metadataBase,
-        icons: { icon },
+        icons: { icon: "/icon.png" },
     };
 }
 export default function RootLayout({

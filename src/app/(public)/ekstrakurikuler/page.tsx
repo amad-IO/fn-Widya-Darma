@@ -9,7 +9,7 @@ import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 import { extracurricularDefaults, publicCallToAction, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
 
 export function generateMetadata() {
-  return sitePageMetadata("ekstrakurikuler", "Ekstrakurikuler");
+  return sitePageMetadata("Ekstrakurikuler");
 }
 
 export default async function EkstrakurikulerPage() {

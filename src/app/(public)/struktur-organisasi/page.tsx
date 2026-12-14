@@ -7,7 +7,7 @@ import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 import { deputyDefaults, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
 
 export function generateMetadata() {
-  return sitePageMetadata("struktur-organisasi", "Struktur Organisasi");
+  return sitePageMetadata("Struktur Organisasi");
 }
 
 export default async function OrganizationPage() {

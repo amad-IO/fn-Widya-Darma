@@ -4,7 +4,7 @@ import { sitePageMetadata } from "@/lib/site-content-server";
 export const dynamic = "force-dynamic";
 
 export function generateMetadata() {
-  return sitePageMetadata("kegiatan", "Kegiatan");
+  return sitePageMetadata("Kegiatan");
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

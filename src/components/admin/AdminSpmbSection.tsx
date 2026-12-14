@@ -78,7 +78,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     return () => controller.abort();
   }, [revision]);
 
-  const savedEntries = baseline ? spmbEntries(baseline) : {};
+  const savedEntries: CmsContent = baseline ? spmbEntries(baseline) : {};
   const entries = Object.fromEntries(Object.entries(spmbEntries(data)).filter(([key, value]) =>
     JSON.stringify(value) !== JSON.stringify(savedEntries[key])));
   const dirty = Object.keys(entries).length > 0;

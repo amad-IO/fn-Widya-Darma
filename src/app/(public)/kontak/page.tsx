@@ -3,7 +3,7 @@ import { coreText, siteContact } from "@/lib/site-content-core";
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 
 export function generateMetadata() {
-  return sitePageMetadata("kontak", "Kontak sekolah");
+  return sitePageMetadata("Kontak sekolah");
 }
 
 export default async function KontakPage() {

@@ -1,5 +1,5 @@
 import { admissionDefaults, publicList, publicText } from "@/lib/site-content-public";
-import { cmsLink, cmsValue, type CmsContent } from "@/lib/site-content";
+import { cmsLink, cmsValue, type CmsContent, type CmsValue, type spmbContentKeys } from "@/lib/site-content";
 import type { SpmbInfo, SpmbWave } from "@/types/spmb";
 
 const localDraftKey = "widya_darma_spmb_data";
@@ -50,7 +50,7 @@ export function readSpmbInfo(content: CmsContent): SpmbInfo {
   };
 }
 
-export function spmbEntries(info: SpmbInfo): CmsContent {
+export function spmbEntries(info: SpmbInfo): Record<(typeof spmbContentKeys)[number], CmsValue> {
   const currentWave = info.waves.find((wave) => wave.status === "Aktif")
     ?? info.waves.find((wave) => wave.status === "Segera Dibuka");
   return {

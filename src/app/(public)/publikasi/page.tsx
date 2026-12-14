@@ -7,7 +7,7 @@ import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 import { getPublicationCollage, publicImage, publicPhotoAlt, publicPosition, publicText } from "@/lib/site-content-public";
 
 export function generateMetadata() {
-  return sitePageMetadata("publikasi", "Galeri Kegiatan");
+  return sitePageMetadata("Galeri Kegiatan");
 }
 
 export default async function PublicationsPage() {

@@ -7,7 +7,7 @@ import { coreImage, coreMediaPath, coreTemplate, coreText, coreUnoptimized } fro
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 
 export function generateMetadata() {
-  return sitePageMetadata("guru", "Profil Guru");
+  return sitePageMetadata("Profil Guru");
 }
 
 export default async function TeachersPage() {

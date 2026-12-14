@@ -7,7 +7,7 @@ import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 import { publicCallToAction, publicText } from "@/lib/site-content-public";
 
 export function generateMetadata() {
-  return sitePageMetadata("visi-misi", "Visi & Misi");
+  return sitePageMetadata("Visi & Misi");
 }
 
 export default async function VisiMisiPage() {

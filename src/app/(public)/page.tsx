@@ -7,7 +7,7 @@ import StaffSection from "@/components/sections/StaffSection";
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 
 export function generateMetadata() {
-  return sitePageMetadata("beranda", "Beranda");
+  return sitePageMetadata("Beranda");
 }
 
 export default async function Home() {

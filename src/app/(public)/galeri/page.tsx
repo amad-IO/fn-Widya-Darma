@@ -2,7 +2,7 @@ import GalleryGrid from "@/components/shared/GalleryGrid";
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 
 export function generateMetadata() {
-  return sitePageMetadata("galeri", "Galeri Foto");
+  return sitePageMetadata("Galeri Foto");
 }
 
 export default async function GaleriPage() {

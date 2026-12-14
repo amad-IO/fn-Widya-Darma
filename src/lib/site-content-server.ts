@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
 import { cache } from "react";
+import { announcementKey } from "@/lib/announcement";
 import { backendUrl } from "@/lib/backend-proxy";
-import { cmsMediaUrl, cmsValue, type CmsContent } from "@/lib/site-content";
+import { collageLayoutKey } from "@/lib/collage-settings";
+import { spmbContentKeys, type CmsContent } from "@/lib/site-content";
+
+const editableKeys = [
+  ...spmbContentKeys,
+  collageLayoutKey,
+  "publikasi.collage.overrides",
+  announcementKey,
+];
 
 export const getSiteContent = cache(async (): Promise<CmsContent> => {
   try {
@@ -12,31 +21,15 @@ export const getSiteContent = cache(async (): Promise<CmsContent> => {
     });
     if (!response.ok) return {};
     const { success, data } = await response.json();
-    return success && data && typeof data === "object" && !Array.isArray(data)
-      ? data
-      : {};
+    if (!success || !data || typeof data !== "object" || Array.isArray(data)) return {};
+    return Object.fromEntries(
+      editableKeys.filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]]),
+    );
   } catch {
     return {};
   }
 });
 
-export async function sitePageMetadata(page: string, title: string): Promise<Metadata> {
-  const content = await getSiteContent();
-  const value = (field: string, fallback = "") =>
-    cmsValue(content, `seo.${page}.${field}`, fallback).trim();
-  const heading = value("title", title) || title;
-  const description = value("description");
-  const image = cmsMediaUrl(value("image"));
-  const suffix = cmsValue(content, "seo.default.suffix", "SMA Widya Darma").trim() || "SMA Widya Darma";
-  return {
-    title: heading,
-    ...(description && { description }),
-    ...(description || image ? {
-      openGraph: {
-        title: `${heading} - ${suffix}`,
-        ...(description && { description }),
-        ...(image && { images: [{ url: image, alt: `Gambar untuk halaman ${heading}` }] }),
-      },
-    } : {}),
-  };
+export function sitePageMetadata(title: string): Metadata {
+  return { title };
 }

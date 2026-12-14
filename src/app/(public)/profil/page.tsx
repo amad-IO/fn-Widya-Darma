@@ -6,7 +6,7 @@ import { coreImage, coreText, coreUnoptimized, getMissionPoints } from "@/lib/si
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 
 export function generateMetadata() {
-  return sitePageMetadata("profil", "Profil Sekolah");
+  return sitePageMetadata("Profil Sekolah");
 }
 
 const photoLayouts = [
