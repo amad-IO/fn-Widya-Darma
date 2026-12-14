@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { adminApi } from "@/lib/admin-api";
 import { announcementKey, getAnnouncement } from "@/lib/announcement";
@@ -8,6 +8,7 @@ import { cmsLink, cmsMediaUrl, type CmsContent } from "@/lib/site-content";
 import AdminPhotoField from "./AdminPhotoField";
 
 export default function AdminAnnouncement() {
+  const formId = useId();
   const [draft, setDraft] = useState<ReturnType<typeof getAnnouncement>>();
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -62,20 +63,26 @@ export default function AdminAnnouncement() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Pengumuman</h2>
         {draft && (
-          <button
-            type="button"
-            role="switch"
-            aria-label="Tampilkan pengumuman"
-            aria-checked={draft.enabled}
-            disabled={saving || uploading}
-            onClick={() => edit({ enabled: !draft.enabled })}
-            className="group inline-flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-semibold text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
-          >
-            <span aria-hidden="true">{draft.enabled ? "Aktif" : "Nonaktif"}</span>
-            <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-slate-400 transition-colors group-aria-checked:bg-primary motion-reduce:transition-none">
-              <span className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-5 motion-reduce:transition-none" />
-            </span>
-          </button>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+            <button
+              type="button"
+              role="switch"
+              aria-label="Tampilkan pengumuman"
+              aria-checked={draft.enabled}
+              disabled={saving || uploading}
+              onClick={() => edit({ enabled: !draft.enabled })}
+              className="group inline-flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-semibold text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+            >
+              <span aria-hidden="true">{draft.enabled ? "Aktif" : "Nonaktif"}</span>
+              <span aria-hidden="true" className="relative h-6 w-11 rounded-full bg-slate-400 transition-colors group-aria-checked:bg-primary motion-reduce:transition-none">
+                <span className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-5 motion-reduce:transition-none" />
+              </span>
+            </button>
+            <button type="submit" form={formId} disabled={saving || uploading || pendingCrop}
+              className="min-h-10 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition enabled:hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
+              {saving ? "Menyimpan…" : "Simpan perubahan"}
+            </button>
+          </div>
         )}
       </div>
       {!draft && !error && <p role="status">Memuat pengumuman…</p>}
@@ -106,7 +113,7 @@ export default function AdminAnnouncement() {
               )}
             </AdminPhotoField>
           </div>
-          <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
+          <form id={formId} onSubmit={(event) => { event.preventDefault(); void save(); }}>
             <fieldset disabled={saving || uploading} className="grid gap-4">
               <label className="text-sm font-semibold">
                 Deskripsi gambar
@@ -120,11 +127,6 @@ export default function AdminAnnouncement() {
                   maxLength={2048} placeholder="/spmb"
                   className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 font-normal" />
               </label>
-              <div className="flex flex-wrap items-center gap-3">
-                <button type="submit" disabled={pendingCrop} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-                  {saving ? "Menyimpan…" : "Simpan perubahan"}
-                </button>
-              </div>
             </fieldset>
           </form>
         </>
