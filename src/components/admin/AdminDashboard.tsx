@@ -190,7 +190,6 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
       authors={teachers}
       authorsLoading={isTeachersLoading}
       authorsError={Boolean(teachersError)}
-      inline={Boolean(editingGalleryActivity)}
     />
   );
   const teacherEditor = isTeacherModalOpen && (
@@ -208,7 +207,7 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
   return (
     <AdminLayout
       section={section}
-      focusEditor={section === "galeri" && Boolean(editingGalleryActivity)}
+      focusEditor={section === "galeri" && isGalleryModalOpen}
       galleryCount={galleryActivities.length}
       teachersCount={teachers.length}
       notice={notice}
@@ -231,13 +230,13 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
         />
       ) : section === "galeri" ? (
         <>
-          {galleryLoading && !editingGalleryActivity && (
+          {galleryLoading && !isGalleryModalOpen && (
             <SaveFeedback
               stage="preparing"
               message="Memuat publikasi dari backend…"
             />
           )}
-          {galleryError && !editingGalleryActivity && (
+          {galleryError && !isGalleryModalOpen && (
             <div className="mb-4">
               <SaveFeedback stage="error" error={galleryError} />
               <button
@@ -257,7 +256,7 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
             activeTab={galleryTab}
             onTabChange={setGalleryTab}
             editingActivity={editingGalleryActivity}
-            editor={editingGalleryActivity ? galleryEditor : null}
+            editor={galleryEditor}
           />
         </>
       ) : section === "guru" ? (
@@ -291,9 +290,6 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
       ) : section === "pengumuman" ? (
         <AdminAnnouncement />
       ) : null}
-
-      {/* Admin Gallery Modal */}
-      {section === "galeri" && !editingGalleryActivity && galleryEditor}
 
       {/* Admin Gallery Detail Modal */}
       <AdminGalleryDetailModal

@@ -69,6 +69,7 @@ export default function AdminGallerySection({
   editor,
 }: AdminGallerySectionProps) {
   const reduced = useReducedMotion();
+  const editorOpen = Boolean(editor);
   const visibleActivities = useMemo(
     () =>
       activities.filter(
@@ -80,7 +81,7 @@ export default function AdminGallerySection({
   );
   const displayedActivities = editingActivity
     ? [activities.find(({ id }) => id === editingActivity.id) ?? editingActivity]
-    : visibleActivities;
+    : editorOpen ? [] : visibleActivities;
   const emptyState = {
     semua: {
       title: "Belum ada publikasi",
@@ -105,8 +106,8 @@ export default function AdminGallerySection({
   }[activeTab];
 
   return (
-    <section className={cn("mx-auto w-full max-w-6xl", editingActivity ? "flex min-h-0 flex-1 flex-col gap-3 sm:gap-5" : "space-y-8 pb-8")}>
-      {!editingActivity && (
+    <section className={cn("mx-auto w-full max-w-6xl", editorOpen ? "flex min-h-0 flex-1 flex-col gap-3 sm:gap-5" : "space-y-8 pb-8")}>
+      {!editorOpen && (
         <>
           <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
             Galeri Kegiatan
@@ -125,7 +126,7 @@ export default function AdminGallerySection({
             key={tab.id}
             type="button"
             aria-pressed={activeTab === tab.id}
-            disabled={Boolean(editingActivity)}
+            disabled={editorOpen}
             onClick={() => onTabChange(tab.id)}
             className={cn(
               "rounded-full border px-4 py-2 text-xs font-medium transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
@@ -139,8 +140,8 @@ export default function AdminGallerySection({
         ))}
       </div>
 
-      <div className={editingActivity ? "min-h-0 flex-1" : undefined}>
-        {displayedActivities.length === 0 ? (
+      <div className={editorOpen ? "min-h-0 flex-1" : undefined}>
+        {displayedActivities.length === 0 && !editorOpen ? (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <h4 className="font-semibold text-slate-900">
               {emptyState.title}
@@ -159,7 +160,8 @@ export default function AdminGallerySection({
         ) : (
           <div className={cn("relative grid items-start", editingActivity
             ? "h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-5"
-            : "gap-5 sm:grid-cols-2 xl:grid-cols-3")}>
+            : editorOpen ? "h-full min-h-0 grid-rows-[minmax(0,1fr)]"
+              : "gap-5 sm:grid-cols-2 xl:grid-cols-3")}>
             <AnimatePresence initial={false} mode="popLayout">
               {displayedActivities.map((activity) => {
                 const cover =
@@ -246,7 +248,7 @@ export default function AdminGallerySection({
                   </motion.article>
                 );
               })}
-              {!editingActivity && <motion.button
+              {!editorOpen && <motion.button
                 key="add-gallery"
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduced ? 0 : 0.18 }}

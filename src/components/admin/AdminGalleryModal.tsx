@@ -26,7 +26,6 @@ interface AdminGalleryModalProps {
   onDelete?: (id: string) => Promise<void>;
   initialData?: GalleryActivity | null;
   initialCategory?: string;
-  inline?: boolean;
   authors: Pick<Teacher, "name">[];
   authorsLoading: boolean;
   authorsError: boolean;
@@ -83,7 +82,6 @@ function toDateValue(date: Date) {
 }
 
 export default function AdminGalleryModal({
-  inline = false,
   onClose,
   onSave,
   onDelete,
@@ -286,10 +284,8 @@ export default function AdminGalleryModal({
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      if (inline) {
-        setSaveError(Object.values(newErrors)[0]);
-        form.scrollTop = 0;
-      }
+      setSaveError(Object.values(newErrors)[0]);
+      form.scrollTop = 0;
       return;
     }
 
@@ -321,7 +317,7 @@ export default function AdminGalleryModal({
     } catch (error) {
       setSaveError((error as Error).message);
       setSaveStage("error");
-      if (inline) form.scrollTop = 0;
+      form.scrollTop = 0;
     }
   };
 
@@ -346,24 +342,14 @@ export default function AdminGalleryModal({
   );
 
   return (
-    <div className={inline ? "h-full min-h-0 min-w-0" : "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-xs"}>
-      <div className={inline ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" : "relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"}>
+    <div className="h-full min-h-0 min-w-0">
+      <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
         {/* Header */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-100 bg-slate-50/50 px-4 py-3 sm:px-6 sm:py-4">
           <h2 className="text-lg font-bold text-slate-900">
             {initialData ? "Edit Galeri Kegiatan" : "Tambah Kegiatan Baru"}
           </h2>
-          {inline ? <div className="ml-auto">{actions}</div> : (
-            <button
-              type="button"
-              aria-label="Tutup formulir publikasi"
-              disabled={busy}
-              onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition"
-            >
-              ✕
-            </button>
-          )}
+          <div className="ml-auto">{actions}</div>
         </div>
 
         {/* Modal Form Body */}
@@ -618,7 +604,7 @@ export default function AdminGalleryModal({
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-bold text-slate-800">Edit Foto</h3>
-                    {inline && <p className="mt-1 text-xs text-slate-500">{photos.length} foto</p>}
+                    <p className="mt-1 text-xs text-slate-500">{photos.length} foto</p>
                   </div>
                   <input
                     type="file"
@@ -775,12 +761,6 @@ export default function AdminGalleryModal({
               )}
             </div>
 
-            {!inline && (
-              <div className="sticky bottom-0 mt-8 flex items-center justify-between border-t border-slate-100 bg-white pt-4">
-                <span className="text-xs text-slate-500">{photos.length} Foto</span>
-                {actions}
-              </div>
-            )}
           </fieldset>
         </form>
       </div>
