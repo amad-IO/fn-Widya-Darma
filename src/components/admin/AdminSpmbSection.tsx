@@ -643,10 +643,10 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                     <button
                       type="button"
                       onClick={() => handleDeleteReq(index)}
-                      aria-label="Hapus persyaratan"
-                      className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      aria-label={`Hapus persyaratan ${index + 1}`}
+                      className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
                     >
-                      ×
+                      <Trash2 aria-hidden="true" size={16} />
                     </button>
                   </li>
                 ))}
