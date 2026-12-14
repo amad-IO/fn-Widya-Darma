@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useId, useState, useRef } from "react";
 import Image from "next/image";
 import SaveFeedback from "./SaveFeedback";
 import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
@@ -85,6 +85,7 @@ export default function AdminGalleryModal({
   initialData,
   initialCategory = "Galeri Kegiatan",
 }: AdminGalleryModalProps) {
+  const formId = useId();
   const [saveStage, setSaveStage] = useState<SaveStage>("idle");
   const [saveError, setSaveError] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -228,9 +229,10 @@ export default function AdminGalleryModal({
   };
 
   // Form Validation & Save
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy || pendingCrop) return;
+    const form = e.currentTarget;
     setSaveError("");
     const newErrors: { [key: string]: string } = {};
 
@@ -256,6 +258,10 @@ export default function AdminGalleryModal({
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
+      if (inline) {
+        setSaveError(Object.values(newErrors)[0]);
+        form.scrollTop = 0;
+      }
       return;
     }
 
@@ -289,10 +295,29 @@ export default function AdminGalleryModal({
     } catch (error) {
       setSaveError((error as Error).message);
       setSaveStage("error");
+      if (inline) form.scrollTop = 0;
     }
   };
 
   const activePhoto = photos.find((photo) => photo.id === cropTargetId) || photos[0];
+  const actions = (
+    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+      <button type="button" disabled={busy} onClick={onClose}
+        className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
+        Batal
+      </button>
+      {initialData && onDelete && (
+        <button type="button" disabled={busy} onClick={handleDeleteActivity}
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100">
+          Hapus
+        </button>
+      )}
+      <button type="submit" form={formId} disabled={busy || pendingCrop}
+        className="rounded-xl bg-primary px-6 py-2 text-xs font-bold text-white shadow-md transition hover:bg-primary-dark disabled:opacity-60">
+        {saveStageLabels[saveStage]}
+      </button>
+    </div>
+  );
 
   return (
     <div className={inline ? "h-full min-h-0 min-w-0" : "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-xs"}>
@@ -312,9 +337,15 @@ export default function AdminGalleryModal({
             ✕
           </button>
         </div>
+        {inline && (
+          <div className="flex shrink-0 justify-end border-b border-slate-100 px-4 py-2 sm:px-6">
+            {actions}
+          </div>
+        )}
 
         {/* Modal Form Body */}
         <form
+          id={formId}
           onSubmit={handleSubmit}
           className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain p-6"
         >
@@ -709,31 +740,7 @@ export default function AdminGalleryModal({
               <span className="text-xs text-slate-500">
                 {photos.length} Foto
               </span>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={onClose}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
-                >
-                  Batal
-                </button>
-                {initialData && onDelete && (
-                  <button
-                    type="button"
-                    onClick={handleDeleteActivity}
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100"
-                  >
-                    Hapus
-                  </button>
-                )}
-                <button
-                  type="submit" disabled={pendingCrop}
-                  className="rounded-xl bg-primary px-6 py-2 text-xs font-bold text-white shadow-md hover:bg-primary-dark transition"
-                >
-                  {saveStageLabels[saveStage]}
-                </button>
-              </div>
+              {!inline && actions}
             </div>
           </fieldset>
         </form>
