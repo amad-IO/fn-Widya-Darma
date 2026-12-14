@@ -259,11 +259,22 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     <section className="@container space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Informasi SPMB</h2>
-        <a href="/spmb" target="_blank" rel="noreferrer"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-primary transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-          Buka halaman publik <ArrowUpRight aria-hidden="true" size={16} />
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <a href="/spmb" target="_blank" rel="noreferrer"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-primary transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            Buka halaman publik <ArrowUpRight aria-hidden="true" size={16} />
+          </a>
+          <button type="button" disabled={busy || !dirty || pendingCrop || missingStepTitle} onClick={() => void handleSave()}
+            className="min-h-10 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition enabled:hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
+            {saving ? "Menyimpan…" : "Simpan perubahan"}
+          </button>
+        </div>
       </header>
+      {error ? <p role="alert" className="text-sm text-red-700">{error}</p> :
+        pendingCrop ? <p className="text-sm text-slate-600">Terapkan potongan foto sebelum menyimpan.</p> :
+          missingStepTitle ? <p className="text-sm text-slate-600">Isi judul setiap langkah sebelum menyimpan.</p> :
+            isSaved && !dirty ? <p role="status" className="text-sm text-emerald-700">Perubahan tersimpan</p> :
+              dirty ? <p className="text-sm text-slate-600">Ada perubahan yang belum disimpan.</p> : null}
       {localDraft && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <p>Ada data SPMB lama di browser ini.</p>
@@ -777,19 +788,6 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
         </div>
       )}
       </fieldset>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-        <div className="min-w-0 text-sm">
-          {error ? <p role="alert" className="text-red-700">{error}</p> :
-            pendingCrop ? <p className="text-slate-600">Terapkan potongan foto sebelum menyimpan.</p> :
-              missingStepTitle ? <p className="text-slate-600">Isi judul setiap langkah sebelum menyimpan.</p> :
-              isSaved && !dirty ? <p role="status" className="text-emerald-700">Perubahan tersimpan</p> :
-                dirty ? <p className="text-slate-600">Ada perubahan yang belum disimpan.</p> : null}
-        </div>
-        <button type="button" disabled={busy || !dirty || pendingCrop || missingStepTitle} onClick={() => void handleSave()}
-          className="ml-auto min-h-11 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition enabled:hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
-          {saving ? "Menyimpan…" : "Simpan perubahan"}
-        </button>
-      </div>
 
       {previewBrochureOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm sm:p-6">
