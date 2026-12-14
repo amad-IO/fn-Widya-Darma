@@ -187,6 +187,9 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
       onDelete={handleDeleteGallery}
       initialData={editingGalleryActivity}
       initialCategory={galleryCategoryForTab(galleryTab)}
+      authors={teachers}
+      authorsLoading={isTeachersLoading}
+      authorsError={Boolean(teachersError)}
       inline={Boolean(editingGalleryActivity)}
     />
   );
