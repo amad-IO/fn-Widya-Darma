@@ -295,10 +295,10 @@ export default function AdminGalleryModal({
   const activePhoto = photos.find((photo) => photo.id === cropTargetId) || photos[0];
 
   return (
-    <div className={inline ? "min-w-0" : "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-xs"}>
-      <div className={inline ? "relative flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" : "relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"}>
+    <div className={inline ? "h-full min-h-0 min-w-0" : "fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-xs"}>
+      <div className={inline ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white" : "relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"}>
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/50">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/50">
           <h2 className="text-lg font-bold text-slate-900">
             {initialData ? "Edit Galeri Kegiatan" : "Tambah Kegiatan Baru"}
           </h2>
@@ -314,13 +314,11 @@ export default function AdminGalleryModal({
         </div>
 
         {/* Modal Form Body */}
-        <div className="px-6 pt-3">
-          <SaveFeedback stage={saveStage} error={saveError} />
-        </div>
         <form
           onSubmit={handleSubmit}
-          className="flex flex-1 flex-col overflow-y-auto p-6"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain p-6"
         >
+          <SaveFeedback stage={saveStage} error={saveError} />
           <fieldset disabled={busy} className="contents">
             <div className="mx-auto w-full max-w-2xl space-y-5">
               <div>

@@ -205,6 +205,7 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
   return (
     <AdminLayout
       section={section}
+      focusEditor={section === "galeri" && Boolean(editingGalleryActivity)}
       galleryCount={galleryActivities.length}
       teachersCount={teachers.length}
       notice={notice}
@@ -227,13 +228,13 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
         />
       ) : section === "galeri" ? (
         <>
-          {galleryLoading && (
+          {galleryLoading && !editingGalleryActivity && (
             <SaveFeedback
               stage="preparing"
               message="Memuat publikasi dari backend…"
             />
           )}
-          {galleryError && (
+          {galleryError && !editingGalleryActivity && (
             <div className="mb-4">
               <SaveFeedback stage="error" error={galleryError} />
               <button

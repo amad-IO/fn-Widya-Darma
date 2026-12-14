@@ -6,6 +6,7 @@ import { adminTheme } from "@/lib/admin-theme";
 import SchoolLogo from "@/components/shared/SchoolLogo";
 import AdminIcon from "./AdminIcon";
 import AdminSidebar from "./AdminSidebar";
+import { cn } from "@/lib/utils";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -18,6 +19,7 @@ interface AdminLayoutProps {
   onOpenMobileMenu: () => void;
   onCloseMobileMenu: () => void;
   onClearNotice: () => void;
+  focusEditor?: boolean;
 }
 
 export default function AdminLayout({
@@ -31,9 +33,10 @@ export default function AdminLayout({
   onOpenMobileMenu,
   onCloseMobileMenu,
   onClearNotice,
+  focusEditor = false,
 }: AdminLayoutProps) {
   return (
-    <div className={adminTheme.classNames.shell}>
+    <div className={cn(adminTheme.classNames.shell, focusEditor && "h-dvh overflow-hidden")}>
       <aside
         className={adminTheme.classNames.desktopSidebar}
         style={{ backgroundColor: adminTheme.colors.sidebar }}
@@ -64,8 +67,8 @@ export default function AdminLayout({
         />
       </dialog>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <main className={adminTheme.classNames.pageContent}>
+      <div className={cn("flex min-w-0 flex-1 flex-col", focusEditor && "h-full min-h-0")}>
+        <main className={focusEditor ? "flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3 sm:p-5" : adminTheme.classNames.pageContent}>
           <button
             type="button"
             onClick={onOpenMobileMenu}
@@ -75,7 +78,7 @@ export default function AdminLayout({
             <AdminIcon name="menu" className="h-4 w-4" />
           </button>
 
-          {notice && (
+          {notice && !focusEditor && (
             <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs font-semibold text-emerald-800 shadow-2xs animate-in fade-in">
               <div className="flex items-center gap-2">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-200 text-[10px] text-emerald-800">
@@ -94,12 +97,14 @@ export default function AdminLayout({
             </div>
           )}
 
-          <div className="flex flex-col items-center justify-center pb-1 pt-2 text-center">
-            <SchoolLogo size={56} />
-            <p className="mt-2 text-sm font-bold tracking-[0.18em] text-primary">
-              SMA WIDYA DARMA
-            </p>
-          </div>
+          {!focusEditor && (
+            <div className="flex flex-col items-center justify-center pb-1 pt-2 text-center">
+              <SchoolLogo size={56} />
+              <p className="mt-2 text-sm font-bold tracking-[0.18em] text-primary">
+                SMA WIDYA DARMA
+              </p>
+            </div>
+          )}
 
           {children}
         </main>

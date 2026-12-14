@@ -105,24 +105,27 @@ export default function AdminGallerySection({
   }[activeTab];
 
   return (
-    <section className="mx-auto max-w-6xl space-y-8 pb-8">
-      <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-        Galeri Kegiatan
-      </h2>
-
-      <CollageEditor />
+    <section className={cn("mx-auto w-full max-w-6xl", editingActivity ? "flex min-h-0 flex-1 flex-col gap-3 sm:gap-5" : "space-y-8 pb-8")}>
+      {!editingActivity && (
+        <>
+          <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+            Galeri Kegiatan
+          </h2>
+          <CollageEditor />
+        </>
+      )}
 
       <div
         role="group"
         aria-label="Filter kategori galeri kegiatan"
-        className="flex flex-wrap gap-2"
+        className="flex shrink-0 flex-wrap gap-2"
       >
         {galleryTabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             aria-pressed={activeTab === tab.id}
-              disabled={Boolean(editingActivity)}
+            disabled={Boolean(editingActivity)}
             onClick={() => onTabChange(tab.id)}
             className={cn(
               "rounded-full border px-4 py-2 text-xs font-medium transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
@@ -136,7 +139,7 @@ export default function AdminGallerySection({
         ))}
       </div>
 
-      <div>
+      <div className={editingActivity ? "min-h-0 flex-1" : undefined}>
         {displayedActivities.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <h4 className="font-semibold text-slate-900">
@@ -154,7 +157,9 @@ export default function AdminGallerySection({
             </button>
           </div>
         ) : (
-          <div className={cn("relative grid items-start gap-5", editingActivity ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : "sm:grid-cols-2 xl:grid-cols-3")}>
+          <div className={cn("relative grid items-start", editingActivity
+            ? "h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-5"
+            : "gap-5 sm:grid-cols-2 xl:grid-cols-3")}>
             <AnimatePresence initial={false} mode="popLayout">
               {displayedActivities.map((activity) => {
                 const cover =
@@ -180,9 +185,13 @@ export default function AdminGallerySection({
                       onClick={() => onEdit(activity)}
                       disabled={Boolean(editingActivity)}
                       aria-label={`Edit ${activity.title}`}
-                      className="flex flex-1 flex-col text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary"
+                      className={cn(
+                        "flex flex-1 text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary",
+                        editingActivity ? "items-center gap-3 lg:flex-col lg:items-stretch lg:gap-0" : "flex-col",
+                      )}
                     >
-                      <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-2xl bg-blue-50">
+                      <span className={cn("relative block aspect-[16/10] overflow-hidden rounded-2xl bg-blue-50",
+                        editingActivity ? "w-20 shrink-0 lg:w-full lg:max-h-[28dvh]" : "w-full")}>
                         <Image
                           src={cover?.url || "/images/32.webp"}
                           alt={activity.title}
@@ -203,24 +212,19 @@ export default function AdminGallerySection({
                           </span>
                         </span>
                       </span>
-                      <span className="block p-4">
+                      <span className={editingActivity ? "min-w-0 lg:p-4" : "block p-4"}>
                         <span className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                           <span className="font-semibold text-primary">
                             {normalizeGalleryCategory(activity.category)}
                           </span>
                           <span>{activity.date}</span>
                         </span>
-                        <span className="mt-3 block text-lg font-semibold leading-snug text-slate-900 group-hover:text-primary">
+                        <span className={cn("block font-semibold leading-snug text-slate-900 group-hover:text-primary",
+                          editingActivity ? "mt-1 line-clamp-2 text-sm lg:mt-3 lg:text-lg" : "mt-3 text-lg")}>
                           {activity.title}
                         </span>
-                        <span
-                          className="mt-2 block h-[4.5rem] overflow-hidden text-sm leading-6 text-slate-500"
-                          style={{
-                            display: "-webkit-box",
-                            WebkitBoxOrient: "vertical",
-                            WebkitLineClamp: 3,
-                          }}
-                        >
+                        <span className={cn("mt-2 h-[4.5rem] overflow-hidden text-sm leading-6 text-slate-500",
+                          editingActivity ? "hidden lg:line-clamp-3" : "line-clamp-3")}>
                           {previewContent(
                             activity.content ||
                               "Tambahkan cerita dan dokumentasi kegiatan sekolah.",
@@ -228,7 +232,8 @@ export default function AdminGallerySection({
                         </span>
                       </span>
                     </button>
-                    <div className="mx-4 flex items-center justify-between gap-3 border-t border-slate-100 py-3 text-xs text-slate-500">
+                    <div className={cn("mx-4 items-center justify-between gap-3 border-t border-slate-100 py-3 text-xs text-slate-500",
+                      editingActivity ? "hidden lg:flex" : "flex")}>
                       <span>{activity.photos.length} foto</span>
                       {!editingActivity && <button
                         type="button"
@@ -260,7 +265,7 @@ export default function AdminGallerySection({
                 </span>
               </motion.button>}
             </AnimatePresence>
-            {editor && <InlineEditorPanel>{editor}</InlineEditorPanel>}
+            {editor && <InlineEditorPanel className="h-full min-h-0 min-w-0">{editor}</InlineEditorPanel>}
           </div>
         )}
       </div>
