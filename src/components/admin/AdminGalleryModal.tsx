@@ -11,6 +11,7 @@ import { GalleryActivity, GalleryPhoto, CropConfig } from "@/types/gallery";
 import {
   galleryCategories,
   journalCategoryLabel,
+  normalizeGalleryCategory,
 } from "@/lib/gallery-categories";
 
 interface AdminGalleryModalProps {
@@ -24,8 +25,6 @@ interface AdminGalleryModalProps {
   initialCategory?: string;
   inline?: boolean;
 }
-
-const DEFAULT_CATEGORIES = galleryCategories;
 
 const INDONESIAN_MONTHS = [
   "Januari",
@@ -96,6 +95,7 @@ export default function AdminGalleryModal({
   const [date, setDate] = useState(() => initialData ? toDateInputValue(initialData.date) : toDateValue(new Date()));
   const [authorName, setAuthorName] = useState(initialData?.authorName ?? "");
   const [category, setCategory] = useState(initialData?.category ?? initialCategory);
+  const selectedCategory = normalizeGalleryCategory(category);
   const [content, setContent] = useState(initialData?.content ?? "");
   const [photos, setPhotos] = useState<GalleryPhoto[]>(() =>
     [...(initialData?.photos ?? [])].sort((first, second) => first.order - second.order));
@@ -528,25 +528,28 @@ export default function AdminGalleryModal({
                 )}
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
+              <fieldset>
+                <legend className="text-xs font-semibold text-slate-700">
                   Kategori Kegiatan
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
-                >
-                  {!DEFAULT_CATEGORIES.some((item) => item === category) && (
-                    <option value={category}>{category}</option>
-                  )}
-                  {DEFAULT_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat === "Jurnal Karya" ? journalCategoryLabel : cat}
-                    </option>
+                </legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {galleryCategories.map((option) => (
+                    <label key={option}>
+                      <input
+                        type="radio"
+                        name="category"
+                        value={option}
+                        checked={selectedCategory === option}
+                        onChange={() => setCategory(option)}
+                        className="peer sr-only"
+                      />
+                      <span className="inline-flex cursor-pointer rounded-full border border-blue-100 bg-white px-4 py-2 text-xs font-medium text-muted transition hover:border-primary hover:text-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-60">
+                        {option === "Jurnal Karya" ? journalCategoryLabel : option}
+                      </span>
+                    </label>
                   ))}
-                </select>
-              </div>
+                </div>
+              </fieldset>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
