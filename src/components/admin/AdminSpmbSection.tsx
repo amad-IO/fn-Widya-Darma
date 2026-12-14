@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import InlineEditorPanel from "./InlineEditorPanel";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import RoundedSelect from "@/components/ui/rounded-select";
 import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
 
 interface AdminSpmbSectionProps {
@@ -333,21 +334,23 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                     className={mainFieldClass}
                   />
                 </label>
-                <label className={mainLabelClass}>
-                  Status penerimaan
-                  <span className="relative block">
-                    <span className={cn("pointer-events-none absolute left-3.5 top-1/2 size-2 -translate-y-1/2 rounded-full", statusTone[data.status])} aria-hidden="true" />
-                    <select
+                <div>
+                  <label htmlFor="spmb-admission-status" className={mainLabelClass}>Status penerimaan</label>
+                  <div className="relative">
+                    <span className={cn("pointer-events-none absolute left-3.5 top-1/2 z-10 size-2 -translate-y-1/2 rounded-full", statusTone[data.status])} aria-hidden="true" />
+                    <RoundedSelect
+                      id="spmb-admission-status"
                       value={data.status}
-                      onChange={(event) => setData({ ...data, status: event.target.value as SpmbInfo["status"] })}
+                      onValueChange={(status) => setData({ ...data, status: status as SpmbInfo["status"] })}
                       className={cn(mainFieldClass, "pl-8")}
-                    >
-                      <option value="Buka">Dibuka</option>
-                      <option value="Segera Dibuka">Segera dibuka</option>
-                      <option value="Ditutup">Ditutup</option>
-                    </select>
-                  </span>
-                </label>
+                      options={[
+                        { value: "Buka", label: "Dibuka" },
+                        { value: "Segera Dibuka", label: "Segera dibuka" },
+                        { value: "Ditutup", label: "Ditutup" },
+                      ]}
+                    />
+                  </div>
+                </div>
                 <label className={cn(mainLabelClass, "@sm:col-span-2")}>
                   Biaya formulir
                   <input
@@ -521,22 +524,22 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                      Status
-                    </label>
-                    <select
+                    <label htmlFor="spmb-wave-status" className="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
+                    <RoundedSelect
+                      id="spmb-wave-status"
                       value={editingWave.status}
-                      onChange={(event) =>
+                      onValueChange={(status) =>
                         handleUpdateWave(editingWaveIndex, {
-                          status: event.target.value as SpmbWave["status"],
+                          status: status as SpmbWave["status"],
                         })
                       }
                       className={fieldClass}
-                    >
-                      <option value="Aktif">Aktif</option>
-                      <option value="Segera Dibuka">Segera dibuka</option>
-                      <option value="Ditutup">Ditutup</option>
-                    </select>
+                      options={[
+                        { value: "Aktif", label: "Aktif" },
+                        { value: "Segera Dibuka", label: "Segera dibuka" },
+                        { value: "Ditutup", label: "Ditutup" },
+                      ]}
+                    />
                   </div>
                   <div>
                     <label className="mb-1.5 block text-sm font-medium text-slate-700">

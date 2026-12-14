@@ -9,6 +9,7 @@ import { MAX_SOURCE_PHOTO_BYTES, MAX_SOURCE_PHOTO_MB, PHOTO_ACCEPT } from "@/lib
 import { saveStageLabels, type SaveStage } from "@/lib/gallery-api";
 import { GalleryActivity, GalleryPhoto, CropConfig } from "@/types/gallery";
 import type { Teacher } from "@/types/teacher";
+import RoundedSelect from "@/components/ui/rounded-select";
 import {
   galleryCategories,
   journalCategoryLabel,
@@ -527,18 +528,20 @@ export default function AdminGalleryModal({
                   <label htmlFor={`${formId}-author`} className="block text-xs font-semibold text-slate-700">
                     Nama Penulis <span className="text-rose-500">*</span>
                   </label>
-                  <select
+                  <RoundedSelect
                     id={`${formId}-author`}
                     value={authorName}
-                    onChange={(e) => setAuthorName(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
-                  >
-                    <option value="" disabled>
-                      {authorsLoading ? "Memuat daftar penulis…" : authorsError ? "Daftar penulis gagal dimuat" : authorOptions.length ? "Pilih guru atau tenaga kependidikan" : "Belum ada data penulis"}
-                    </option>
-                    {showSavedAuthor && <option value={savedAuthor}>{savedAuthor} (tersimpan)</option>}
-                    {authorOptions.map((name) => <option key={name} value={name}>{name}</option>)}
-                  </select>
+                    onValueChange={setAuthorName}
+                    disabled={busy || !authorOptions.length}
+                    required
+                    invalid={Boolean(errors.authorName)}
+                    className="mt-1"
+                    placeholder={authorsLoading ? "Memuat daftar penulis…" : authorsError ? "Daftar penulis gagal dimuat" : authorOptions.length ? "Pilih guru atau tenaga kependidikan" : "Belum ada data penulis"}
+                    options={[
+                      ...(showSavedAuthor ? [{ value: savedAuthor, label: `${savedAuthor} (tersimpan)` }] : []),
+                      ...authorOptions.map((name) => ({ value: name, label: name })),
+                    ]}
+                  />
                   {errors.authorName && (
                     <p className="mt-1 text-xs text-rose-500">
                       {errors.authorName}
@@ -583,15 +586,21 @@ export default function AdminGalleryModal({
                 />
               </div>
 
-              <label className="block text-sm font-semibold">
-                Status publikasi
-                <select value={status} onChange={(event) => setStatus(event.target.value as GalleryActivity["status"])}
-                  className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2">
-                  <option value="Draf">Draf</option>
-                  <option value="Dalam tinjauan">Dalam tinjauan</option>
-                  <option value="Terbit">Terbit</option>
-                </select>
-              </label>
+              <div>
+                <label htmlFor={`${formId}-status`} className="block text-sm font-semibold">Status publikasi</label>
+                <RoundedSelect
+                  id={`${formId}-status`}
+                  value={status}
+                  onValueChange={(nextStatus) => setStatus(nextStatus as GalleryActivity["status"])}
+                  disabled={busy}
+                  className="mt-1"
+                  options={[
+                    { value: "Draf", label: "Draf" },
+                    { value: "Dalam tinjauan", label: "Dalam tinjauan" },
+                    { value: "Terbit", label: "Terbit" },
+                  ]}
+                />
+              </div>
 
               <section className="border-t border-slate-200 pt-5">
                 <div className="mb-3 flex items-center justify-between gap-3">

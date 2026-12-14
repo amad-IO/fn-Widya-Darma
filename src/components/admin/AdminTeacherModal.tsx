@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import StaffDirectoryCard from "@/components/shared/StaffDirectoryCard";
+import RoundedSelect from "@/components/ui/rounded-select";
 import type { Teacher, TeacherStatus } from "@/types/teacher";
 import AdminIcon from "./AdminIcon";
 import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
@@ -142,19 +143,16 @@ export default function AdminTeacherModal({
               <label htmlFor="teacher-status" className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Status guru
               </label>
-              <select
+              <RoundedSelect
                 id="teacher-status"
                 value={status}
-                onChange={(event) => setStatus(event.target.value as TeacherStatus)}
+                onValueChange={(nextStatus) => setStatus(nextStatus as TeacherStatus)}
                 className={inputClass}
-              >
-                {originalStatus && !TEACHER_STATUSES.includes(originalStatus) && (
-                  <option value={originalStatus}>{originalStatus}</option>
-                )}
-                {TEACHER_STATUSES.map((item) => (
-                  <option key={item} value={item}>{item}</option>
-                ))}
-              </select>
+                options={[
+                  ...(originalStatus && !TEACHER_STATUSES.includes(originalStatus) ? [{ value: originalStatus, label: originalStatus }] : []),
+                  ...TEACHER_STATUSES.map((item) => ({ value: item, label: item })),
+                ]}
+              />
             </div>
             <div>
               <label htmlFor="teacher-code" className="mb-1.5 block text-xs font-semibold text-slate-700">
