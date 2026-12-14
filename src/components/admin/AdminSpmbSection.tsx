@@ -36,6 +36,8 @@ const statusTone: Record<SpmbInfo["status"], string> = {
 const mainFieldClass =
   "mt-2 block min-h-11 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 hover:border-slate-300 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15";
 const mainLabelClass = "block min-w-0 text-sm font-medium text-slate-700";
+const addItemButtonClass =
+  "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-blue-200 px-3 text-sm font-semibold text-primary transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 const fieldClass =
   "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#31529a] focus:ring-2 focus:ring-[#31529a]/10";
@@ -609,7 +611,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
         <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
           <div className="grid gap-8 xl:grid-cols-2 xl:gap-10">
             <section>
-              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
                   <h3 className="text-base font-semibold text-slate-900">
                     Persyaratan berkas
@@ -621,9 +623,9 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                 <button
                   type="button"
                   onClick={handleAddReq}
-                  className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-[#31529a] transition hover:bg-blue-50"
+                  className={addItemButtonClass}
                 >
-                  + Tambah
+                  <Plus aria-hidden="true" size={16} /> Tambah berkas
                 </button>
               </div>
               <ol className="mt-3 divide-y divide-slate-100">
@@ -657,7 +659,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <h3 className="text-base font-semibold text-slate-900">Alur pendaftaran</h3>
                 <button type="button" onClick={addStep}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-blue-200 px-3 text-sm font-semibold text-primary transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  className={addItemButtonClass}>
                   <Plus aria-hidden="true" size={16} /> Tambah langkah
                 </button>
               </div>
