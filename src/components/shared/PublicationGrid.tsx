@@ -285,7 +285,7 @@ export function PublicationMosaic({
         }}
         className={cn(
           "relative col-span-2 mb-8 text-center lg:absolute lg:left-1/4 lg:z-10 lg:mb-0 lg:w-1/2 lg:px-5",
-          compact ? "lg:top-[220px]" : "lg:top-[390px]",
+          compact ? "lg:top-[236px]" : "lg:top-[390px]",
         )}
       >
         {onEditText && (
