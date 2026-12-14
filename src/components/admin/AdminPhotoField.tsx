@@ -195,7 +195,9 @@ export default function AdminPhotoField({
             className={`relative grid items-center overflow-hidden rounded-lg border px-3 py-1.5 text-sm font-semibold focus-within:ring-2 focus-within:ring-primary/30 ${transferring ? "cursor-wait border-red-200 bg-red-50 text-red-700" : "cursor-pointer border-slate-300 bg-white text-primary"} ${dropZone ? "w-full justify-items-center gap-2 border-dashed py-5 text-center" : ""} ${dragging ? "border-primary bg-blue-50" : ""}`}>
             <span aria-hidden="true" className={`col-start-1 row-start-1 ${stage === "success" ? "opacity-0 motion-safe:animate-[media-label-in_2.1s_ease_both]" : ""}`}>
               {dropZone && <Upload className="mx-auto mb-2" size={22} />}
-              {busy && stage ? mediaStatus[stage] : dropZone ? "Seret gambar ke sini atau klik untuk memilih" : uploadLabel}
+              {busy && stage ? mediaStatus[stage] : dropZone
+                ? src ? "Ganti gambar · seret atau klik" : "Seret gambar ke sini atau klik untuk memilih"
+                : uploadLabel}
             </span>
             {stage === "success" && (
               <span aria-hidden="true" className="col-start-1 row-start-1 text-emerald-700 before:absolute before:inset-0 before:bg-emerald-500/10 before:content-[''] motion-safe:animate-[media-status-out_2.1s_ease_both]">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Trash2 } from "lucide-react";
 import { adminApi } from "@/lib/admin-api";
 import { announcementKey, getAnnouncement } from "@/lib/announcement";
 import { cmsLink, cmsMediaUrl, type CmsContent } from "@/lib/site-content";
@@ -89,7 +90,21 @@ export default function AdminAnnouncement() {
               onBusyChange={setUploading} onCropPendingChange={setPendingCrop}
               disabled={saving}
               dropZone
-            />
+            >
+              {draft.image && (
+                <button
+                  type="button"
+                  disabled={saving || uploading || pendingCrop}
+                  onClick={() => {
+                    edit({ image: "", enabled: false });
+                    setError("");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-50"
+                >
+                  <Trash2 aria-hidden="true" size={16} /> Hapus gambar
+                </button>
+              )}
+            </AdminPhotoField>
           </div>
           <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
             <fieldset disabled={saving || uploading} className="grid gap-4">
