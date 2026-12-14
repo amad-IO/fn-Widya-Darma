@@ -85,9 +85,6 @@ export default function TeacherDetailModal({
               <h3 className="mt-4 text-xl font-bold text-slate-900">
                 {displayName}
               </h3>
-              <p className="mt-1 text-sm font-medium text-primary">
-                {teacher.status}
-              </p>
             </div>
 
             <dl className="divide-y divide-slate-100 border-y border-slate-100">
@@ -138,9 +135,6 @@ export default function TeacherDetailModal({
         {/* Top Header Banner */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/70">
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-              {teacher.status || "Aktif"}
-            </span>
             <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
               {teacher.category}
             </span>

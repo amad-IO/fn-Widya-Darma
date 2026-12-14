@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { adminApi } from "@/lib/admin-api";
-import type { Teacher, TeacherCategory, TeacherStatus } from "@/types/teacher";
+import type { Teacher, TeacherCategory } from "@/types/teacher";
 
 type TeacherRecord = {
   teacher_id: number | string;
@@ -20,7 +20,6 @@ type TeacherRecord = {
   expertise?: string[] | null;
   education?: string[] | null;
   bio?: string | null;
-  status?: string | null;
   sort_order?: number | null;
 };
 
@@ -51,7 +50,6 @@ function asTeacher(record: TeacherRecord): Teacher {
     expertise: record.expertise || undefined,
     education: record.education || undefined,
     bio: record.bio || undefined,
-    status: (record.status || "Guru Tetap") as TeacherStatus,
     order: record.sort_order || undefined,
   };
 }
@@ -65,7 +63,6 @@ function teacherFormData(teacher: Teacher, imagePath?: string, isUpdate = false)
   formData.set("bio", teacher.bio || "");
   formData.set("role", teacher.role || "Guru Mata Pelajaran");
   formData.set("category", teacher.category || "Lainnya");
-  formData.set("status", teacher.status || "Guru Tetap");
   formData.set("sort_order", String(teacher.order || 1));
 
   if (teacher.education?.length) {

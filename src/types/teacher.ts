@@ -6,8 +6,6 @@ export type TeacherCategory =
   | "Bimbingan Konseling"
   | "Lainnya";
 
-export type TeacherStatus = "Aktif" | "Guru Tetap" | "Guru Honorer" | "Cuti";
-
 export type Teacher = {
   id: string;
   name: string; // e.g. "Karina Fitriwulandari Ilham, S.Kom., M.Kom."
@@ -23,7 +21,6 @@ export type Teacher = {
   image: string; // URL / path / base64
   education?: string[]; // e.g. ["S1 Pendidikan Ilmu Komputer - UNJ", "S2 Magister Komputer - UI"]
   bio?: string;
-  status: TeacherStatus;
   order?: number;
   address?: string; // e.g. "Jl. Melati No. 14, Jakarta Timur"
 };

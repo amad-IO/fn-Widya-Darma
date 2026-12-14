@@ -2,8 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import StaffDirectoryCard from "@/components/shared/StaffDirectoryCard";
-import RoundedSelect from "@/components/ui/rounded-select";
-import type { Teacher, TeacherStatus } from "@/types/teacher";
+import type { Teacher } from "@/types/teacher";
 import AdminIcon from "./AdminIcon";
 import AdminPhotoField, { usePhotoUnloadWarning } from "./AdminPhotoField";
 import { mediaUrl } from "@/lib/gallery-api";
@@ -17,7 +16,6 @@ interface AdminTeacherModalProps {
   fallbackPhoto: string;
 }
 
-const TEACHER_STATUSES: readonly TeacherStatus[] = ["Guru Tetap", "Guru Honorer", "Aktif", "Cuti"];
 const DEFAULT_ROLE = "Guru Mata Pelajaran";
 
 export default function AdminTeacherModal({
@@ -29,7 +27,6 @@ export default function AdminTeacherModal({
   fallbackPhoto,
 }: AdminTeacherModalProps) {
   const [name, setName] = useState(initialData?.name ?? "");
-  const [status, setStatus] = useState(initialData?.status ?? "Guru Tetap");
   const [code, setCode] = useState(initialData?.code ?? "");
   const [education, setEducation] = useState(initialData?.education?.[0] ?? "");
   const [bio, setBio] = useState(initialData?.bio ?? "");
@@ -42,7 +39,6 @@ export default function AdminTeacherModal({
   const [errors, setErrors] = useState<{ name?: string; form?: string }>({});
 
   const role = initialData?.role || DEFAULT_ROLE;
-  const originalStatus = initialData?.status;
   const otherEducation = initialData?.education?.slice(1) ?? [];
   const educationEntries = education.trim() ? [education.trim(), ...otherEducation] : otherEducation;
   const bioText = bio.trim();
@@ -75,7 +71,6 @@ export default function AdminTeacherModal({
           role,
           category: initialData?.category || "Lainnya",
           email: initialData?.email || "",
-          status,
           order: initialData?.order || Date.now(),
         },
         imagePath,
@@ -138,36 +133,19 @@ export default function AdminTeacherModal({
             )}
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="teacher-status" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Status guru
-              </label>
-              <RoundedSelect
-                id="teacher-status"
-                value={status}
-                onValueChange={(nextStatus) => setStatus(nextStatus as TeacherStatus)}
-                className={inputClass}
-                options={[
-                  ...(originalStatus && !TEACHER_STATUSES.includes(originalStatus) ? [{ value: originalStatus, label: originalStatus }] : []),
-                  ...TEACHER_STATUSES.map((item) => ({ value: item, label: item })),
-                ]}
-              />
-            </div>
-            <div>
-              <label htmlFor="teacher-code" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Kode guru <span className="font-normal text-slate-500">(opsional)</span>
-              </label>
-              <input
-                id="teacher-code"
-                type="text"
-                maxLength={20}
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                placeholder="Misalnya RW"
-                className={inputClass}
-              />
-            </div>
+          <div>
+            <label htmlFor="teacher-code" className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Kode guru <span className="font-normal text-slate-500">(opsional)</span>
+            </label>
+            <input
+              id="teacher-code"
+              type="text"
+              maxLength={20}
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              placeholder="Misalnya RW"
+              className={inputClass}
+            />
           </div>
 
           <div>
@@ -230,7 +208,6 @@ export default function AdminTeacherModal({
                   name: name.trim() || "Nama Guru",
                   role,
                   image: image || fallbackPhoto,
-                  badge: status,
                   code: code.trim(),
                   alumni: educationEntries[0],
                   experience: bioText,

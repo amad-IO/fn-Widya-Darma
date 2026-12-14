@@ -34,7 +34,6 @@ export type Staff = {
   name: string;
   role: string;
   image: string;
-  badge?: string;
   department?: string;
   alumni?: string;
   experience?: string;

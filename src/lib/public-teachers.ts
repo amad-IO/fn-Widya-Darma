@@ -10,7 +10,6 @@ type PublicTeacherRecord = {
   education?: string[] | null;
   bio?: string | null;
   image?: string | null;
-  status?: string | null;
 };
 
 function imageUrl(image?: string | null) {
@@ -41,7 +40,6 @@ export async function getPublicTeachers(): Promise<Staff[]> {
       code: teacher.code || undefined,
       name: teacher.name,
       role: teacher.role || "Guru",
-      badge: teacher.status || "Guru",
       department: teacher.subject || "Mata pelajaran belum dicantumkan.",
       alumni: teacher.education?.[0],
       experience: teacher.bio || undefined,
