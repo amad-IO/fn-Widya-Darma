@@ -96,9 +96,9 @@ export default function AdminGallerySection({
 
   return (
     <section className="mx-auto max-w-6xl space-y-8 pb-8">
-      <header className="flex items-center justify-center rounded-2xl bg-gradient-to-r from-[#07528c] via-[#0b639f] to-[#07528c] px-5 py-3.5 text-center text-white shadow-sm">
-        <h2 className="text-sm font-bold tracking-wide">Galeri Kegiatan</h2>
-      </header>
+      <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+        Galeri Kegiatan
+      </h2>
 
       <CollageEditor />
 
