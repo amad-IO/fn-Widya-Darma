@@ -250,38 +250,33 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
       </div>
 
       <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-1 flex-col">
-        <div
-          className={cn(
-            "mx-auto flex w-full min-w-0 max-w-3xl flex-1 flex-col",
-            questions.length === 0
-              ? "justify-center pb-10 pt-8 sm:pb-12 sm:pt-10"
-              : "pb-8 pt-4 sm:pt-6",
-          )}
-        >
+        <div className="mx-auto flex min-h-0 w-full min-w-0 max-w-3xl flex-1 flex-col py-4 sm:py-6">
           {questions.length === 0 ? (
-            <Reveal className="text-center">
-              <div
-                aria-hidden="true"
-                className="ai-orb mx-auto mb-7 h-16 w-16"
-              />
-              <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
-                {t("hero.label")}
-              </p>
-              <h1
-                id="ai-heading"
-                className="text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[34px]"
-              >
-                {t("hero.title")}
-                <br />
-                <span className="mt-1.5 inline-block">
-                  {t("hero.subtitle")}{" "}
-                  <span className="ai-heading-accent">{t("hero.accent")}</span>
-                </span>
-              </h1>
-              <p className="mx-auto mt-3 max-w-md text-xs leading-6 text-muted sm:text-sm">
-                {t("hero.intro")}
-              </p>
-            </Reveal>
+            <div className="mb-4 flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:none]">
+              <Reveal className="my-auto py-4 text-center">
+                <div
+                  aria-hidden="true"
+                  className="ai-orb mx-auto mb-7 h-16 w-16"
+                />
+                <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                  {t("hero.label")}
+                </p>
+                <h1
+                  id="ai-heading"
+                  className="text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[34px]"
+                >
+                  {t("hero.title")}
+                  <br />
+                  <span className="mt-1.5 inline-block">
+                    {t("hero.subtitle")}{" "}
+                    <span className="ai-heading-accent">{t("hero.accent")}</span>
+                  </span>
+                </h1>
+                <p className="mx-auto mt-3 max-w-md text-xs leading-6 text-muted sm:text-sm">
+                  {t("hero.intro")}
+                </p>
+              </Reveal>
+            </div>
           ) : (
             <>
               <h1 id="ai-heading" className="sr-only">
@@ -294,7 +289,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 aria-live="polite"
                 aria-relevant="additions"
                 tabIndex={0}
-                className="mb-4 max-h-[52dvh] min-w-0 space-y-6 overflow-x-hidden overflow-y-auto overscroll-y-contain rounded-lg px-1 py-3 focus-visible:outline-2 focus-visible:outline-primary [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="mb-4 min-h-0 min-w-0 flex-1 space-y-6 overflow-x-hidden overflow-y-auto overscroll-y-contain rounded-lg px-1 py-3 focus-visible:outline-2 focus-visible:outline-primary [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {questions.map((item) => (
                   <div key={item.id} className="space-y-5">
@@ -377,7 +372,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
           )}
 
           {(session || sessionNotice) && (
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3">
               <p role="status" className="text-xs text-slate-600">{sessionNotice}</p>
               {session && (
                 <button type="button" onClick={() => void endConversation()} disabled={closing}
@@ -387,12 +382,16 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
               )}
             </div>
           )}
+          {errors.question && (
+            <p id="ai-question-error" role="alert" className="mb-2 shrink-0 pl-3 text-xs text-red-600">
+              {errors.question.message}
+            </p>
+          )}
           <form
             noValidate
             onSubmit={(event) => void handleSubmit(submit)(event)}
             className={cn(
-              "ai-composer relative overflow-hidden rounded-2xl border bg-white p-3 transition duration-300 focus-within:border-blue-200 focus-within:shadow-lg focus-within:shadow-primary/8 sm:px-4",
-              questions.length === 0 && "mt-8",
+              "ai-composer relative shrink-0 overflow-hidden rounded-2xl border bg-white p-3 transition duration-300 focus-within:border-blue-200 focus-within:shadow-lg focus-within:shadow-primary/8 sm:px-4",
               errors.question ? "border-red-300" : "border-slate-200/80",
             )}
           >
@@ -407,7 +406,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 maxLength={2000}
                 enterKeyHint="enter"
                 placeholder={t("composer.placeholder")}
-                className="field-sizing-content max-h-28 min-h-6 w-full resize-none bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-slate-400 focus-visible:outline-none"
+                className="h-6 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-slate-400 focus-visible:outline-none [scrollbar-width:none]"
                 aria-invalid={!!errors.question}
                 aria-describedby={
                   errors.question
@@ -427,15 +426,6 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                 }}
               />
             </div>
-            {errors.question && (
-              <p
-                id="ai-question-error"
-                role="alert"
-                className="mb-3 pl-7 text-xs text-red-600"
-              >
-                {errors.question.message}
-              </p>
-            )}
             <div className="mt-2 flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-[10px] text-slate-500 sm:text-xs">
                 <Globe className="h-3.5 w-3.5" />
@@ -471,7 +461,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
           </form>
           <p
             id="ai-preview-note"
-            className="mt-4 text-center text-[10px] leading-5 text-slate-400 sm:text-xs"
+            className="mt-4 shrink-0 text-center text-[10px] leading-5 text-slate-400 sm:text-xs"
           >
             {t("composer.note")}
           </p>

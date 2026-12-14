@@ -1,10 +1,16 @@
+.site-shell:has(> main > .ai-workspace) {
+  height: max(100dvh, 24rem);
+}
+
 .site-shell > main:has(> .ai-workspace) {
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .ai-workspace {
   display: flex;
+  min-height: 0;
   flex: 1;
   background: radial-gradient(
     ellipse at 50% 40%,
