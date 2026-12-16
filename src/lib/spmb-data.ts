@@ -1,4 +1,4 @@
-import { admissionDefaults, publicList, publicText } from "@/lib/site-content-public";
+import { admissionDefaults, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
 import { cmsLink, cmsValue, type CmsContent, type CmsValue, type spmbContentKeys } from "@/lib/site-content";
 import type { SpmbInfo, SpmbWave } from "@/types/spmb";
 
@@ -19,12 +19,37 @@ function waveStatus(status: string): SpmbWave["status"] {
   }
 }
 
+export function spmbHeadlineLayout(headline: string, photoAfter: number, content: CmsContent = {}) {
+  const prefix = publicText(content, "spmb.hero.prefix");
+  const suffix = publicText(content, "spmb.hero.suffix");
+  const words = (headline.trim() || (prefix + " " + suffix)).match(/\S+/g) ?? [];
+  const defaultAfter = headline.trim() ? words.length : (prefix.match(/\S+/g)?.length ?? 0);
+  const selectedAfter = Number.isInteger(photoAfter) && photoAfter > 0 && photoAfter <= words.length ? photoAfter : 0;
+  const splitAt = selectedAfter || defaultAfter;
+
+  return {
+    words,
+    selectedAfter,
+    before: words.slice(0, splitAt).join(" "),
+    after: words.slice(splitAt).join(" "),
+  };
+}
+
+export function spmbHeadlinePhoto(value: string, content: CmsContent = {}) {
+  return {
+    src: publicImage(value, publicText({}, "spmb.hero.inlineImage")),
+    position: publicPosition(publicText(content, "spmb.hero.inlinePosition")),
+  };
+}
+
 export function readSpmbInfo(content: CmsContent): SpmbInfo {
   const text = (key: string) => publicText(content, `spmb.${key}`);
   return {
     academicYear: text("period.year"),
     status: admissionStatus(text("period.status")),
     headline: cmsValue(content, "spmb.hero.customTitle", ""),
+    headlinePhoto: cmsValue(content, "spmb.hero.inlineImage", ""),
+    headlinePhotoAfter: cmsValue(content, "spmb.hero.inlineAfterWord", 0),
     subheadline: cmsValue(content, "spmb.hero.subtitle", ""),
     contactPhone: text("help.whatsapp"),
     contactEmail: text("help.email"),
@@ -56,6 +81,8 @@ export function spmbEntries(info: SpmbInfo): Record<(typeof spmbContentKeys)[num
     "spmb.period.status": info.status,
     "spmb.period.wave": currentWave?.name.trim() ?? "",
     "spmb.hero.customTitle": info.headline.trim(),
+    "spmb.hero.inlineImage": cmsLink(info.headlinePhoto),
+    "spmb.hero.inlineAfterWord": spmbHeadlineLayout(info.headline, info.headlinePhotoAfter).selectedAfter,
     "spmb.hero.subtitle": info.subheadline.trim(),
     "spmb.help.whatsapp": info.contactPhone.trim(),
     "spmb.help.email": info.contactEmail.trim(),

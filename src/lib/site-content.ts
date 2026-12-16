@@ -13,6 +13,8 @@ export const spmbContentKeys = [
   "spmb.period.status",
   "spmb.period.wave",
   "spmb.hero.customTitle",
+  "spmb.hero.inlineImage",
+  "spmb.hero.inlineAfterWord",
   "spmb.hero.subtitle",
   "spmb.help.whatsapp",
   "spmb.help.email",

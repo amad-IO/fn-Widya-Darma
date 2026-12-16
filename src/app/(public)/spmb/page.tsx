@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import SectionLabel from "@/components/shared/SectionLabel";
 import Reveal from "@/components/shared/Reveal";
+import SpmbHeadline from "@/components/shared/SpmbHeadline";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import { cmsLink, cmsMediaUrl, cmsValue } from "@/lib/site-content";
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
@@ -12,7 +13,7 @@ export function generateMetadata() {
 }
 
 // ─── Static barcode pattern (server/client safe) ───────────────────────────
-import { admissionStatus } from "@/lib/spmb-data";
+import { admissionStatus, spmbHeadlineLayout, spmbHeadlinePhoto } from "@/lib/spmb-data";
 
 const barcode = [
   3, 1, 2, 1, 4, 1, 1, 3, 2, 1, 1, 2, 4, 1, 2, 1, 3, 1, 1, 2, 3, 1, 2, 4, 1, 1,
@@ -75,6 +76,8 @@ export default async function SpmbPage() {
   const displayStatus = scheduleNeedsConfirmation ? "Jadwal perlu konfirmasi" : status;
   const open = admission === "Buka" && !scheduleNeedsConfirmation;
   const headline = cmsValue(content, "spmb.hero.customTitle", "");
+  const titleLayout = spmbHeadlineLayout(headline, cmsValue(content, "spmb.hero.inlineAfterWord", 0), content);
+  const titlePhoto = spmbHeadlinePhoto(t("hero.inlineImage"), content);
   const subtitle = cmsValue(content, "spmb.hero.subtitle", "");
   const accent = scheduleNeedsConfirmation ? "Jadwal perlu konfirmasi."
     : open ? (headline ? "Pendaftaran dibuka." : t("hero.accent"))
@@ -120,19 +123,7 @@ export default async function SpmbPage() {
 
           {/* Headline dengan foto inline di tengah kalimat */}
           <h1 className="spmb-rise mt-8 max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl lg:text-[4rem]">
-            {headline ? headline : <>{t("hero.prefix")}{" "}
-            <span className="relative mx-1 inline-block h-[0.85em] w-[1.9em] -rotate-3 overflow-hidden rounded-full border-[3px] border-white align-middle shadow-lg shadow-blue-950/15">
-              <Image
-                src={image("hero.inlineImage", "/images/34.webp")}
-                unoptimized
-                style={{ objectPosition: publicPosition(t("hero.inlinePosition")) }}
-                alt=""
-                fill
-                sizes="140px"
-                className="object-cover"
-              />
-            </span>{" "}
-            {t("hero.suffix")}</>}{" "}
+            <SpmbHeadline before={titleLayout.before} after={titleLayout.after} {...titlePhoto} />{" "}
             <span className="relative whitespace-nowrap text-primary">
               {accent}
               <svg

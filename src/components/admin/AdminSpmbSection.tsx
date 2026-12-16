@@ -4,9 +4,10 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, CalendarDays, FileText, ListChecks, Plus, Settings2, Trash2 } from "lucide-react";
 import { SpmbInfo, SpmbStep, SpmbWave } from "@/types/spmb";
-import { readLocalSpmbDraft, readSpmbInfo, spmbEntries } from "@/lib/spmb-data";
+import { readLocalSpmbDraft, readSpmbInfo, spmbEntries, spmbHeadlineLayout, spmbHeadlinePhoto } from "@/lib/spmb-data";
 import { adminApi } from "@/lib/admin-api";
 import { cmsMediaUrl, type CmsContent } from "@/lib/site-content";
+import SpmbHeadline from "@/components/shared/SpmbHeadline";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import InlineEditorPanel from "./InlineEditorPanel";
@@ -147,6 +148,8 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     }
   }
 
+  const titleLayout = spmbHeadlineLayout(data.headline, data.headlinePhotoAfter);
+  const titlePhoto = spmbHeadlinePhoto(data.headlinePhoto);
   const brochureSrc = cmsMediaUrl(data.brochureUrl);
 
   const applyBrochure = (path: string) => {
@@ -315,10 +318,55 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                   type="text"
                   value={data.headline}
                   onChange={(event) => setData({ ...data, headline: event.target.value })}
-                  placeholder="Penerimaan Siswa Baru (SPMB)"
+                  placeholder={spmbHeadlineLayout("", 0).words.join(" ")}
                   className={mainFieldClass}
                 />
               </label>
+              <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
+                <label htmlFor="spmb-headline-photo-position" className={mainLabelClass}>Letak foto di judul</label>
+                <RoundedSelect
+                  id="spmb-headline-photo-position"
+                  value={String(titleLayout.selectedAfter)}
+                  disabled={busy}
+                  onValueChange={(value) => setData((current) => ({ ...current, headlinePhotoAfter: Number(value) }))}
+                  options={[
+                    { value: "0", label: "Posisi bawaan" },
+                    ...titleLayout.words.map((word, index) => ({
+                      value: String(index + 1),
+                      label: "Setelah " + word + " (kata ke-" + (index + 1) + ")",
+                    })),
+                  ]}
+                />
+                <div className="rounded-lg bg-white px-3 py-4">
+                  <p className="mb-1 text-xs font-medium text-slate-500">Pratinjau judul</p>
+                  <p className="break-words text-2xl font-bold leading-tight text-slate-900">
+                    <SpmbHeadline before={titleLayout.before} after={titleLayout.after} {...titlePhoto} />
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className={mainLabelClass}>Foto di judul</p>
+                  {data.headlinePhoto && (
+                    <button
+                      type="button"
+                      disabled={pendingCrop}
+                      onClick={() => setData((current) => ({ ...current, headlinePhoto: "" }))}
+                      className="text-xs font-semibold text-primary underline disabled:opacity-50"
+                    >
+                      Pakai foto bawaan
+                    </button>
+                  )}
+                </div>
+                <AdminPhotoField
+                  src={titlePhoto.src}
+                  position={titlePhoto.position}
+                  frame={[9, 4]}
+                  dropZone
+                  hidePreview
+                  onApply={(path) => setData((current) => ({ ...current, headlinePhoto: path }))}
+                  onBusyChange={setPhotoBusy}
+                  onCropPendingChange={setPendingCrop}
+                />
+              </div>
               <label className={mainLabelClass}>
                 Sambutan
                 <textarea
