@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { SpmbInfo, SpmbStep, SpmbWave } from "@/types/spmb";
 import { readLocalSpmbDraft, readSpmbInfo, spmbEntries, spmbHeadlineLayout, spmbHeadlinePhoto } from "@/lib/spmb-data";
 import { adminApi } from "@/lib/admin-api";
@@ -109,6 +109,9 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     JSON.stringify(value) !== JSON.stringify(savedEntries[key])));
   const dirty = Object.keys(entries).length > 0;
   const missingStepTitle = data.steps.some((step) => !step.title.trim());
+  const saveWarning = pendingCrop ? "Terapkan potongan foto sebelum menyimpan." :
+    missingStepTitle ? "Isi judul setiap langkah sebelum menyimpan." :
+      dirty ? "Ada perubahan yang belum disimpan." : "";
 
   async function handleSave() {
     if (!baseline || busy || !dirty || pendingCrop || missingStepTitle) return;
@@ -332,10 +335,12 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
           footer={
             <>
               {error ? <p role="alert" className="break-words text-sm text-red-700">{error}</p> : (
-                <p role="status" className="text-sm text-slate-600">
-                  {pendingCrop ? "Terapkan potongan foto sebelum menyimpan." :
-                    missingStepTitle ? "Isi judul setiap langkah sebelum menyimpan." :
-                      dirty ? "Ada perubahan yang belum disimpan." : "Semua perubahan tersimpan."}
+                <p role="status" className={cn(
+                  "text-sm",
+                  saveWarning ? "flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-amber-900" : "text-slate-600",
+                )}>
+                  {saveWarning && <TriangleAlert aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-amber-700" />}
+                  <span>{saveWarning || "Semua perubahan tersimpan."}</span>
                 </p>
               )}
               <button type="button" disabled={busy || !dirty || pendingCrop || missingStepTitle} onClick={() => void handleSave()}
@@ -688,11 +693,11 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
         <div className="min-w-0">
           <div className="bg-[#f6f7f9] pb-3 @2xl:sticky @2xl:top-0 @2xl:z-10">
             <div role="group" aria-label="Pilihan pengaturan Syarat & alur"
-              className="grid gap-1 rounded-xl border border-slate-200 bg-white p-1.5 @2xl:grid-cols-3">
+              className="flex flex-wrap gap-2">
               {procedureSections.map(({ id, title }) => (
                 <button key={id} type="button" aria-pressed={activeProcedure === id}
                   onClick={() => setActiveProcedure(id)}
-                  className="min-h-10 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-blue-50 aria-pressed:font-semibold aria-pressed:text-primary">
+                  className="min-h-10 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white">
                   {title}
                 </button>
               ))}
@@ -840,8 +845,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                 Brosur resmi SPMB
               </h3>
               <p className="mt-1 text-sm leading-6 text-slate-500">
-                File ini tampil di halaman publik dan dapat diunduh oleh calon
-                siswa atau orang tua.
+                Brosur dan formulir tampil di kartu Dokumen Pendaftaran pada halaman SPMB publik setelah disimpan.
               </p>
 
               <dl className="mt-5 grid gap-4 border-y border-slate-100 py-4 text-sm sm:grid-cols-2">
