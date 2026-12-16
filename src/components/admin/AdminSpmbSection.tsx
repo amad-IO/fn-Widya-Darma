@@ -45,6 +45,14 @@ const addItemButtonClass =
 const fieldClass =
   "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#31529a] focus:ring-2 focus:ring-[#31529a]/10";
 
+function saveSpmbContent(entries: CmsContent) {
+  return adminApi<CmsContent>("/site-content", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ entries }),
+  });
+}
+
 export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const [data, setData] = useState(() => readSpmbInfo({}));
   const [needsPeriod, setNeedsPeriod] = useState(false);
@@ -107,17 +115,13 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     }
     setSaving(true);
     try {
-      const updated = readSpmbInfo(await adminApi<CmsContent>("/site-content", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ entries: {
-          ...(needsPeriod && {
-            "spmb.period.year": data.academicYear.trim(),
-            "spmb.period.status": data.status,
-            "spmb.period.wave": spmbEntries(data)["spmb.period.wave"],
-          }),
-          ...entries,
-        } }),
+      const updated = readSpmbInfo(await saveSpmbContent({
+        ...(needsPeriod && {
+          "spmb.period.year": data.academicYear.trim(),
+          "spmb.period.status": data.status,
+          "spmb.period.wave": spmbEntries(data)["spmb.period.wave"],
+        }),
+        ...entries,
       }));
       setData(updated);
       setBaseline(updated);
@@ -126,6 +130,32 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       onNotify?.("Pengaturan SPMB tersimpan dan tersedia di halaman publik.");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Pengaturan SPMB gagal disimpan.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveHeadlinePhoto(path: string) {
+    setError("");
+    const updated = await saveSpmbContent({ "spmb.hero.inlineImage": path });
+    const { headlinePhoto } = readSpmbInfo(updated);
+    if (headlinePhoto !== path) {
+      throw new Error("Backend belum menyimpan foto judul SPMB.");
+    }
+
+    setData((current) => ({ ...current, headlinePhoto }));
+    setBaseline((current) => current && { ...current, headlinePhoto });
+    setLocalDraft((current) => current && { ...current, headlinePhoto });
+    onNotify?.("Foto judul tersimpan dan tampil di halaman SPMB.");
+  }
+
+  async function resetHeadlinePhoto() {
+    if (busy || pendingCrop) return;
+    setSaving(true);
+    try {
+      await saveHeadlinePhoto("");
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Foto bawaan gagal disimpan.");
     } finally {
       setSaving(false);
     }
@@ -377,20 +407,21 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                     <button
                       type="button"
                       disabled={pendingCrop}
-                      onClick={() => setData((current) => ({ ...current, headlinePhoto: "" }))}
+                      onClick={() => void resetHeadlinePhoto()}
                       className="text-xs font-semibold text-primary underline disabled:opacity-50"
                     >
                       Pakai foto bawaan
                     </button>
                   )}
                 </div>
+                <p className="text-xs text-slate-600">Foto langsung tersimpan saat hasil crop diterapkan.</p>
                 <AdminPhotoField
                   src={titlePhoto.src}
                   position={titlePhoto.position}
                   frame={[9, 4]}
                   dropZone
                   hidePreview
-                  onApply={(path) => setData((current) => ({ ...current, headlinePhoto: path }))}
+                  onApply={saveHeadlinePhoto}
                   onBusyChange={setPhotoBusy}
                   onCropPendingChange={setPendingCrop}
                 />
