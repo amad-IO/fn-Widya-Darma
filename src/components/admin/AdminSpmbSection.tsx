@@ -335,8 +335,8 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
           }
         >
       {activeTab === "umum" && (
-        <div className="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <section aria-labelledby="spmb-opening-title" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 @2xl:p-6">
+        <div className="min-w-0 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+          <section aria-labelledby="spmb-opening-title" className="min-w-0 p-5 @2xl:p-6">
             <h3 id="spmb-opening-title" className="text-base font-semibold text-slate-900">Pembuka halaman</h3>
             <div className="mt-5 space-y-5">
               <label className={mainLabelClass}>
@@ -429,66 +429,64 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
             </div>
           </section>
 
-          <div className="min-w-0 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
-            <section aria-labelledby="spmb-period-title" className="p-5 @2xl:p-6">
-              <h3 id="spmb-period-title" className="text-base font-semibold text-slate-900">Periode penerimaan</h3>
-              <div className="mt-4 grid gap-4 @sm:grid-cols-2">
-                <label className={mainLabelClass}>
-                  Tahun ajaran
-                  <input
-                    type="text"
-                    value={data.academicYear}
-                    onChange={(event) => setData({ ...data, academicYear: event.target.value })}
-                    placeholder="2026/2027"
-                    className={mainFieldClass}
+          <section aria-labelledby="spmb-period-title" className="p-5 @2xl:p-6">
+            <h3 id="spmb-period-title" className="text-base font-semibold text-slate-900">Periode penerimaan</h3>
+            <div className="mt-4 grid gap-4 @sm:grid-cols-2">
+              <label className={mainLabelClass}>
+                Tahun ajaran
+                <input
+                  type="text"
+                  value={data.academicYear}
+                  onChange={(event) => setData({ ...data, academicYear: event.target.value })}
+                  placeholder="2026/2027"
+                  className={mainFieldClass}
+                />
+              </label>
+              <div>
+                <label htmlFor="spmb-admission-status" className={mainLabelClass}>Status penerimaan</label>
+                <div className="relative">
+                  <span className={cn("pointer-events-none absolute left-3.5 top-1/2 z-10 size-2 -translate-y-1/2 rounded-full", statusTone[data.status])} aria-hidden="true" />
+                  <RoundedSelect
+                    id="spmb-admission-status"
+                    value={data.status}
+                    onValueChange={(status) => setData({ ...data, status: status as SpmbInfo["status"] })}
+                    className={cn(mainFieldClass, "flex pl-8")}
+                    options={[
+                      { value: "Buka", label: "Dibuka" },
+                      { value: "Segera Dibuka", label: "Segera dibuka" },
+                      { value: "Ditutup", label: "Ditutup" },
+                    ]}
                   />
-                </label>
-                <div>
-                  <label htmlFor="spmb-admission-status" className={mainLabelClass}>Status penerimaan</label>
-                  <div className="relative">
-                    <span className={cn("pointer-events-none absolute left-3.5 top-1/2 z-10 size-2 -translate-y-1/2 rounded-full", statusTone[data.status])} aria-hidden="true" />
-                    <RoundedSelect
-                      id="spmb-admission-status"
-                      value={data.status}
-                      onValueChange={(status) => setData({ ...data, status: status as SpmbInfo["status"] })}
-                      className={cn(mainFieldClass, "flex pl-8")}
-                      options={[
-                        { value: "Buka", label: "Dibuka" },
-                        { value: "Segera Dibuka", label: "Segera dibuka" },
-                        { value: "Ditutup", label: "Ditutup" },
-                      ]}
-                    />
-                  </div>
                 </div>
               </div>
-            </section>
+            </div>
+          </section>
 
-            <section aria-labelledby="spmb-contact-title" className="p-5 @2xl:p-6">
-              <h3 id="spmb-contact-title" className="text-base font-semibold text-slate-900">Kontak panitia</h3>
-              <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-4">
-                <label className={mainLabelClass}>
-                  WhatsApp
-                  <input
-                    type="tel"
-                    value={data.contactPhone}
-                    onChange={(event) => setData({ ...data, contactPhone: event.target.value })}
-                    placeholder="0812 3456 7890"
-                    className={mainFieldClass}
-                  />
-                </label>
-                <label className={mainLabelClass}>
-                  Email
-                  <input
-                    type="email"
-                    value={data.contactEmail}
-                    onChange={(event) => setData({ ...data, contactEmail: event.target.value })}
-                    placeholder="spmb@sekolah.sch.id"
-                    className={mainFieldClass}
-                  />
-                </label>
-              </div>
-            </section>
-          </div>
+          <section aria-labelledby="spmb-contact-title" className="p-5 @2xl:p-6">
+            <h3 id="spmb-contact-title" className="text-base font-semibold text-slate-900">Kontak panitia</h3>
+            <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-4">
+              <label className={mainLabelClass}>
+                WhatsApp
+                <input
+                  type="tel"
+                  value={data.contactPhone}
+                  onChange={(event) => setData({ ...data, contactPhone: event.target.value })}
+                  placeholder="0812 3456 7890"
+                  className={mainFieldClass}
+                />
+              </label>
+              <label className={mainLabelClass}>
+                Email
+                <input
+                  type="email"
+                  value={data.contactEmail}
+                  onChange={(event) => setData({ ...data, contactEmail: event.target.value })}
+                  placeholder="spmb@sekolah.sch.id"
+                  className={mainFieldClass}
+                />
+              </label>
+            </div>
+          </section>
         </div>
       )}
 
