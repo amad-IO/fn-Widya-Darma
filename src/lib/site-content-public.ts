@@ -23,10 +23,10 @@ export const admissionDefaults = {
     { label: "Tujuan", value: "SMA Widya Darma" },
   ],
   schedule: [
-    { gelombang: "Gelombang 1", date: "01 Jan – 28 Feb 2026", status: "Selesai", quota: "", discount: "" },
-    { gelombang: "Gelombang 2", date: "01 Mar – 30 Apr 2026", status: "Sedang Berjalan", quota: "", discount: "" },
-    { gelombang: "Pengumuman", date: "15 Mei 2026", status: "Akan Datang", quota: "", discount: "" },
-    { gelombang: "Daftar Ulang", date: "20 – 31 Mei 2026", status: "Akan Datang", quota: "", discount: "" },
+    { gelombang: "Gelombang 1", date: "01 Jan – 28 Feb 2026", status: "Selesai", quota: "" },
+    { gelombang: "Gelombang 2", date: "01 Mar – 30 Apr 2026", status: "Sedang Berjalan", quota: "" },
+    { gelombang: "Pengumuman", date: "15 Mei 2026", status: "Akan Datang", quota: "" },
+    { gelombang: "Daftar Ulang", date: "20 – 31 Mei 2026", status: "Akan Datang", quota: "" },
   ],
   requirements: [
     "Lulusan SMP/MTs atau sederajat",
@@ -52,14 +52,6 @@ export const admissionDefaults = {
     { title: "Verifikasi & Seleksi", desc: "Panitia melakukan verifikasi kelengkapan berkas. Jika diperlukan, calon siswa akan dipanggil untuk mengikuti tes seleksi atau wawancara." },
     { title: "Pengumuman Hasil", desc: "Hasil seleksi diumumkan melalui papan pengumuman sekolah dan halaman resmi website. Calon siswa yang diterima wajib melakukan daftar ulang." },
     { title: "Daftar Ulang", desc: "Calon siswa yang dinyatakan diterima wajib melakukan daftar ulang sesuai jadwal yang ditentukan dengan membawa dokumen asli." },
-  ],
-  fees: [
-    { label: "Uang Pangkal (sekali bayar)", value: "Rp X.XXX.XXX", note: "Dibayar saat daftar ulang" },
-    { label: "SPP per Bulan", value: "Rp XXX.XXX", note: "Dibayar tiap bulan" },
-    { label: "Uang Gedung", value: "Rp X.XXX.XXX", note: "Dibayar saat daftar ulang" },
-    { label: "Seragam Sekolah", value: "Rp XXX.XXX", note: "Paket lengkap 3 seragam" },
-    { label: "Buku & Modul", value: "Rp XXX.XXX", note: "Per tahun ajaran" },
-    { label: "Kegiatan Ekskul", value: "Rp XXX.XXX", note: "Per semester" },
   ],
   faq: [{ question: "", answer: "" }],
 };
@@ -126,27 +118,6 @@ const admissionGroups: CmsGroup[] = [
       ["help.button", "Teks tombol WhatsApp bantuan", ""],
     ]),
     { key: "spmb.workflow.steps", label: "Langkah pendaftaran", type: "json", defaultValue: admissionDefaults.steps },
-  ] },
-  { id: "spmb-biaya", label: "SPMB · Biaya dan beasiswa", fields: [
-    ...fields("spmb", [
-      ["fees.label", "Label bagian biaya", "Biaya pendidikan"],
-      ["fees.title", "Judul bagian biaya", "Investasi terbaik untuk masa depan"],
-      ["fees.intro", "Pengantar biaya", "Lihat komponen biaya masuk. Untuk nominal dan ketentuan pembayaran terbaru, hubungi bagian tata usaha.", "textarea"],
-      ["fees.image", "Foto bagian biaya", "/images/32.webp", "image"],
-      ["fees.alt", "Keterangan gambar biaya", "Suasana kegiatan siswa SMA Widya Darma"],
-      ["fees.position", "Titik fokus foto biaya", "50% 50%"],
-      ["fees.photoNote", "Catatan pada foto", "* Biaya dapat berubah. Konfirmasi ke TU untuk info terkini."],
-      ["fees.tableTitle", "Judul tabel biaya", "Rincian Biaya Masuk"],
-      ["fees.tableNote", "Catatan di bawah tahun ajaran", "Estimasi, belum termasuk seragam opsional"],
-      ["fees.registrationLabel", "Label biaya pendaftaran", "Biaya pendaftaran"],
-      ["fees.registration", "Nominal biaya pendaftaran (opsional)", ""],
-      ["scholarship.label", "Label beasiswa", "Program Beasiswa"],
-      ["scholarship.title", "Judul beasiswa", "Tersedia keringanan biaya & beasiswa prestasi"],
-      ["scholarship.body", "Penjelasan beasiswa", "Tanyakan kepada panitia SPMB tentang pilihan keringanan biaya, persyaratan, dan cara pengajuannya.", "textarea"],
-      ["scholarship.button", "Teks tombol beasiswa", "Pelajari selengkapnya"],
-      ["scholarship.url", "Tautan informasi beasiswa", "#alur-pendaftaran", "url"],
-    ]),
-    { key: "spmb.fees.items", label: "Daftar biaya pendidikan", type: "json", defaultValue: admissionDefaults.fees },
   ] },
   { id: "spmb-ajakan", label: "SPMB · Ajakan pendaftaran dan FAQ", fields: [
     ...fields("spmb", [

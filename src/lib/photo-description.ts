@@ -18,7 +18,6 @@ const photoDescriptions: Partial<Record<string, string>> = {
   "admin.login.image": "Foto latar halaman masuk admin SMA Widya Darma",
   "spmb.hero.ticketImage": "Foto pada bagian pembuka SPMB SMA Widya Darma",
   "spmb.documents.brochure": "Brosur pendaftaran SMA Widya Darma",
-  "spmb.fees.image": "Foto pada bagian informasi biaya SPMB SMA Widya Darma",
   "publikasi.hero.image": "Foto pembuka Galeri Kegiatan SMA Widya Darma",
   "not-found.image": "Ilustrasi halaman tidak ditemukan",
 };

@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import LoginForm from "@/components/admin/LoginForm";
 import Reveal from "@/components/shared/Reveal";
+import SchoolLogo from "@/components/shared/SchoolLogo";
 
 export const metadata: Metadata = { title: "Login Admin" };
 
@@ -39,28 +40,9 @@ export default function LoginPage() {
               className="pointer-events-none absolute -top-24 left-1/2 h-40 w-72 -translate-x-1/2 rounded-full bg-blue-400/15 blur-2xl"
             />
 
-            {/* Header Icon, ADMINISTRATOR & School Name */}
+            {/* School logo and login heading */}
             <div className="relative flex flex-col items-center text-center">
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className="h-12 w-12 text-primary/85"
-                aria-hidden="true"
-              >
-                <path
-                  d="M10 2.5 4 5v4.5c0 4.1 2.5 7.6 6 8.5 3.5-.9 6-4.4 6-8.5V5l-6-2.5Z"
-                  className="fill-primary/15"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="m7.75 10 1.5 1.5 3.25-3.25"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <SchoolLogo size={56} />
 
               <p className="mt-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
                 ADMINISTRATOR

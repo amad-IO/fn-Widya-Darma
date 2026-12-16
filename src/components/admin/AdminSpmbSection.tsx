@@ -171,7 +171,6 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       period: "",
       status: "Segera Dibuka",
       quota: "",
-      discount: "",
     };
     setData({ ...data, waves: [...data.waves, newWave] });
     setEditingWaveIndex(data.waves.length);
@@ -364,16 +363,6 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                     />
                   </div>
                 </div>
-                <label className={cn(mainLabelClass, "@sm:col-span-2")}>
-                  Biaya formulir
-                  <input
-                    type="text"
-                    value={data.registrationFee}
-                    onChange={(event) => setData({ ...data, registrationFee: event.target.value })}
-                    placeholder="Rp 250.000"
-                    className={mainFieldClass}
-                  />
-                </label>
               </div>
             </section>
 
@@ -564,21 +553,6 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                       onChange={(event) =>
                         handleUpdateWave(editingWaveIndex, {
                           quota: event.target.value,
-                        })
-                      }
-                      className={fieldClass}
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                      Potongan / beasiswa
-                    </label>
-                    <input
-                      type="text"
-                      value={editingWave.discount || ""}
-                      onChange={(event) =>
-                        handleUpdateWave(editingWaveIndex, {
-                          discount: event.target.value,
                         })
                       }
                       className={fieldClass}

@@ -88,7 +88,6 @@ export default async function SpmbPage() {
   const persyaratan = publicList(content, "spmb.requirements.items", admissionDefaults.requirements);
   const dokumen = publicList(content, "spmb.documents.items", admissionDefaults.documents);
   const steps = publicList(content, "spmb.workflow.steps", admissionDefaults.steps);
-  const biayaItems = publicList(content, "spmb.fees.items", admissionDefaults.fees);
   const faq = publicList(content, "spmb.faq.items", admissionDefaults.faq).filter(
     (item) => item.question.trim() && item.answer.trim(),
   );
@@ -306,8 +305,8 @@ export default async function SpmbPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-ink">{row.gelombang}</p>
                       {!scheduleNeedsConfirmation && <p className="text-xs text-muted">{row.date}</p>}
-                      {(row.quota || row.discount) && (
-                        <p className="mt-1 text-xs text-muted">{[row.quota, row.discount].filter(Boolean).join(" · ")}</p>
+                      {row.quota && (
+                        <p className="mt-1 text-xs text-muted">{row.quota}</p>
                       )}
                     </div>
                     <span className="shrink-0 text-xs font-medium text-primary">
@@ -449,86 +448,6 @@ export default async function SpmbPage() {
             </p>
             <WhatsAppButton className="shrink-0" href={admissionsWhatsApp} label={t("help.button") || contact.whatsappLabel} />
           </Reveal>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          SECTION 03 — Biaya Pendidikan
-      ════════════════════════════════════════════════════════════════════ */}
-      <section id="biaya-pendidikan" className="school-section scroll-mt-24 py-16 sm:py-24">
-        <div className="container-width">
-          <SectionLabel number="03">{t("fees.label")}</SectionLabel>
-
-          <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:items-start">
-            {/* Kiri: teks pengantar + foto */}
-            <Reveal className="space-y-6">
-              <h2 className="school-heading">{t("fees.title")}</h2>
-              <p className="body-copy">{t("fees.intro")}</p>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-                <Image
-                  src={image("fees.image", "/images/32.webp")}
-                  alt={publicPhotoAlt(content, "spmb.fees.image")}
-                  unoptimized
-                  style={{ objectPosition: publicPosition(t("fees.position")) }}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 flex items-end p-5">
-                  <span className="rounded-xl bg-white/90 px-4 py-2 text-xs font-semibold text-ink shadow">
-                    {t("fees.photoNote")}
-                  </span>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Kanan: tabel biaya */}
-            <Reveal className="rounded-3xl border border-slate-100 bg-white p-8 shadow-sm">
-              <h3 className="text-lg font-bold text-ink">{t("fees.tableTitle")}</h3>
-              <p className="mt-1 text-sm text-muted">{t("ticket.yearLabel")} {year} {t("fees.tableNote") && `· ${t("fees.tableNote")}`}</p>
-
-              <div className="mt-6 divide-y divide-slate-100">
-                {t("fees.registration") && (
-                  <div className="flex items-center justify-between gap-3 py-4 text-sm font-semibold">
-                    <span>{t("fees.registrationLabel")}</span>
-                    <span className="text-primary">{t("fees.registration")}</span>
-                  </div>
-                )}
-                {biayaItems.map((item, index) => (
-                  <div key={`${index}-${item.label}`} className="flex items-center justify-between py-4">
-                    <div>
-                      <p className="text-sm font-semibold text-ink">{item.label}</p>
-                      <p className="text-xs text-muted">{item.note}</p>
-                    </div>
-                    <span className="shrink-0 rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-bold text-primary">
-                      {item.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Beasiswa callout */}
-              <div className="mt-6 rounded-2xl bg-primary p-5 text-white">
-                <p className="text-xs font-bold uppercase tracking-widest opacity-70">
-                  {t("scholarship.label")}
-                </p>
-                <p className="mt-2 text-base font-bold leading-snug">
-                  {t("scholarship.title")}
-                </p>
-                <p className="mt-2 text-sm opacity-80">{t("scholarship.body")}</p>
-                <a
-                  href={cmsLink(t("scholarship.url"), "#alur-pendaftaran")}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-xs font-semibold transition hover:bg-white/30"
-                >
-                  {t("scholarship.button")}
-                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-3.5 w-3.5">
-                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6"
-                      strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
-              </div>
-            </Reveal>
-          </div>
         </div>
       </section>
 

@@ -26,7 +26,6 @@ export function readSpmbInfo(content: CmsContent): SpmbInfo {
     status: admissionStatus(text("period.status")),
     headline: cmsValue(content, "spmb.hero.customTitle", ""),
     subheadline: cmsValue(content, "spmb.hero.subtitle", ""),
-    registrationFee: text("fees.registration"),
     contactPhone: text("help.whatsapp"),
     contactEmail: text("help.email"),
     brochureUrl: text("documents.brochure"),
@@ -39,7 +38,6 @@ export function readSpmbInfo(content: CmsContent): SpmbInfo {
       period: row.date,
       status: waveStatus(row.status),
       quota: row.quota,
-      discount: row.discount,
     })),
     requirements: publicList(content, "spmb.requirements.items", admissionDefaults.requirements),
     steps: publicList(content, "spmb.workflow.steps", admissionDefaults.steps).map((row, index) => ({
@@ -59,7 +57,6 @@ export function spmbEntries(info: SpmbInfo): Record<(typeof spmbContentKeys)[num
     "spmb.period.wave": currentWave?.name.trim() ?? "",
     "spmb.hero.customTitle": info.headline.trim(),
     "spmb.hero.subtitle": info.subheadline.trim(),
-    "spmb.fees.registration": info.registrationFee.trim(),
     "spmb.help.whatsapp": info.contactPhone.trim(),
     "spmb.help.email": info.contactEmail.trim(),
     "spmb.documents.brochure": cmsLink(info.brochureUrl),
@@ -70,7 +67,7 @@ export function spmbEntries(info: SpmbInfo): Record<(typeof spmbContentKeys)[num
       .filter((wave) => wave.name.trim())
       .map((wave) => ({
         gelombang: wave.name.trim(), date: wave.period.trim(), status: wave.status,
-        quota: wave.quota.trim(), discount: wave.discount?.trim() ?? "",
+        quota: wave.quota.trim(),
       })),
     "spmb.requirements.items": info.requirements.map((item) => item.trim()).filter(Boolean),
     "spmb.workflow.steps": info.steps

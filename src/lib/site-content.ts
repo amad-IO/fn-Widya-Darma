@@ -14,7 +14,6 @@ export const spmbContentKeys = [
   "spmb.period.wave",
   "spmb.hero.customTitle",
   "spmb.hero.subtitle",
-  "spmb.fees.registration",
   "spmb.help.whatsapp",
   "spmb.help.email",
   "spmb.documents.brochure",
