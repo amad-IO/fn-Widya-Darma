@@ -32,6 +32,10 @@ export interface SpmbInfo {
   brochureUploadedAt?: string;
   waves: SpmbWave[];
   requirements: string[];
+  documentsLabel: string;
+  documentsTitle: string;
+  documentsIntro: string;
+  documents: string[];
   steps: SpmbStep[];
   faq?: SpmbFaq[];
 }

@@ -65,6 +65,10 @@ export function readSpmbInfo(content: CmsContent): SpmbInfo {
       quota: row.quota,
     })),
     requirements: publicList(content, "spmb.requirements.items", admissionDefaults.requirements),
+    documentsLabel: text("documents.label"),
+    documentsTitle: text("documents.title"),
+    documentsIntro: text("documents.intro"),
+    documents: publicList(content, "spmb.documents.items", admissionDefaults.documents),
     steps: publicList(content, "spmb.workflow.steps", admissionDefaults.steps).map((row, index) => ({
       step: index + 1,
       title: row.title,
@@ -97,6 +101,10 @@ export function spmbEntries(info: SpmbInfo): Record<(typeof spmbContentKeys)[num
         quota: wave.quota.trim(),
       })),
     "spmb.requirements.items": info.requirements.map((item) => item.trim()).filter(Boolean),
+    "spmb.documents.label": info.documentsLabel.trim(),
+    "spmb.documents.title": info.documentsTitle.trim(),
+    "spmb.documents.intro": info.documentsIntro.trim(),
+    "spmb.documents.items": info.documents.map((item) => item.trim()).filter(Boolean),
     "spmb.workflow.steps": info.steps
       .filter((step) => step.title.trim())
       .map((step) => ({ title: step.title.trim(), desc: step.description.trim() })),

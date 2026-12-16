@@ -19,6 +19,8 @@ interface AdminSpmbSectionProps {
   onNotify?: (message: string) => void;
 }
 
+type SpmbList = "requirements" | "documents";
+
 type SpmbTab = "umum" | "gelombang" | "syarat-alur" | "brosur";
 
 const tabs = [
@@ -58,8 +60,8 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const reduced = useReducedMotion();
   const [editingWaveIndex, setEditingWaveIndex] = useState<number | null>(null);
   const [wavePendingDeletion, setWavePendingDeletion] = useState<string | null>(null);
-  const [requirementPendingDeletion, setRequirementPendingDeletion] =
-    useState<number | null>(null);
+  const [pendingListDeletion, setPendingListDeletion] =
+    useState<{ list: SpmbList; index: number } | null>(null);
   const [stepPendingDeletion, setStepPendingDeletion] = useState<SpmbStep | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [pendingCrop, setPendingCrop] = useState(false);
@@ -193,30 +195,29 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     setEditingWaveIndex(null);
   };
 
-  const handleUpdateReq = (index: number, value: string) => {
-    const requirements = [...data.requirements];
-    requirements[index] = value;
-    setData({ ...data, requirements });
-  };
+  function updateListItem(list: SpmbList, index: number, value: string) {
+    setData((current) => ({
+      ...current,
+      [list]: current[list].map((item, itemIndex) => itemIndex === index ? value : item),
+    }));
+  }
 
-  const handleAddReq = () =>
-    setData({
-      ...data,
-      requirements: [...data.requirements, "Dokumen persyaratan tambahan baru"],
-    });
+  function addListItem(list: SpmbList) {
+    setData((current) => ({
+      ...current,
+      [list]: [...current[list], ""],
+    }));
+  }
 
-  const handleDeleteReq = (index: number) => setRequirementPendingDeletion(index);
-
-  const confirmDeleteReq = () => {
-    if (requirementPendingDeletion === null) return;
-    setData({
-      ...data,
-      requirements: data.requirements.filter(
-        (_, itemIndex) => itemIndex !== requirementPendingDeletion,
-      ),
-    });
-    setRequirementPendingDeletion(null);
-  };
+  function confirmDeleteListItem() {
+    if (!pendingListDeletion) return;
+    const { list, index } = pendingListDeletion;
+    setData((current) => ({
+      ...current,
+      [list]: current[list].filter((_, itemIndex) => itemIndex !== index),
+    }));
+    setPendingListDeletion(null);
+  }
 
   function addStep() {
     setData((current) => ({
@@ -632,52 +633,75 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       {activeTab === "syarat-alur" && (
         <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
           <div className="grid gap-8 xl:grid-cols-2 xl:gap-10">
-            <section>
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900">
-                    Persyaratan berkas
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Dokumen yang perlu dibawa calon siswa.
-                  </p>
+            {([
+              { list: "requirements", title: "Persyaratan calon siswa", itemLabel: "Persyaratan" },
+              { list: "documents", title: "Dokumen Pendaftaran", itemLabel: "Berkas" },
+            ] as const).map(({ list, title, itemLabel }) => (
+              <section key={list}>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                  <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+                  <button type="button" onClick={() => addListItem(list)} className={addItemButtonClass}>
+                    <Plus aria-hidden="true" size={16} /> Tambah {itemLabel.toLowerCase()}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleAddReq}
-                  className={addItemButtonClass}
-                >
-                  <Plus aria-hidden="true" size={16} /> Tambah berkas
-                </button>
-              </div>
-              <ol className="mt-3 divide-y divide-slate-100">
-                {data.requirements.map((requirement, index) => (
-                  <li key={index} className="flex items-center gap-3 py-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-[#31529a]">
-                      {index + 1}
-                    </span>
-                    <input
-                      type="text"
-                      value={requirement}
-                      onChange={(event) =>
-                        handleUpdateReq(index, event.target.value)
-                      }
-                      className="min-w-0 flex-1 border-0 bg-transparent px-0 py-1 text-sm text-slate-800 outline-none focus:ring-0"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteReq(index)}
-                      aria-label={`Hapus persyaratan ${index + 1}`}
-                      className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
-                    >
-                      <Trash2 aria-hidden="true" size={16} />
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </section>
+                {list === "documents" && (
+                  <div className="mt-4 space-y-3">
+                    {([
+                      ["documentsLabel", "Label kartu"],
+                      ["documentsTitle", "Judul kartu"],
+                    ] as const).map(([field, label]) => (
+                      <label key={field} className={mainLabelClass}>
+                        {label}
+                        <input
+                          value={data[field]}
+                          onChange={(event) => setData({ ...data, [field]: event.target.value })}
+                          className={mainFieldClass}
+                        />
+                      </label>
+                    ))}
+                    <label className={mainLabelClass}>
+                      Teks pengantar
+                      <textarea
+                        rows={2}
+                        value={data.documentsIntro}
+                        onChange={(event) => setData({ ...data, documentsIntro: event.target.value })}
+                        className={cn(mainFieldClass, "resize-y")}
+                      />
+                    </label>
+                  </div>
+                )}
+                {data[list].length === 0 && (
+                  <p className="mt-4 text-sm text-slate-500">Belum ada {itemLabel.toLowerCase()}.</p>
+                )}
+                <ol className="mt-3 divide-y divide-slate-100">
+                  {data[list].map((item, index) => (
+                    <li key={index} className="flex items-center gap-3 py-3">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-[#31529a]">
+                        {index + 1}
+                      </span>
+                      <input
+                        type="text"
+                        value={item}
+                        aria-label={itemLabel + " " + (index + 1)}
+                        placeholder={"Tulis " + itemLabel.toLowerCase()}
+                        onChange={(event) => updateListItem(list, index, event.target.value)}
+                        className="min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 py-1 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-primary/20"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setPendingListDeletion({ list, index })}
+                        aria-label={"Hapus " + itemLabel.toLowerCase() + " " + (index + 1)}
+                        className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
+                      >
+                        <Trash2 aria-hidden="true" size={16} />
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
 
-            <section>
+            <section className="xl:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <h3 className="text-base font-semibold text-slate-900">Alur pendaftaran</h3>
                 <button type="button" onClick={addStep}
@@ -864,13 +888,13 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
         />
       )}
 
-      {requirementPendingDeletion !== null && (
+      {pendingListDeletion && (
         <ConfirmDialog
-          title="Hapus persyaratan?"
-          description="Anda yakin ingin menghapus persyaratan ini?"
+          title={pendingListDeletion.list === "documents" ? "Hapus berkas?" : "Hapus persyaratan?"}
+          description="Item ini akan dihapus dari daftar saat perubahan disimpan."
           confirmLabel="Ya, Hapus"
-          onCancel={() => setRequirementPendingDeletion(null)}
-          onConfirm={confirmDeleteReq}
+          onCancel={() => setPendingListDeletion(null)}
+          onConfirm={confirmDeleteListItem}
         />
       )}
 
