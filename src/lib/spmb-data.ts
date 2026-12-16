@@ -30,6 +30,7 @@ export function spmbHeadlineLayout(headline: string, photoAfter: number, content
   return {
     words,
     selectedAfter,
+    splitAt,
     before: words.slice(0, splitAt).join(" "),
     after: words.slice(splitAt).join(" "),
   };

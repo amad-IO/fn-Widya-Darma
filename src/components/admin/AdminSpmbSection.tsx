@@ -152,6 +152,12 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
 
   const titleLayout = spmbHeadlineLayout(data.headline, data.headlinePhotoAfter);
   const titlePhoto = spmbHeadlinePhoto(data.headlinePhoto);
+  const lastPhotoPosition = Math.max(1, titleLayout.words.length);
+  const photoSliderPosition = Math.max(1, titleLayout.splitAt);
+  const photoSliderProgress = lastPhotoPosition > 1
+    ? ((photoSliderPosition - 1) / (lastPhotoPosition - 1)) * 100
+    : 0;
+  const photoPositionLabel = "Setelah kata “" + (titleLayout.words[photoSliderPosition - 1] ?? "") + "”";
   const brochureSrc = cmsMediaUrl(data.brochureUrl);
 
   const applyBrochure = (path: string) => {
@@ -324,20 +330,41 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                 />
               </label>
               <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-                <label htmlFor="spmb-headline-photo-position" className={mainLabelClass}>Letak foto di judul</label>
-                <RoundedSelect
-                  id="spmb-headline-photo-position"
-                  value={String(titleLayout.selectedAfter)}
-                  disabled={busy}
-                  onValueChange={(value) => setData((current) => ({ ...current, headlinePhotoAfter: Number(value) }))}
-                  options={[
-                    { value: "0", label: "Posisi bawaan" },
-                    ...titleLayout.words.map((word, index) => ({
-                      value: String(index + 1),
-                      label: "Setelah " + word + " (kata ke-" + (index + 1) + ")",
-                    })),
-                  ]}
-                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="spmb-headline-photo-position" className={mainLabelClass}>Letak foto di judul</label>
+                  {titleLayout.selectedAfter > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setData((current) => ({ ...current, headlinePhotoAfter: 0 }))}
+                      className="text-xs font-semibold text-primary underline"
+                    >
+                      Posisi bawaan
+                    </button>
+                  )}
+                </div>
+                <div>
+                  <div className="relative flex h-8 items-center">
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-x-2.5 h-2.5 overflow-hidden rounded-full bg-slate-200">
+                      <div className="h-full rounded-full bg-blue-500" style={{ width: photoSliderProgress + "%" }} />
+                    </div>
+                    <input
+                      id="spmb-headline-photo-position"
+                      type="range"
+                      min={1}
+                      max={lastPhotoPosition}
+                      step={1}
+                      value={photoSliderPosition}
+                      aria-valuetext={photoPositionLabel}
+                      disabled={busy || lastPhotoPosition <= 1}
+                      onChange={(event) => {
+                        const headlinePhotoAfter = event.currentTarget.valueAsNumber;
+                        setData((current) => ({ ...current, headlinePhotoAfter }));
+                      }}
+                      className="relative m-0 h-8 w-full cursor-pointer appearance-none rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-blue-500 [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-blue-500"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-600">{photoPositionLabel}</p>
+                </div>
                 <div className="rounded-lg bg-white px-3 py-4">
                   <p className="mb-1 text-xs font-medium text-slate-500">Pratinjau judul</p>
                   <p className="break-words text-2xl font-bold leading-tight text-slate-900">
