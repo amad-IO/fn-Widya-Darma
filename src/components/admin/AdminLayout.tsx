@@ -35,8 +35,31 @@ export default function AdminLayout({
   onClearNotice,
   focusEditor = false,
 }: AdminLayoutProps) {
+  const fixedSpmbLayout = section === "spmb";
+  const fixedViewport = focusEditor || fixedSpmbLayout;
+  const mobileMenu = (
+    <button
+      type="button"
+      onClick={onOpenMobileMenu}
+      className={cn(
+        "flex size-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 lg:hidden",
+        fixedSpmbLayout && "absolute left-0 top-1/2 -translate-y-1/2",
+      )}
+      aria-label="Buka navigasi"
+    >
+      <AdminIcon name="menu" className="h-4 w-4" />
+    </button>
+  );
+
   return (
-    <div className={cn(adminTheme.classNames.shell, focusEditor && "h-dvh overflow-hidden")}>
+    <div
+      data-spmb-fixed-layout={fixedSpmbLayout ? "" : undefined}
+      className={cn(
+        adminTheme.classNames.shell,
+        focusEditor && "h-dvh overflow-hidden",
+        fixedSpmbLayout && "fixed inset-0 overflow-hidden",
+      )}
+    >
       <aside
         className={adminTheme.classNames.desktopSidebar}
         style={{ backgroundColor: adminTheme.colors.sidebar }}
@@ -67,19 +90,16 @@ export default function AdminLayout({
         />
       </dialog>
 
-      <div className={cn("flex min-w-0 flex-1 flex-col", focusEditor && "h-full min-h-0")}>
-        <main className={focusEditor ? "flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3 sm:p-5" : adminTheme.classNames.pageContent}>
-          <button
-            type="button"
-            onClick={onOpenMobileMenu}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 lg:hidden"
-            aria-label="Buka navigasi"
-          >
-            <AdminIcon name="menu" className="h-4 w-4" />
-          </button>
+      <div className={cn("flex min-w-0 flex-1 flex-col", fixedViewport && "h-full min-h-0")}>
+        <main className={cn(
+          fixedViewport ? "flex min-h-0 min-w-0 flex-1 flex-col gap-3" : adminTheme.classNames.pageContent,
+          focusEditor && "p-3 sm:p-5",
+          fixedSpmbLayout && "p-4 pb-0 sm:gap-5 sm:p-7 sm:pb-0",
+        )}>
+          {!fixedSpmbLayout && mobileMenu}
 
           {notice && !focusEditor && (
-            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs font-semibold text-emerald-800 shadow-2xs animate-in fade-in">
+            <div className="flex shrink-0 items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs font-semibold text-emerald-800 shadow-2xs animate-in fade-in">
               <div className="flex items-center gap-2">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-200 text-[10px] text-emerald-800">
                   ✓
@@ -98,9 +118,16 @@ export default function AdminLayout({
           )}
 
           {!focusEditor && (
-            <div className="flex flex-col items-center justify-center pb-1 pt-2 text-center">
+            <div className={cn(
+              "flex shrink-0 flex-col items-center justify-center pb-1 pt-2 text-center",
+              fixedSpmbLayout && "relative max-lg:flex-row max-lg:gap-2 max-lg:px-10 max-lg:pt-0",
+            )}>
+              {fixedSpmbLayout && mobileMenu}
               <SchoolLogo size={56} />
-              <p className="mt-2 text-sm font-bold tracking-[0.18em] text-primary">
+              <p className={cn(
+                "mt-2 text-sm font-bold tracking-[0.18em] text-primary",
+                fixedSpmbLayout && "max-lg:mt-0 max-sm:text-xs",
+              )}>
                 SMA WIDYA DARMA
               </p>
             </div>

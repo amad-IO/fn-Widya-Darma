@@ -25,6 +25,9 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 7rem;
 }
+html:has([data-spmb-fixed-layout]) {
+  overflow: hidden;
+}
 body {
   background: #f6f7f9;
   color: #24272d;

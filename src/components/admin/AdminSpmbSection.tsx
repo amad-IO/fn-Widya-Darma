@@ -295,8 +295,8 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   }
 
   return (
-    <section className="min-w-0 space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 sm:gap-5">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:gap-3">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Informasi SPMB</h2>
         <a href="/spmb" target="_blank" rel="noreferrer"
           className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-primary transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -304,7 +304,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
         </a>
       </header>
       {localDraft && (
-        <div className="flex flex-wrap items-center gap-3 text-sm">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <p>Ada data SPMB lama di browser ini.</p>
           <button type="button" disabled={busy} className="font-semibold text-primary underline"
             onClick={() => { setData(localDraft); setLocalDraft(null); }}>
@@ -312,11 +312,13 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
           </button>
         </div>
       )}
-      <fieldset disabled={busy} className="min-w-0">
-        <AdminSectionLayout
+      <AdminSectionLayout
           label="Bagian SPMB"
           items={tabs}
           activeId={activeTab}
+          disabled={busy}
+          hideLabel
+          scrollContent
           onSelect={(id) => { setActiveTab(id); setEditingWaveIndex(null); }}
           footer={
             <>
@@ -333,7 +335,8 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
               </button>
             </>
           }
-        >
+      >
+      <fieldset disabled={busy} className="min-w-0">
       {activeTab === "umum" && (
         <div className="min-w-0 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
           <section aria-labelledby="spmb-period-title" className="p-5 @2xl:p-6">
@@ -877,8 +880,8 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
           </div>
         </div>
       )}
-        </AdminSectionLayout>
       </fieldset>
+      </AdminSectionLayout>
 
       {previewBrochureOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm sm:p-6">
