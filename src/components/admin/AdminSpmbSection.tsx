@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, CalendarDays, FileText, ListChecks, Plus, Settings2, Trash2 } from "lucide-react";
+import { ArrowUpRight, Plus, Trash2 } from "lucide-react";
 import { SpmbInfo, SpmbStep, SpmbWave } from "@/types/spmb";
 import { readLocalSpmbDraft, readSpmbInfo, spmbEntries, spmbHeadlineLayout, spmbHeadlinePhoto } from "@/lib/spmb-data";
 import { adminApi } from "@/lib/admin-api";
@@ -10,6 +10,7 @@ import { cmsMediaUrl, type CmsContent } from "@/lib/site-content";
 import SpmbHeadline from "@/components/shared/SpmbHeadline";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import AdminSectionLayout from "./AdminSectionLayout";
 import InlineEditorPanel from "./InlineEditorPanel";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import RoundedSelect from "@/components/ui/rounded-select";
@@ -24,10 +25,10 @@ type SpmbList = "requirements" | "documents";
 type SpmbTab = "umum" | "gelombang" | "syarat-alur" | "brosur";
 
 const tabs = [
-  { id: "umum", label: "Informasi pokok", icon: Settings2 },
-  { id: "gelombang", label: "Jadwal gelombang", icon: CalendarDays },
-  { id: "syarat-alur", label: "Syarat & alur", icon: ListChecks },
-  { id: "brosur", label: "Brosur resmi", icon: FileText },
+  { id: "umum", label: "Informasi pokok" },
+  { id: "gelombang", label: "Jadwal gelombang" },
+  { id: "syarat-alur", label: "Syarat & alur" },
+  { id: "brosur", label: "Brosur resmi" },
 ] as const;
 
 const statusTone: Record<SpmbInfo["status"], string> = {
@@ -63,7 +64,6 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const [saving, setSaving] = useState(false);
   const [uploadingDocument, setUploadingDocument] = useState(false);
   const [activeTab, setActiveTab] = useState<SpmbTab>("umum");
-  const [isSaved, setIsSaved] = useState(false);
   const [previewBrochureOpen, setPreviewBrochureOpen] = useState(false);
   const reduced = useReducedMotion();
   const [editingWaveIndex, setEditingWaveIndex] = useState<number | null>(null);
@@ -103,7 +103,6 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
 
   async function handleSave() {
     if (!baseline || busy || !dirty || pendingCrop || missingStepTitle) return;
-    setIsSaved(false);
     setError("");
     if (!/^\d{4}\/\d{4}$/.test(data.academicYear.trim())) {
       setError("Isi tahun ajaran dengan format 2026/2027.");
@@ -126,7 +125,6 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       setData(updated);
       setBaseline(updated);
       setNeedsPeriod(false);
-      setIsSaved(true);
       onNotify?.("Pengaturan SPMB tersimpan dan tersedia di halaman publik.");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Pengaturan SPMB gagal disimpan.");
@@ -297,25 +295,14 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   }
 
   return (
-    <section className="@container space-y-5">
+    <section className="min-w-0 space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Informasi SPMB</h2>
-        <div className="flex flex-wrap items-center gap-2">
-          <a href="/spmb" target="_blank" rel="noreferrer"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-primary transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            Buka halaman publik <ArrowUpRight aria-hidden="true" size={16} />
-          </a>
-          <button type="button" disabled={busy || !dirty || pendingCrop || missingStepTitle} onClick={() => void handleSave()}
-            className="min-h-10 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition enabled:hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
-            {saving ? "Menyimpan…" : "Simpan perubahan"}
-          </button>
-        </div>
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Informasi SPMB</h2>
+        <a href="/spmb" target="_blank" rel="noreferrer"
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-primary transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          Buka halaman publik <ArrowUpRight aria-hidden="true" size={16} />
+        </a>
       </header>
-      {error ? <p role="alert" className="text-sm text-red-700">{error}</p> :
-        pendingCrop ? <p className="text-sm text-slate-600">Terapkan potongan foto sebelum menyimpan.</p> :
-          missingStepTitle ? <p className="text-sm text-slate-600">Isi judul setiap langkah sebelum menyimpan.</p> :
-            isSaved && !dirty ? <p role="status" className="text-sm text-emerald-700">Perubahan tersimpan</p> :
-              dirty ? <p className="text-sm text-slate-600">Ada perubahan yang belum disimpan.</p> : null}
       {localDraft && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <p>Ada data SPMB lama di browser ini.</p>
@@ -325,28 +312,31 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
           </button>
         </div>
       )}
-      <fieldset disabled={busy} className="min-w-0 space-y-5">
-      <nav
-        aria-label="Bagian pengelolaan SPMB"
-        className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1.5 @2xl:grid-cols-4"
-      >
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={activeTab === id}
-            onClick={() => { setActiveTab(id); setEditingWaveIndex(null); }}
-            className="inline-flex min-h-11 items-center justify-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:bg-blue-50 aria-pressed:text-primary @sm:px-3 @2xl:justify-center @2xl:text-sm"
-          >
-            <Icon aria-hidden="true" size={17} strokeWidth={1.8} className="shrink-0" />
-            {label}
-          </button>
-        ))}
-      </nav>
-
+      <fieldset disabled={busy} className="min-w-0">
+        <AdminSectionLayout
+          label="Bagian SPMB"
+          items={tabs}
+          activeId={activeTab}
+          onSelect={(id) => { setActiveTab(id); setEditingWaveIndex(null); }}
+          footer={
+            <>
+              {error ? <p role="alert" className="break-words text-sm text-red-700">{error}</p> : (
+                <p role="status" className="text-sm text-slate-600">
+                  {pendingCrop ? "Terapkan potongan foto sebelum menyimpan." :
+                    missingStepTitle ? "Isi judul setiap langkah sebelum menyimpan." :
+                      dirty ? "Ada perubahan yang belum disimpan." : "Semua perubahan tersimpan."}
+                </p>
+              )}
+              <button type="button" disabled={busy || !dirty || pendingCrop || missingStepTitle} onClick={() => void handleSave()}
+                className="mt-2 min-h-10 w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white transition enabled:hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
+                {saving ? "Menyimpan…" : "Simpan perubahan"}
+              </button>
+            </>
+          }
+        >
       {activeTab === "umum" && (
-        <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <section aria-labelledby="spmb-opening-title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 @2xl:p-6">
+        <div className="grid items-start gap-4 @3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <section aria-labelledby="spmb-opening-title" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 @2xl:p-6">
             <h3 id="spmb-opening-title" className="text-base font-semibold text-slate-900">Pembuka halaman</h3>
             <div className="mt-5 space-y-5">
               <label className={mainLabelClass}>
@@ -432,14 +422,14 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                   value={data.subheadline}
                   onChange={(event) => setData({ ...data, subheadline: event.target.value })}
                   placeholder="Tulis pengantar singkat untuk calon siswa."
-                  rows={6}
+                  rows={4}
                   className={cn(mainFieldClass, "resize-y leading-6")}
                 />
               </label>
             </div>
           </section>
 
-          <div className="min-w-0 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+          <div className="min-w-0 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
             <section aria-labelledby="spmb-period-title" className="p-5 @2xl:p-6">
               <h3 id="spmb-period-title" className="text-base font-semibold text-slate-900">Periode penerimaan</h3>
               <div className="mt-4 grid gap-4 @sm:grid-cols-2">
@@ -461,7 +451,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                       id="spmb-admission-status"
                       value={data.status}
                       onValueChange={(status) => setData({ ...data, status: status as SpmbInfo["status"] })}
-                      className={cn(mainFieldClass, "pl-8")}
+                      className={cn(mainFieldClass, "flex pl-8")}
                       options={[
                         { value: "Buka", label: "Dibuka" },
                         { value: "Segera Dibuka", label: "Segera dibuka" },
@@ -503,16 +493,12 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       )}
 
       {activeTab === "gelombang" && (
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl border border-slate-200 bg-white">
           <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
             <div>
               <h3 className="text-base font-semibold text-slate-900">
                 Jadwal gelombang
               </h3>
-              <p className="mt-1 text-sm text-slate-500">
-                Tampilkan ringkasan terlebih dahulu; buka detail hanya saat
-                ingin mengubahnya.
-              </p>
             </div>
             <button
               type="button"
@@ -689,8 +675,8 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       )}
 
       {activeTab === "syarat-alur" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
-          <div className="grid gap-8 xl:grid-cols-2 xl:gap-10">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+          <div className="grid gap-8 @3xl:grid-cols-2 @4xl:gap-10">
             {([
               { list: "requirements", title: "Persyaratan calon siswa", itemLabel: "Persyaratan" },
               { list: "documents", title: "Dokumen Pendaftaran", itemLabel: "Berkas" },
@@ -759,7 +745,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
               </section>
             ))}
 
-            <section className="xl:col-span-2">
+            <section className="@3xl:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <h3 className="text-base font-semibold text-slate-900">Alur pendaftaran</h3>
                 <button type="button" onClick={addStep}
@@ -809,7 +795,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       )}
 
       {activeTab === "brosur" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
             {brochureSrc && <div className="w-full shrink-0 md:w-56">
               <button
@@ -893,6 +879,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
           </div>
         </div>
       )}
+        </AdminSectionLayout>
       </fieldset>
 
       {previewBrochureOpen && (

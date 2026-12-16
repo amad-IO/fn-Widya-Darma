@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import AdminLayout from "./AdminLayout";
+import AdminSectionLayout from "./AdminSectionLayout";
 import AdminGalleryModal from "./AdminGalleryModal";
 import AdminGalleryDetailModal from "./AdminGalleryDetailModal";
 import AdminTeacherModal from "./AdminTeacherModal";
@@ -35,12 +36,19 @@ type AdminDashboardProps = {
   teacherFallbackPhoto: string;
 };
 
+const aiSections = [
+  { id: "materi", label: "Basis Pengetahuan" },
+  { id: "riwayat", label: "Riwayat Tanya AI" },
+] as const;
+
+type AiSection = (typeof aiSections)[number]["id"];
+
 export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto }: AdminDashboardProps) {
   const router = useRouter();
   const [isSessionChecked, setIsSessionChecked] = useState(false);
   const params = useSearchParams();
   const section = adminNavigation.find(({ id }) => id === params.get("section"))?.id ?? "dashboard";
-  const [showChatHistory, setShowChatHistory] = useState(false);
+  const [aiSection, setAiSection] = useState<AiSection>("materi");
   const { notice, setNotice, clearNotice } = useAdminNotice();
 
   const {
@@ -274,19 +282,12 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
       ) : section === "spmb" ? (
         <AdminSpmbSection onNotify={(message) => { setNotice(message); void refreshStats(); }} />
       ) : section === "basis-pengetahuan" ? (
-        <div className="space-y-4">
-          <div role="group" aria-label="Pengelolaan Tanya AI" className="flex flex-wrap gap-2">
-            <button type="button" aria-pressed={!showChatHistory} onClick={() => setShowChatHistory(false)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold aria-pressed:bg-primary aria-pressed:text-white">
-              Basis Pengetahuan
-            </button>
-            <button type="button" aria-pressed={showChatHistory} onClick={() => setShowChatHistory(true)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold aria-pressed:bg-primary aria-pressed:text-white">
-              Riwayat Tanya AI
-            </button>
-          </div>
-          {showChatHistory ? <AdminChatHistory /> : <AdminKnowledgeBase />}
-        </div>
+        <section className="min-w-0 space-y-5">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Basis Pengetahuan AI</h2>
+          <AdminSectionLayout label="Bagian Tanya AI" items={aiSections} activeId={aiSection} onSelect={setAiSection}>
+            {aiSection === "riwayat" ? <AdminChatHistory /> : <AdminKnowledgeBase />}
+          </AdminSectionLayout>
+        </section>
       ) : section === "pengumuman" ? (
         <AdminAnnouncement />
       ) : null}
