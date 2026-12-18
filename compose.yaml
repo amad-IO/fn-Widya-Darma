@@ -7,4 +7,57 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
-      BACKEND_API_URL: ${BACKEND_API_URL:-http://host.docker.internal:8000/api}
+      BACKEND_API_URL: http://backend:10000/api
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ${BACKEND_CONTEXT:-../backend}
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${LARAVEL_APP_KEY:?Set LARAVEL_APP_KEY in the Compose .env}
+      APP_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: ${MYSQL_DATABASE:-smaswidyadarma}
+      DB_USERNAME: ${MYSQL_USER:-widya}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the Compose .env}
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    volumes:
+      - laravel_storage:/var/www/html/storage/app
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:10000/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 12
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-smaswidyadarma}
+      MYSQL_USER: ${MYSQL_USER:-widya}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the Compose .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the Compose .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+volumes:
+  mysql_data:
+  laravel_storage:
