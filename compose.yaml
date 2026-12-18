@@ -44,6 +44,7 @@ services:
 
   db:
     image: mysql:8.4
+    command: ["--default-time-zone=${MYSQL_TIME_ZONE:-+07:00}"]
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-smaswidyadarma}
       MYSQL_USER: ${MYSQL_USER:-widya}
