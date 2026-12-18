@@ -1,5 +1,8 @@
+name: widya-darma
+
 services:
   web:
+    image: widya-darma-frontend:latest
     build:
       context: .
       args:
@@ -13,6 +16,7 @@ services:
         condition: service_healthy
 
   backend:
+    image: widya-darma-backend:latest
     build:
       context: ${BACKEND_CONTEXT:-../backend}
     environment:
@@ -43,7 +47,11 @@ services:
       retries: 12
 
   db:
-    image: mysql:8.4
+    image: widya-darma-db:8.4
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM mysql:8.4
     command: ["--default-time-zone=${MYSQL_TIME_ZONE:-+07:00}"]
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-smaswidyadarma}
@@ -61,4 +69,8 @@ services:
 
 volumes:
   mysql_data:
+    name: ${MYSQL_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_mysql_data}
+    external: ${MYSQL_VOLUME_EXTERNAL:-false}
   laravel_storage:
+    name: ${LARAVEL_STORAGE_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_laravel_storage}
+    external: ${LARAVEL_STORAGE_VOLUME_EXTERNAL:-false}
