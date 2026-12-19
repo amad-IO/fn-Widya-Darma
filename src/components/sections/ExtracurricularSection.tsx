@@ -2,23 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { Compass } from "lucide-react";
 import Reveal from "@/components/shared/Reveal";
-import { ArrowUpRight } from "@/components/shared/Svg";
 import { Button } from "@/components/ui/button";
-import { cmsLink, type CmsContent } from "@/lib/site-content";
+import type { CmsContent } from "@/lib/site-content";
 import { extracurricularDefaults, publicImage, publicList, publicPosition } from "@/lib/site-content-public";
 
 const featuredTitles = new Set(["Music Club", "English Club"]);
 
-export function ExtracurricularGrid({ content, preview = false }: { content: CmsContent; preview?: boolean }) {
+function ExtracurricularGrid({ content }: { content: CmsContent }) {
   const activities = publicList(content, "ekstrakurikuler.activities", extracurricularDefaults);
   const photographed = activities.filter((activity) => publicImage(activity.image));
   const featured = photographed.filter((activity) => featuredTitles.has(activity.title));
   const remaining = photographed.filter((activity) => !featuredTitles.has(activity.title));
-  const items = preview ? (photographed.length ? [...featured, ...remaining] : activities).slice(0, 4) : activities;
-  const Heading = preview ? "h3" : "h2";
+  const items = (photographed.length ? [...featured, ...remaining] : activities).slice(0, 4);
 
   return (
-    <ul className={preview ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-4" : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"}>
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((item, index) => {
         const image = publicImage(item.image);
 
@@ -33,7 +31,7 @@ export function ExtracurricularGrid({ content, preview = false }: { content: Cms
                     fill
                     unoptimized
                     style={{ objectPosition: publicPosition(item.position) }}
-                    sizes={preview ? "(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 25vw" : "(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 33vw"}
+                    sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 25vw"
                     className="image-zoom object-cover"
                   />
                 ) : (
@@ -41,14 +39,8 @@ export function ExtracurricularGrid({ content, preview = false }: { content: Cms
                 )}
               </div>
               <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-4 sm:px-3.5">
-                <Heading className="text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">{item.title}</Heading>
+                <h3 className="text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">{item.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">{item.desc}</p>
-                {!preview && (
-                  <Link href={cmsLink(item.href, "/kontak")} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 text-sm font-semibold text-primary hover:underline">
-                    {item.button}
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                )}
               </div>
             </Reveal>
           </li>
@@ -68,7 +60,7 @@ export function ExtracurricularSection({ content }: { content: CmsContent }) {
             Kenali kegiatan siswa SMA Widya Darma di bidang kepanduan, seni, olahraga, dan pengembangan bakat.
           </p>
         </Reveal>
-        <ExtracurricularGrid content={content} preview />
+        <ExtracurricularGrid content={content} />
         <Reveal className="mt-10 flex justify-center">
           <Button asChild className="rounded-full px-6">
             <Link href="/ekstrakurikuler">Lihat semua ekstrakurikuler</Link>
