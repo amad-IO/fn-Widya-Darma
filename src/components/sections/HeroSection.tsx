@@ -1,4 +1,3 @@
-import Link from "next/link";
 import ShowcaseSection from "@/components/sections/ShowcaseSection";
 import HeroHeadingText from "@/components/shared/HeroHeadingText";
 import type { CmsContent } from "@/lib/site-content";
@@ -25,9 +24,6 @@ export default function HeroSection({ content }: { content: CmsContent }) {
               Di SMA Widya Darma, siswa belajar aktif, mengenali potensi diri, dan membiasakan sikap
               bertanggung jawab, disiplin, jujur, dan religius.
             </p>
-            <Link href="/visi-misi" className={styles.visionLink}>
-              Visi &amp; Misi Sekolah <span aria-hidden="true">→</span>
-            </Link>
           </div>
         </section>
       }

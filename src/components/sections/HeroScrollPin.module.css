@@ -162,23 +162,6 @@
   line-height: 1.7;
 }
 
-.visionLink {
-  --enter-start: 0.76;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: clamp(0.85rem, 2.8svh, 1.5rem);
-  padding: 0.45rem 0;
-  color: var(--color-primary);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.visionLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 @media (max-height: 620px) {
   .epic {
     padding-block: 5rem 1.25rem;
@@ -189,8 +172,7 @@
   }
 
   .motto,
-  .description,
-  .visionLink {
+  .description {
     margin-top: 0.65rem;
   }
 }
