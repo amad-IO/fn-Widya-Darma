@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Compass } from "lucide-react";
 import Reveal from "@/components/shared/Reveal";
 import { ArrowUpRight } from "@/components/shared/Svg";
 import { Button } from "@/components/ui/button";
@@ -13,15 +14,15 @@ export function ExtracurricularGrid({ content, preview = false }: { content: Cms
   const Heading = preview ? "h3" : "h2";
 
   return (
-    <ul className={preview ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4" : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"}>
+    <ul className={preview ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-4" : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"}>
       {items.map((item, index) => {
         const image = publicImage(item.image);
 
         return (
           <li key={`${index}-${item.title}`}>
-            <Reveal className="flex h-full flex-col overflow-hidden rounded-3xl border border-blue-100 bg-white">
-              {image && (
-                <div className="relative aspect-[4/3] overflow-hidden bg-mist">
+            <Reveal className="group flex h-full flex-col rounded-3xl bg-white p-3.5 shadow-sm shadow-blue-950/5 transition-shadow duration-300 hover:shadow-lg hover:shadow-blue-950/10">
+              <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-blue-50">
+                {image ? (
                   <Image
                     src={image}
                     alt={item.alt.trim() || `Foto kegiatan ${item.title}`}
@@ -29,15 +30,17 @@ export function ExtracurricularGrid({ content, preview = false }: { content: Cms
                     unoptimized
                     style={{ objectPosition: publicPosition(item.position) }}
                     sizes={preview ? "(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 25vw" : "(max-width: 639px) 90vw, (max-width: 1023px) 45vw, 33vw"}
-                    className="object-cover"
+                    className="image-zoom object-cover"
                   />
-                </div>
-              )}
-              <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <Heading className="text-xl font-semibold text-ink">{item.title}</Heading>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{item.desc}</p>
+                ) : (
+                  <Compass className="h-10 w-10 text-primary/40" strokeWidth={1.25} aria-hidden="true" />
+                )}
+              </div>
+              <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-4 sm:px-3.5">
+                <Heading className="text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">{item.title}</Heading>
+                <p className="mt-2 text-sm leading-6 text-muted">{item.desc}</p>
                 {!preview && (
-                  <Link href={cmsLink(item.href, "/kontak")} className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-primary hover:underline">
+                  <Link href={cmsLink(item.href, "/kontak")} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 text-sm font-semibold text-primary hover:underline">
                     {item.button}
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
@@ -53,20 +56,20 @@ export function ExtracurricularGrid({ content, preview = false }: { content: Cms
 
 export function ExtracurricularSection({ content }: { content: CmsContent }) {
   return (
-    <section aria-labelledby="ekstrakurikuler" className="school-section bg-blue-50/50 py-16 sm:py-24">
+    <section aria-labelledby="ekstrakurikuler" className="school-section bg-blue-50/45 py-16 sm:py-24">
       <div className="container-width">
-        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <h2 id="ekstrakurikuler" className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Ekstrakurikuler</h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-              Kenali kegiatan siswa SMA Widya Darma di bidang kepanduan, seni, olahraga, dan pengembangan bakat.
-            </p>
-          </div>
+        <Reveal className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
+          <h2 id="ekstrakurikuler" className="school-heading scroll-mt-24 text-ink">Ekstrakurikuler</h2>
+          <p className="body-copy mt-3">
+            Kenali kegiatan siswa SMA Widya Darma di bidang kepanduan, seni, olahraga, dan pengembangan bakat.
+          </p>
+        </Reveal>
+        <ExtracurricularGrid content={content} preview />
+        <Reveal className="mt-10 flex justify-center">
           <Button asChild className="rounded-full px-6">
             <Link href="/ekstrakurikuler">Lihat semua ekstrakurikuler</Link>
           </Button>
         </Reveal>
-        <ExtracurricularGrid content={content} preview />
       </div>
     </section>
   );

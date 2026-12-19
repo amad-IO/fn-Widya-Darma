@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Check } from "lucide-react";
 import Reveal from "@/components/shared/Reveal";
 import { SchoolIntro } from "@/components/sections/SchoolSections";
 import StaffSection from "@/components/sections/StaffSection";
@@ -95,28 +96,38 @@ export default async function ProfilPage() {
 
       <SchoolIntro content={content} profile />
 
-      <section aria-labelledby="fasilitas" className="school-section bg-blue-50/50 py-16 sm:py-24">
-        <div className="container-width grid gap-8 lg:grid-cols-[1fr_2fr]">
-          <Reveal className="overflow-hidden rounded-3xl bg-white">
-            <div className="relative aspect-[3/2]">
-              <Image
-                src="/images/widya-darma/epic-school.webp"
-                alt={coreText(content, "school.motto")}
-                fill
-                sizes="(max-width: 1023px) 90vw, 30vw"
-                className="object-contain"
-              />
-            </div>
-            <p className="border-t border-slate-100 px-6 py-4 text-center font-medium text-ink">
-              {coreText(content, "school.curriculum")}
-            </p>
+      <section aria-labelledby="fasilitas" className="school-section py-16 sm:py-24">
+        <div className="container-width">
+          <Reveal className="mx-auto mb-12 max-w-2xl text-center">
+            <h2 id="fasilitas" className="relative inline-block scroll-mt-24 text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+              Fasilitas Sekolah
+              <span className="absolute -bottom-3 left-1/2 h-1 w-20 -translate-x-1/2 rounded-full bg-primary" />
+            </h2>
           </Reveal>
-          <Reveal className="rounded-3xl bg-white p-6 sm:p-9">
-            <h2 id="fasilitas" className="text-2xl font-semibold text-ink sm:text-3xl">Fasilitas Sekolah</h2>
-            <ul className="mt-5 grid list-disc gap-x-8 gap-y-3 ps-5 text-sm leading-relaxed text-muted marker:text-primary sm:grid-cols-2 sm:text-base">
-              {facilities.map((facility) => <li key={facility}>{facility}</li>)}
-            </ul>
-          </Reveal>
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
+            <Reveal className="mx-auto w-full max-w-lg lg:col-span-5">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-[2rem] border-2 border-white bg-white shadow-lg shadow-blue-950/5">
+                <Image
+                  src="/images/widya-darma/epic-school.webp"
+                  alt={coreText(content, "school.motto")}
+                  fill
+                  sizes="(max-width: 1023px) min(90vw, 512px), 40vw"
+                  className="object-contain"
+                />
+              </div>
+            </Reveal>
+            <Reveal className="lg:col-span-7">
+              <p className="eyebrow text-primary">{coreText(content, "school.curriculum")}</p>
+              <ul className="mt-4 grid gap-x-7 border-t border-blue-100 sm:grid-cols-2">
+                {facilities.map((facility) => (
+                  <li key={facility} className="flex items-start gap-3 border-b border-blue-100 py-3.5 text-sm leading-6 text-ink sm:text-base">
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    {facility}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
         </div>
       </section>
 
