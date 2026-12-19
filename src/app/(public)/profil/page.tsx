@@ -114,36 +114,23 @@ export default async function ProfilPage() {
               <span className="absolute -bottom-3 left-1/2 h-1 w-20 -translate-x-1/2 rounded-full bg-primary" />
             </h2>
           </Reveal>
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
-            <Reveal className="mx-auto w-full max-w-lg lg:col-span-5">
-              <div className="relative aspect-[3/2] overflow-hidden rounded-[2rem] border-2 border-white bg-white shadow-lg shadow-blue-950/5">
-                <Image
-                  src="/images/widya-darma/epic-school.webp"
-                  alt={coreText(content, "school.motto")}
-                  fill
-                  sizes="(max-width: 1023px) min(90vw, 512px), 40vw"
-                  className="object-contain"
-                />
-              </div>
-            </Reveal>
-            <Reveal className="lg:col-span-7">
-              <p className="eyebrow text-primary">{coreText(content, "school.curriculum")}</p>
-              <ul className="mt-4 grid gap-x-7 border-t border-blue-100 sm:grid-cols-2">
-                {facilities.map((facility) => {
-                  const Icon = facilityIcons.get(facility) ?? Building2;
+          <Reveal className="mx-auto max-w-3xl">
+            <p className="eyebrow text-primary">{coreText(content, "school.curriculum")}</p>
+            <ul className="mt-4 grid gap-x-7 border-t border-blue-100 sm:grid-cols-2">
+              {facilities.map((facility) => {
+                const Icon = facilityIcons.get(facility) ?? Building2;
 
-                  return (
-                    <li key={facility} className="flex items-center gap-3 border-b border-blue-100 py-3 text-sm leading-6 text-ink sm:text-base">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-primary" aria-hidden="true">
-                        <Icon className="size-[18px]" strokeWidth={1.75} />
-                      </span>
-                      {facility}
-                    </li>
-                  );
-                })}
-              </ul>
-            </Reveal>
-          </div>
+                return (
+                  <li key={facility} className="flex items-center gap-3 border-b border-blue-100 py-3 text-sm leading-6 text-ink sm:text-base">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-primary" aria-hidden="true">
+                      <Icon className="size-[18px]" strokeWidth={1.75} />
+                    </span>
+                    {facility}
+                  </li>
+                );
+              })}
+            </ul>
+          </Reveal>
         </div>
       </section>
 
