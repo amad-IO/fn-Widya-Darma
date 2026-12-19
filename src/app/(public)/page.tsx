@@ -1,4 +1,5 @@
 import HeroSection from "@/components/sections/HeroSection";
+import { ExtracurricularSection } from "@/components/sections/ExtracurricularSection";
 import {
   SchoolIntro,
   PublicationPreview,
@@ -16,6 +17,7 @@ export default async function Home() {
     <>
       <HeroSection content={content} />
       <SchoolIntro content={content} />
+      <ExtracurricularSection content={content} />
       <StaffSection content={content} showPrincipalWelcome showButton limit={5} />
       <PublicationPreview content={content} />
     </>

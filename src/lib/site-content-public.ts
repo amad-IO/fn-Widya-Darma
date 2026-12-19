@@ -219,10 +219,27 @@ const chatGroups: CmsGroup[] = [
   ] },
 ];
 
+function activity(title: string, desc: string, image = "", alt = "", position = "50% 50%") {
+  return { title, desc, image, alt, position, button: "Tanya jadwal kegiatan", href: "/kontak" };
+}
+
 export const extracurricularDefaults = [
-  { title: "Pramuka Widya Darma", desc: "Melatih kemandirian, kepemimpinan, dan kepedulian terhadap lingkungan melalui kegiatan kepramukaan.", image: "/images/48.webp", alt: "", position: "50% 50%", button: "Tanya jadwal kegiatan", href: "/kontak" },
-  { title: "Futsal & Bola Basket", desc: "Mengembangkan kebugaran, keterampilan bermain dalam tim, dan sportivitas.", image: "/images/39.webp", alt: "", position: "50% 50%", button: "Tanya jadwal kegiatan", href: "/kontak" },
-  { title: "Seni Tari & Musik Modern", desc: "Wadah bagi siswa untuk berlatih tari, bernyanyi dalam paduan suara, dan bermain musik bersama.", image: "/images/40.webp", alt: "", position: "50% 50%", button: "Tanya jadwal kegiatan", href: "/kontak" },
+  activity("Pramuka", "Melatih kemandirian, kepemimpinan, dan kerja sama melalui kegiatan kepramukaan.",
+    "/images/widya-darma/pramuka.webp", "Siswi berseragam Pramuka memegang mikrofon"),
+  activity("Karawitan", "Mengenal dan berlatih seni musik tradisional."),
+  activity("Tartil", "Berlatih membaca Al-Qur’an dengan tartil.",
+    "/images/widya-darma/tartil.webp", "Siswa membaca Al-Qur’an bersama"),
+  activity("PMR", "Mempelajari pertolongan pertama dan kepedulian terhadap sesama.",
+    "/images/widya-darma/pmr.webp", "Anggota PMR berlatih pertolongan pertama"),
+  activity("Suporter", "Mendukung tim sekolah dan membangun semangat kebersamaan secara sportif.",
+    "/images/widya-darma/suporter.webp", "Tim sekolah berfoto bersama para suporter"),
+  activity("Futsal", "Mengasah teknik bermain futsal, kerja sama tim, dan sportivitas.",
+    "/images/widya-darma/futsal.webp", "Tim futsal berfoto di lapangan dalam ruangan", "50% 76%"),
+  activity("Voli", "Berlatih teknik dasar bola voli dan koordinasi dalam tim.",
+    "/images/widya-darma/voli.webp", "Siswa bermain bola voli di halaman sekolah"),
+  activity("Music Club", "Mengembangkan minat bermusik melalui latihan dan kegiatan bersama."),
+  activity("English Club", "Melatih keterampilan berbahasa Inggris lewat kegiatan kelompok."),
+  activity("KIR Club", "Mengenal penelitian dan mengembangkan keterampilan menulis karya ilmiah."),
 ];
 
 export const deputyDefaults = leadership.slice(1).map(({ name, role, image }) => ({

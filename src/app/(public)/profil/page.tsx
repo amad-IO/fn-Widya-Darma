@@ -2,7 +2,7 @@ import Image from "next/image";
 import Reveal from "@/components/shared/Reveal";
 import { SchoolIntro } from "@/components/sections/SchoolSections";
 import StaffSection from "@/components/sections/StaffSection";
-import { coreImage, coreText, coreUnoptimized, getMissionPoints } from "@/lib/site-content-core";
+import { coreImage, coreList, coreText, coreUnoptimized, getMissionPoints } from "@/lib/site-content-core";
 import { getSiteContent, sitePageMetadata } from "@/lib/site-content-server";
 
 export function generateMetadata() {
@@ -40,6 +40,7 @@ function ProfilePhotos({ photos }: { photos: ReturnType<typeof coreImage>[] }) {
 export default async function ProfilPage() {
   const content = await getSiteContent();
   const photo = coreImage(content, "profile.hero.photo");
+  const facilities = coreList(content, "profile.facilities").filter((item): item is string => typeof item === "string");
   const visionPhotos = [1, 2, 3].map((index) => coreImage(content, `profile.vision.photo${index}`));
   const missionPhotos = [1, 2, 3].map((index) => coreImage(content, `profile.mission.photo${index}`));
 
@@ -93,6 +94,31 @@ export default async function ProfilPage() {
       </section>
 
       <SchoolIntro content={content} profile />
+
+      <section aria-labelledby="fasilitas" className="school-section bg-blue-50/50 py-16 sm:py-24">
+        <div className="container-width grid gap-8 lg:grid-cols-[1fr_2fr]">
+          <Reveal className="overflow-hidden rounded-3xl bg-white">
+            <div className="relative aspect-[3/2]">
+              <Image
+                src="/images/widya-darma/epic-school.webp"
+                alt={coreText(content, "school.motto")}
+                fill
+                sizes="(max-width: 1023px) 90vw, 30vw"
+                className="object-contain"
+              />
+            </div>
+            <p className="border-t border-slate-100 px-6 py-4 text-center font-medium text-ink">
+              {coreText(content, "school.curriculum")}
+            </p>
+          </Reveal>
+          <Reveal className="rounded-3xl bg-white p-6 sm:p-9">
+            <h2 id="fasilitas" className="text-2xl font-semibold text-ink sm:text-3xl">Fasilitas Sekolah</h2>
+            <ul className="mt-5 grid list-disc gap-x-8 gap-y-3 ps-5 text-sm leading-relaxed text-muted marker:text-primary sm:grid-cols-2 sm:text-base">
+              {facilities.map((facility) => <li key={facility}>{facility}</li>)}
+            </ul>
+          </Reveal>
+        </div>
+      </section>
 
       <section id="visi-misi" className="school-section py-20 sm:py-28">
         <div className="container-width">

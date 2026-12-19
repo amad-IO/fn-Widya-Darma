@@ -3,14 +3,12 @@ import Link from "next/link";
 import Reveal from "@/components/shared/Reveal";
 import PublicationGrid from "@/components/shared/PublicationGrid";
 import { Button } from "@/components/ui/button";
-import { getPublicTeachers } from "@/lib/public-teachers";
 import type { CmsContent } from "@/lib/site-content";
 import { coreImage, coreLink, coreList, coreNumber, coreText, coreUnoptimized } from "@/lib/site-content-core";
 
 const sectionClass = "school-section relative py-16 sm:py-24";
 
-export async function SchoolIntro({ content, profile = false }: { content: CmsContent; profile?: boolean }) {
-  const teachers = await getPublicTeachers();
+export function SchoolIntro({ content, profile = false }: { content: CmsContent; profile?: boolean }) {
   const photo = coreImage(content, "home.intro.photo");
   const badge = coreText(content, "home.intro.badge").trim();
   const period = coreText(content, "school.statsPeriod");
@@ -25,7 +23,7 @@ export async function SchoolIntro({ content, profile = false }: { content: CmsCo
       <dl className="flex flex-wrap items-center gap-6 sm:gap-8">
         {[
           { key: "Accreditation", value: coreText(content, "school.accreditation") },
-          { key: "Teachers", value: teachers.length },
+          { key: "Teachers", value: coreNumber(content, "school.teachers") },
           { key: "Students", value: coreNumber(content, "school.students") },
         ].map((item, index) => (
           <div key={item.key} className={index > 0 ? "flex flex-col border-l border-black/10 pl-6 sm:pl-8" : "flex flex-col"}>

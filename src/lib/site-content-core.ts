@@ -61,8 +61,8 @@ const cards = [
 const focus = [
   {
     label: "Akademik",
-    title: "Kurikulum Terstruktur & Adaptif",
-    description: "Pembelajaran aktif berbasis kurikulum nasional yang adaptif terhadap perkembangan sains dan teknologi.",
+    title: "Kurikulum Merdeka",
+    description: "Pembelajaran aktif yang membantu siswa mengembangkan potensi dan minatnya.",
   },
   {
     label: "Karakter",
@@ -78,17 +78,31 @@ const focus = [
 
 const mission = [
   {
-    title: "Pembelajaran aktif dan kreatif",
-    description: "Menyelenggarakan pembelajaran aktif, kreatif, dan berbasis teknologi informasi.",
-  },
-  {
-    title: "Pengembangan potensi siswa",
-    description: "Mengembangkan potensi dan bakat siswa melalui kegiatan ekstrakurikuler yang beragam.",
+    title: "Pembelajaran aktif",
+    description: "Menyelenggarakan proses pembelajaran yang aktif, efektif dan efisien, serta menyenangkan.",
   },
   {
     title: "Pembentukan karakter",
-    description: "Membentuk karakter disiplin, santun, dan bertanggung jawab dalam kehidupan sehari-hari.",
+    description: "Menanamkan nilai tanggung jawab, disiplin, jujur dan religius.",
   },
+  {
+    title: "Bimbingan dan pendampingan",
+    description: "Melaksanakan bimbingan dan pendampingan secara efektif dan efisien.",
+  },
+  {
+    title: "Pengembangan potensi siswa",
+    description: "Membantu siswa untuk mengenali potensi dirinya sehingga dapat berkembang secara optimal.",
+  },
+];
+
+const schoolFacilities = [
+  "Ruang kelas ber-AC dan Wi-Fi gratis",
+  "LCD proyektor di setiap kelas",
+  "Lapangan olahraga",
+  "Laboratorium komputer dan IPA",
+  "Poliklinik",
+  "Perpustakaan",
+  "Masjid Baitul Qohar",
 ];
 
 export const coreFooterLinks = [
@@ -123,13 +137,15 @@ export const coreContentGroups: CmsGroup[] = [
     fields: [
       field("school.name", "Nama lengkap sekolah", "SMA Widya Darma Surabaya"),
       field("school.shortName", "Nama singkat sekolah", "SMA Widya Darma"),
-      field("school.accreditation", "Akreditasi", "A+"),
-      field("school.students", "Jumlah murid", 153, "number"),
+      field("school.accreditation", "Akreditasi", "B"),
+      field("school.teachers", "Jumlah guru", 20, "number"),
+      field("school.students", "Jumlah siswa", 140, "number"),
+      field("school.curriculum", "Kurikulum", "Kurikulum Merdeka"),
       field("school.statsPeriod", "Periode statistik", "", "text", "Opsional. Contoh Tahun Ajaran 2026/2027."),
       field("school.labelAccreditation", "Label akreditasi", "Akreditasi"),
       field("school.labelTeachers", "Label jumlah guru", "Jumlah Guru"),
-      field("school.labelStudents", "Label jumlah murid", "Jumlah Murid"),
-      field("school.motto", "Motto", "Unggul & Berkarakter"),
+      field("school.labelStudents", "Label jumlah siswa", "Jumlah Siswa"),
+      field("school.motto", "Motto", "EPIC (Excellent Personal in Character)"),
       field("school.logoFooter", "Logo footer", "/images/logo.webp", "image"),
       field("school.logoAdmin", "Logo admin", "/images/logo.webp", "image"),
       field("school.favicon", "Ikon tab browser", "", "image", "Kosong menggunakan ikon aplikasi bawaan."),
@@ -174,6 +190,7 @@ export const coreContentGroups: CmsGroup[] = [
       field("profile.intro.history", "Paragraf sejarah di Profil", "SMA Widya Darma didirikan untuk menyediakan pendidikan menengah yang dapat diakses masyarakat.", "textarea"),
       field("profile.intro.progress", "Paragraf perkembangan di Profil", "Sekolah mengembangkan pembelajaran aktif dan memberi ruang bagi siswa untuk menekuni minat melalui kegiatan ekstrakurikuler.", "textarea"),
       field("profile.intro.present", "Paragraf kondisi sekarang di Profil", "Kegiatan belajar didukung oleh ruang kelas, perpustakaan, laboratorium sains, dan sarana olahraga.", "textarea"),
+      field("profile.facilities", "Daftar fasilitas", schoolFacilities, "json"),
       ...imageFields("home.intro.photo", "Foto kampus di Beranda", "/images/14.webp", "Lingkungan SMA Widya Darma"),
       field("home.intro.badge", "Label atas foto", "", "text", "Opsional. Kosongkan untuk menyembunyikan label."),
       field("home.intro.captionLabel", "Label bawah foto", "Suasana Belajar"),
@@ -242,7 +259,7 @@ export const coreContentGroups: CmsGroup[] = [
     fields: [
       field("profile.vision.heading", "Judul bagian visi dan misi", "Visi & Misi"),
       field("profile.vision.label", "Label visi", "Visi Sekolah"),
-      field("profile.vision.quote", "Kutipan visi resmi", "Mewujudkan peserta didik yang unggul dalam prestasi akademik dan non-akademik, berbudi pekerti luhur, serta berwawasan teknologi dan lingkungan.", "textarea"),
+      field("profile.vision.quote", "Kutipan visi resmi", "Unggul dalam kepribadian optimal dalam intelektual", "textarea"),
       field("profile.vision.description", "Penjelasan visi", "Visi ini menjadi arah pembelajaran, pembinaan karakter, dan pengembangan minat siswa di sekolah.", "textarea"),
       ...imageFields("profile.vision.photo1", "Foto visi 1", "/images/32.webp", "Siswa SMA Widya Darma", "35% 20%"),
       ...imageFields("profile.vision.photo2", "Foto visi 2", "/images/14.webp", "Kampus SMA Widya Darma", "50% 65%"),
