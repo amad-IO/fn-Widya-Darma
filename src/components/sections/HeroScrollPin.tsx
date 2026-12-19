@@ -14,34 +14,35 @@ export default function HeroScrollPin({ children, epic }: { children: ReactNode;
     const epicPanel = epicRef.current;
     if (!root || !firstPanel || !epicPanel) return;
 
-    const motion = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 650px)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let pinDistance = 0;
+    let overflowHeight = 0;
 
-    function update() {
+    const update = () => {
       frame = 0;
-      if (!root || !firstPanel || !epicPanel || !pinDistance) return;
-      const scroll = -root.getBoundingClientRect().top;
-      // Leave time to read each settled panel before the pin releases.
-      const progress = Math.min(1, Math.max(0, (scroll / pinDistance - 0.2) / 0.45));
+      if (!pinDistance) return;
+      const scroll = -root.getBoundingClientRect().top - overflowHeight;
+      const position = scroll / pinDistance;
+      const progress = reducedMotion.matches
+        ? Number(position >= 0.3)
+        : Math.min(1, Math.max(0, (position - 0.14) / 0.32));
       root.style.setProperty("--epic-reveal", String(progress));
       firstPanel.inert = progress >= 0.5;
       epicPanel.inert = progress < 0.5;
-    }
+    };
 
-    function measure() {
-      if (!root || !firstPanel || !epicPanel) return;
-      const fitsViewport = firstPanel.offsetHeight <= window.innerHeight + 2;
-      root.toggleAttribute("data-pinned", motion.matches && fitsViewport);
-      pinDistance = root.hasAttribute("data-pinned") ? root.offsetHeight - firstPanel.offsetHeight : 0;
-      if (pinDistance) {
-        update();
-      } else {
-        root.style.removeProperty("--epic-reveal");
-        firstPanel.inert = false;
-        epicPanel.inert = false;
-      }
-    }
+    const measure = () => {
+      const viewportHeight = window.innerHeight;
+      const firstHeight = firstPanel.offsetHeight;
+      // Short viewports can reveal the rest of the welcome cards before the stage pins.
+      overflowHeight = Math.max(0, firstHeight - viewportHeight);
+      root.style.setProperty("--hero-viewport", `${viewportHeight}px`);
+      root.style.setProperty("--hero-overflow", `${overflowHeight}px`);
+      root.setAttribute("data-pinned", "");
+      pinDistance = root.offsetHeight - Math.max(viewportHeight, firstHeight);
+      update();
+    };
 
     function onScroll() {
       if (pinDistance && !frame) frame = window.requestAnimationFrame(update);
@@ -52,14 +53,14 @@ export default function HeroScrollPin({ children, epic }: { children: ReactNode;
     measure();
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", onScroll, { passive: true });
-    motion.addEventListener("change", measure);
+    reducedMotion.addEventListener("change", update);
 
     return () => {
       observer.disconnect();
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", onScroll);
-      motion.removeEventListener("change", measure);
+      reducedMotion.removeEventListener("change", update);
     };
   }, []);
 

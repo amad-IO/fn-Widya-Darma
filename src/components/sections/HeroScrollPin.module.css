@@ -6,14 +6,17 @@
 
 .track[data-pinned] .stage {
   position: sticky;
-  top: 0;
+  top: calc(-1 * var(--hero-overflow, 0px));
   isolation: isolate;
+  min-height: var(--hero-viewport, 100svh);
 }
 
 .track[data-pinned] .epicPanel {
   position: absolute;
   z-index: 1;
-  inset: 0;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--hero-viewport, 100svh);
   opacity: var(--epic-reveal, 0);
 }
 
@@ -23,6 +26,12 @@
 
 .track[data-pinned] .epicContent {
   transform: translateY(calc(1.4rem - var(--epic-reveal, 0) * 1.4rem));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track[data-pinned] .epicContent {
+    transform: none;
+  }
 }
 
 .epic {
@@ -109,4 +118,20 @@
 .visionLink:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+@media (max-height: 620px) {
+  .epic {
+    padding-block: 5rem 1.25rem;
+  }
+
+  .epicName {
+    font-size: clamp(2.8rem, 14vh, 6.25rem);
+  }
+
+  .motto,
+  .description,
+  .visionLink {
+    margin-top: 0.65rem;
+  }
 }
