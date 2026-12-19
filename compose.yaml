@@ -10,15 +10,23 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
-      BACKEND_API_URL: http://backend:10000/api
+      BACKEND_API_URL: http://api:8000/api
     depends_on:
-      backend:
+      api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
 
-  backend:
+  api:
     image: widya-darma-backend:latest
     build:
       context: ${BACKEND_CONTEXT:-../backend}
+      args:
+        HTTP_PORT: "8000"
     environment:
       APP_ENV: production
       APP_DEBUG: "false"
@@ -40,7 +48,7 @@ services:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:10000/up') === false ? 1 : 0);"]
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/api/health') === false ? 1 : 0);"]
       interval: 5s
       timeout: 5s
       start_period: 20s
@@ -66,6 +74,17 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 12
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   mysql_data:
