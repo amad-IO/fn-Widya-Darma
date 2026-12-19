@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Check } from "lucide-react";
+import { Building2, FlaskConical, LibraryBig, Mosque, Projector, Snowflake, Stethoscope, Volleyball, type LucideIcon } from "lucide-react";
 import Reveal from "@/components/shared/Reveal";
 import { SchoolIntro } from "@/components/sections/SchoolSections";
 import StaffSection from "@/components/sections/StaffSection";
@@ -15,6 +15,16 @@ const photoLayouts = [
   "relative h-72 w-32 -translate-y-3 overflow-hidden rounded-[2.2rem] border-2 border-white shadow-xl shadow-blue-950/15 sm:h-84 sm:w-44 sm:-translate-y-4 lg:h-[23rem] lg:w-52",
   "relative h-60 w-28 translate-y-3 overflow-hidden rounded-[2rem] border-2 border-white shadow-lg shadow-blue-950/10 sm:h-72 sm:w-36 lg:h-80 lg:w-44",
 ];
+
+const facilityIcons = new Map<string, LucideIcon>([
+  ["Ruang kelas ber-AC dan Wi-Fi gratis", Snowflake],
+  ["LCD proyektor di setiap kelas", Projector],
+  ["Lapangan olahraga", Volleyball],
+  ["Laboratorium komputer dan IPA", FlaskConical],
+  ["Poliklinik", Stethoscope],
+  ["Perpustakaan", LibraryBig],
+  ["Masjid Baitul Qohar", Mosque],
+]);
 
 function ProfilePhotos({ photos }: { photos: ReturnType<typeof coreImage>[] }) {
   return (
@@ -119,12 +129,18 @@ export default async function ProfilPage() {
             <Reveal className="lg:col-span-7">
               <p className="eyebrow text-primary">{coreText(content, "school.curriculum")}</p>
               <ul className="mt-4 grid gap-x-7 border-t border-blue-100 sm:grid-cols-2">
-                {facilities.map((facility) => (
-                  <li key={facility} className="flex items-start gap-3 border-b border-blue-100 py-3.5 text-sm leading-6 text-ink sm:text-base">
-                    <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    {facility}
-                  </li>
-                ))}
+                {facilities.map((facility) => {
+                  const Icon = facilityIcons.get(facility) ?? Building2;
+
+                  return (
+                    <li key={facility} className="flex items-center gap-3 border-b border-blue-100 py-3 text-sm leading-6 text-ink sm:text-base">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-primary" aria-hidden="true">
+                        <Icon className="size-[18px]" strokeWidth={1.75} />
+                      </span>
+                      {facility}
+                    </li>
+                  );
+                })}
               </ul>
             </Reveal>
           </div>
