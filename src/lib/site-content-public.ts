@@ -224,8 +224,7 @@ function activity(title: string, desc: string, image = "", alt = "", position = 
 }
 
 export const extracurricularDefaults = [
-  activity("Pramuka", "Melatih kemandirian, kepemimpinan, dan kerja sama melalui kegiatan kepramukaan.",
-    "/images/widya-darma/pramuka.webp", "Siswi berseragam Pramuka memegang mikrofon"),
+  activity("Pramuka", "Melatih kemandirian, kepemimpinan, dan kerja sama melalui kegiatan kepramukaan."),
   activity("Karawitan", "Mengenal dan berlatih seni musik tradisional."),
   activity("Tartil", "Berlatih membaca Al-Qur’an dengan tartil.",
     "/images/widya-darma/tartil.webp", "Siswa membaca Al-Qur’an bersama"),
@@ -237,8 +236,10 @@ export const extracurricularDefaults = [
     "/images/widya-darma/futsal.webp", "Tim futsal berfoto di lapangan dalam ruangan", "50% 76%"),
   activity("Voli", "Berlatih teknik dasar bola voli dan koordinasi dalam tim.",
     "/images/widya-darma/voli.webp", "Siswa bermain bola voli di halaman sekolah"),
-  activity("Music Club", "Mengembangkan minat bermusik melalui latihan dan kegiatan bersama."),
-  activity("English Club", "Melatih keterampilan berbahasa Inggris lewat kegiatan kelompok."),
+  activity("Music Club", "Mengembangkan minat bermusik melalui latihan dan kegiatan bersama.",
+    "/images/widya-darma/music-club.webp", "Siswa bernyanyi dan memainkan keyboard"),
+  activity("English Club", "Melatih keterampilan berbahasa Inggris lewat kegiatan kelompok.",
+    "/images/widya-darma/english-club.webp", "Anggota English Club SMA Widya Darma berfoto bersama"),
   activity("KIR Club", "Mengenal penelitian dan mengembangkan keterampilan menulis karya ilmiah."),
 ];
 

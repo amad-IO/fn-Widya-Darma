@@ -7,10 +7,14 @@ import { Button } from "@/components/ui/button";
 import { cmsLink, type CmsContent } from "@/lib/site-content";
 import { extracurricularDefaults, publicImage, publicList, publicPosition } from "@/lib/site-content-public";
 
+const featuredTitles = new Set(["Music Club", "English Club"]);
+
 export function ExtracurricularGrid({ content, preview = false }: { content: CmsContent; preview?: boolean }) {
   const activities = publicList(content, "ekstrakurikuler.activities", extracurricularDefaults);
   const photographed = activities.filter((activity) => publicImage(activity.image));
-  const items = preview ? (photographed.length ? photographed : activities).slice(0, 4) : activities;
+  const featured = photographed.filter((activity) => featuredTitles.has(activity.title));
+  const remaining = photographed.filter((activity) => !featuredTitles.has(activity.title));
+  const items = preview ? (photographed.length ? [...featured, ...remaining] : activities).slice(0, 4) : activities;
   const Heading = preview ? "h3" : "h2";
 
   return (
