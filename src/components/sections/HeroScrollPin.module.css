@@ -11,26 +11,72 @@
   min-height: var(--hero-viewport, 100svh);
 }
 
+.track[data-pinned] .firstPanel :global(.home-hero) {
+  min-height: var(--hero-viewport, 100svh);
+}
+
 .track[data-pinned] .epicPanel {
   position: absolute;
   z-index: 1;
   inset-inline: 0;
   bottom: 0;
   height: var(--hero-viewport, 100svh);
-  opacity: var(--epic-reveal, 0);
 }
 
 .track[data-pinned] .epic {
   min-height: 100%;
+  background: transparent;
 }
 
-.track[data-pinned] .epicContent {
-  transform: translateY(calc(1.4rem - var(--epic-reveal, 0) * 1.4rem));
+.track[data-pinned] .epic::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgb(250 251 253 / 75%) 7%, transparent 67%);
+  opacity: clamp(0, (var(--hero-progress, 0) - 0.46) / 0.32, 1);
+  pointer-events: none;
+  content: "";
+}
+
+.track[data-pinned] .intro {
+  --exit: clamp(0, var(--hero-progress, 0) / 0.34, 1);
+  opacity: calc(1 - var(--exit));
+  translate: 0 calc(-1.85rem * var(--exit));
+}
+
+.track[data-pinned] .firstPanel :global(.hero-card-row) > * {
+  --card-start: 0.08;
+}
+
+.track[data-pinned] .firstPanel :global(.hero-card-row) > :nth-child(2) {
+  --card-start: 0.17;
+}
+
+.track[data-pinned] .firstPanel :global(.hero-card-row) > :nth-child(3) {
+  --card-start: 0.26;
+}
+
+.track[data-pinned] .firstPanel :global(.showcase-card) {
+  --exit: clamp(0, (var(--hero-progress, 0) - var(--card-start, 0.08)) / 0.32, 1);
+  opacity: calc(1 - var(--exit));
+  translate: 0 calc(-3rem * var(--exit));
+}
+
+.track[data-pinned] .firstPanel[inert] :global(.hero-card-row) {
+  visibility: hidden;
+}
+
+.track[data-pinned] .epicContent > * {
+  --enter: clamp(0, (var(--hero-progress, 0) - var(--enter-start)) / 0.22, 1);
+  opacity: var(--enter);
+  translate: 0 calc(1.8rem * (1 - var(--enter)));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track[data-pinned] .epicContent {
-    transform: none;
+  .track[data-pinned] .intro,
+  .track[data-pinned] .firstPanel :global(.showcase-card),
+  .track[data-pinned] .epicContent > * {
+    translate: none;
   }
 }
 
@@ -51,6 +97,7 @@
 }
 
 .wordmark {
+  --enter-start: 0.46;
   display: grid;
   justify-items: center;
   gap: clamp(0.65rem, 2svh, 1.2rem);
@@ -73,6 +120,7 @@
 }
 
 .motto {
+  --enter-start: 0.57;
   position: relative;
   max-width: 26rem;
   margin: clamp(1.25rem, 4svh, 2rem) auto 0;
@@ -97,6 +145,7 @@
 }
 
 .description {
+  --enter-start: 0.67;
   max-width: 52ch;
   margin: clamp(0.75rem, 2.6svh, 1.5rem) auto 0;
   color: #3e5265;
@@ -105,6 +154,7 @@
 }
 
 .visionLink {
+  --enter-start: 0.76;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;

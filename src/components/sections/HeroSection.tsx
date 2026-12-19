@@ -32,7 +32,7 @@ export default function HeroSection({ content }: { content: CmsContent }) {
       }
     >
       <HeroSpotlight background={background} unoptimized={coreUnoptimized(background.src)}>
-        <div className="px-5 text-center sm:px-8">
+        <div className={`px-5 text-center sm:px-8 ${styles.intro}`}>
           <h1
             id="hero-heading"
             className="hero-title mx-auto max-w-4xl text-4xl font-bold leading-[1.1] tracking-[-.055em]"

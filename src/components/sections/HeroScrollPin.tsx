@@ -25,19 +25,19 @@ export default function HeroScrollPin({ children, epic }: { children: ReactNode;
       const scroll = -root.getBoundingClientRect().top - overflowHeight;
       const position = scroll / pinDistance;
       const progress = reducedMotion.matches
-        ? Number(position >= 0.3)
-        : Math.min(1, Math.max(0, (position - 0.14) / 0.32));
-      root.style.setProperty("--epic-reveal", String(progress));
-      firstPanel.inert = progress >= 0.5;
-      epicPanel.inert = progress < 0.5;
+        ? Number(position >= 0.36)
+        : Math.min(1, Math.max(0, (position - 0.1) / 0.57));
+      root.style.setProperty("--hero-progress", String(progress));
+      firstPanel.inert = progress >= 0.58;
+      epicPanel.inert = progress < 0.76;
     };
 
     const measure = () => {
       const viewportHeight = window.innerHeight;
+      root.style.setProperty("--hero-viewport", `${viewportHeight}px`);
       const firstHeight = firstPanel.offsetHeight;
       // Short viewports can reveal the rest of the welcome cards before the stage pins.
       overflowHeight = Math.max(0, firstHeight - viewportHeight);
-      root.style.setProperty("--hero-viewport", `${viewportHeight}px`);
       root.style.setProperty("--hero-overflow", `${overflowHeight}px`);
       root.setAttribute("data-pinned", "");
       pinDistance = root.offsetHeight - Math.max(viewportHeight, firstHeight);
