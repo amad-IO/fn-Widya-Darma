@@ -1,0 +1,233 @@
+.hero {
+  padding-block: clamp(6rem, 12svh, 8.5rem) clamp(3rem, 8svh, 5.5rem);
+  background: linear-gradient(160deg, #fbfaf7 0%, #f4f7fa 54%, #f6f7f9 100%);
+}
+
+.layout {
+  display: grid;
+  align-items: start;
+  gap: clamp(0.9rem, 2.4vw, 2rem);
+  --chapter-height: clamp(24rem, 61svh, 34rem);
+}
+
+.brand {
+  position: sticky;
+  top: 4.75rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 1rem 0.8rem 0.8rem;
+  border: 1px solid #e9e1d1;
+  border-radius: 1.4rem;
+  color: #12314a;
+  background: #fffdf7;
+  text-align: center;
+}
+
+.schoolName {
+  font-size: clamp(0.63rem, 2.7vw, 0.77rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wordmark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0.55rem;
+  margin-top: 0.6rem;
+}
+
+.epic {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.85rem, 12vw, 4rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+
+.school {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.motto {
+  width: fit-content;
+  margin: 0.65rem auto 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid #b89148;
+  color: #425365;
+  font-size: clamp(0.62rem, 2.7vw, 0.77rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chapterNav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.4rem;
+}
+
+.chapterNav a {
+  padding: 0.42rem 0.65rem;
+  border-radius: 999px;
+  color: var(--color-primary);
+  font-size: 0.7rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.chapterNav a:hover {
+  background: var(--color-blue-100);
+}
+
+.chapters {
+  display: grid;
+  min-width: 0;
+  gap: clamp(0.9rem, 2.4vw, 2rem);
+}
+
+.chapter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 19rem;
+  padding: clamp(1.4rem, 5vw, 3.65rem);
+  border: 1px solid #dce6ef;
+  border-radius: clamp(1.4rem, 3vw, 2.35rem);
+  scroll-margin-top: 12.5rem;
+  color: #12314a;
+  background: #f4f9fc;
+}
+
+.chapter:first-child {
+  border-color: transparent;
+  color: #fff;
+  background: radial-gradient(ellipse at 88% 12%, #174b72, transparent 63%), #082b48;
+}
+
+.chapter:last-child {
+  border-color: #e9e1d1;
+  background: #fffdf7;
+}
+
+.chapterLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: clamp(0.85rem, 2vw, 1.25rem);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.chapterLabel::before {
+  width: 1.4rem;
+  height: 1px;
+  background: #b89148;
+  content: "";
+}
+
+.chapterTitle {
+  max-width: 16ch;
+  font-size: clamp(1.65rem, 4vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.description {
+  max-width: 46ch;
+  margin-top: 1rem;
+  color: #41576b;
+  font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+  line-height: 1.75;
+}
+
+.chapterLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.35rem;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.chapterLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.chapter:first-child :is(.chapterLabel, .description, .chapterLink) {
+  color: #d8eaf8;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .brand {
+    top: 6rem;
+    min-height: var(--chapter-height);
+    gap: clamp(1.8rem, 4svh, 3.5rem);
+    padding: clamp(1.4rem, 3vw, 3rem) 1.3rem;
+    border-radius: 2.35rem;
+  }
+
+  .wordmark {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    margin-top: clamp(1.25rem, 4svh, 2.5rem);
+  }
+
+  .epic {
+    font-size: clamp(6.6rem, 11vw, 10.6rem);
+  }
+
+  .school {
+    font-size: clamp(0.9rem, 1.4vw, 1.4rem);
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+  }
+
+  .motto {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+  }
+
+  .chapterNav a {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #e4e5e3;
+    font-size: 0.78rem;
+  }
+
+  .chapter {
+    min-height: var(--chapter-height);
+    scroll-margin-top: 0;
+  }
+}
+
+@media (max-height: 475px), (prefers-reduced-motion: reduce) {
+  .brand {
+    position: static;
+  }
+
+  .chapter {
+    scroll-margin-top: 0;
+  }
+}
