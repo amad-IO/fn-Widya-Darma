@@ -32,16 +32,10 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: radial-gradient(ellipse at center, rgb(250 251 253 / 75%) 7%, transparent 67%);
+  background: radial-gradient(ellipse at center, rgb(250 251 253 / 38%) 7%, transparent 67%);
   opacity: clamp(0, (var(--hero-progress, 0) - 0.46) / 0.32, 1);
   pointer-events: none;
   content: "";
-}
-
-.track[data-pinned] .intro {
-  --exit: clamp(0, var(--hero-progress, 0) / 0.34, 1);
-  opacity: calc(1 - var(--exit));
-  translate: 0 calc(-1.85rem * var(--exit));
 }
 
 .track[data-pinned] .firstPanel :global(.hero-card-row) > * {
@@ -56,10 +50,24 @@
   --card-start: 0.26;
 }
 
+.track[data-pinned] .intro,
+.track[data-pinned] .firstPanel :global(.showcase-card),
+.track[data-pinned] .epicContent > * {
+  /* Smoothstep gives each staggered element its own soft start and finish. */
+  --t: clamp(0, (var(--hero-progress, 0) - var(--start)) / var(--duration), 1);
+  --ease: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+}
+
+.track[data-pinned] .intro,
 .track[data-pinned] .firstPanel :global(.showcase-card) {
-  --exit: clamp(0, (var(--hero-progress, 0) - var(--card-start, 0.08)) / 0.32, 1);
-  opacity: calc(1 - var(--exit));
-  translate: 0 calc(-3rem * var(--exit));
+  --start: var(--card-start, 0);
+  --duration: 0.32;
+  opacity: calc(1 - var(--ease));
+  translate: 0 calc(var(--rise, -3rem) * var(--ease));
+}
+
+.track[data-pinned] .intro {
+  --rise: -1.85rem;
 }
 
 .track[data-pinned] .firstPanel[inert] :global(.hero-card-row) {
@@ -67,9 +75,10 @@
 }
 
 .track[data-pinned] .epicContent > * {
-  --enter: clamp(0, (var(--hero-progress, 0) - var(--enter-start)) / 0.22, 1);
-  opacity: var(--enter);
-  translate: 0 calc(1.8rem * (1 - var(--enter)));
+  --start: var(--enter-start);
+  --duration: 0.24;
+  opacity: var(--ease);
+  translate: 0 calc(1.8rem * (1 - var(--ease)));
 }
 
 @media (prefers-reduced-motion: reduce) {

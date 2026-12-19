@@ -1,6 +1,5 @@
 import Link from "next/link";
 import ShowcaseSection from "@/components/sections/ShowcaseSection";
-import HeroSpotlight from "@/components/shared/HeroSpotlight";
 import HeroHeadingText from "@/components/shared/HeroHeadingText";
 import type { CmsContent } from "@/lib/site-content";
 import { coreImage, coreText, coreUnoptimized, getHomeHeroDescription, getHomeHeroHeading } from "@/lib/site-content-core";
@@ -12,6 +11,8 @@ export default function HeroSection({ content }: { content: CmsContent }) {
   const motto = coreText(content, "school.motto").replace(/^EPIC\s*\((.+)\)$/i, "$1");
   return (
     <HeroScrollPin
+      background={background}
+      unoptimized={coreUnoptimized(background.src)}
       epic={
         <section className={styles.epic} aria-labelledby="epic-school-heading">
           <div className={styles.epicContent}>
@@ -31,7 +32,7 @@ export default function HeroSection({ content }: { content: CmsContent }) {
         </section>
       }
     >
-      <HeroSpotlight background={background} unoptimized={coreUnoptimized(background.src)}>
+      <section className="home-hero" aria-labelledby="hero-heading">
         <div className={`px-5 text-center sm:px-8 ${styles.intro}`}>
           <h1
             id="hero-heading"
@@ -44,7 +45,7 @@ export default function HeroSection({ content }: { content: CmsContent }) {
           </p>
         </div>
         <ShowcaseSection content={content} />
-      </HeroSpotlight>
+      </section>
     </HeroScrollPin>
   );
 }

@@ -6,10 +6,12 @@ import { motion, useReducedMotion, useSpring } from "framer-motion";
 
 export default function HeroSpotlight({
   children,
+  className,
   background,
   unoptimized,
 }: {
   children: ReactNode;
+  className: string;
   background: { src: string; position: string };
   unoptimized: boolean;
 }) {
@@ -43,9 +45,8 @@ export default function HeroSpotlight({
   }
 
   return (
-    <section
-      className="home-hero relative isolate overflow-hidden"
-      aria-labelledby="hero-heading"
+    <div
+      className={`${className} relative isolate overflow-hidden`}
       onPointerMove={move}
       onPointerLeave={hide}
       onPointerCancel={hide}
@@ -96,6 +97,6 @@ export default function HeroSpotlight({
         />
       </svg>
       {children}
-    </section>
+    </div>
   );
 }
