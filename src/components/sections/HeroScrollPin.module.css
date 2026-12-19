@@ -1,0 +1,112 @@
+.track[data-pinned]::after {
+  display: block;
+  height: clamp(24rem, 84svh, 49rem);
+  content: "";
+}
+
+.track[data-pinned] .stage {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+}
+
+.track[data-pinned] .epicPanel {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: var(--epic-reveal, 0);
+}
+
+.track[data-pinned] .epic {
+  min-height: 100%;
+}
+
+.track[data-pinned] .epicContent {
+  transform: translateY(calc(1.4rem - var(--epic-reveal, 0) * 1.4rem));
+}
+
+.epic {
+  display: grid;
+  min-height: min(42rem, 100svh);
+  place-items: center;
+  padding: clamp(4.75rem, 14svh, 8rem) 1.5rem clamp(2.5rem, 8svh, 5rem);
+  color: #102d46;
+  background:
+    radial-gradient(ellipse at 50% 70%, #fff 5%, #fff0 68%),
+    linear-gradient(150deg, #eaf2fa, #faf8f2 48%, #e9f0f7);
+  text-align: center;
+}
+
+.epicContent {
+  width: min(100%, 44rem);
+}
+
+.wordmark {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.65rem, 2svh, 1.2rem);
+  padding-inline-start: 0.055em;
+}
+
+.epicName {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(4.75rem, 16vw, 12.5rem);
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+}
+
+.school {
+  padding-inline-start: 0.44em;
+  font-size: clamp(0.9rem, 2.7vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: 0.44em;
+  text-transform: uppercase;
+}
+
+.motto {
+  position: relative;
+  max-width: 26rem;
+  margin: clamp(1.25rem, 4svh, 2rem) auto 0;
+  padding-top: clamp(1rem, 3svh, 1.5rem);
+  border-top: 1px solid #bd9a57;
+  font-size: clamp(0.69rem, 2.7vw, 0.9rem);
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.motto::before {
+  position: absolute;
+  top: -0.25rem;
+  left: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: #a37e3c;
+  box-shadow: 0 0 0 0.32rem #fcfbf8;
+  transform: translateX(-50%) rotate(45deg);
+  content: "";
+}
+
+.description {
+  max-width: 52ch;
+  margin: clamp(0.75rem, 2.6svh, 1.5rem) auto 0;
+  color: #3e5265;
+  font-size: clamp(0.875rem, 2.7vw, 1.05rem);
+  line-height: 1.7;
+}
+
+.visionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(0.85rem, 2.8svh, 1.5rem);
+  padding: 0.45rem 0;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.visionLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
