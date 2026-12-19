@@ -225,7 +225,8 @@ function activity(title: string, desc: string, image = "", alt = "", position = 
 
 export const extracurricularDefaults = [
   activity("Pramuka", "Melatih kemandirian, kepemimpinan, dan kerja sama melalui kegiatan kepramukaan."),
-  activity("Karawitan", "Mengenal dan berlatih seni musik tradisional."),
+  activity("Karawitan", "Mengenal dan berlatih seni musik tradisional.",
+    "/images/widya-darma/karawitan.webp", "Anggota Karawitan SMA Widya Darma berfoto bersama seusai kegiatan"),
   activity("Tartil", "Berlatih membaca Al-Qur’an dengan tartil.",
     "/images/widya-darma/tartil.webp", "Siswa membaca Al-Qur’an bersama"),
   activity("PMR", "Mempelajari pertolongan pertama dan kepedulian terhadap sesama.",
