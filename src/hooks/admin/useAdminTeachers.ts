@@ -50,7 +50,7 @@ function asTeacher(record: TeacherRecord): Teacher {
     expertise: record.expertise || undefined,
     education: record.education || undefined,
     bio: record.bio || undefined,
-    order: record.sort_order || undefined,
+    order: record.sort_order ?? undefined,
   };
 }
 
@@ -63,7 +63,7 @@ function teacherFormData(teacher: Teacher, imagePath?: string, isUpdate = false)
   formData.set("bio", teacher.bio || "");
   formData.set("role", teacher.role || "Guru Mata Pelajaran");
   formData.set("category", teacher.category || "Lainnya");
-  formData.set("sort_order", String(teacher.order || 1));
+  if (teacher.order != null) formData.set("sort_order", String(teacher.order));
 
   if (teacher.education?.length) {
     teacher.education.forEach((entry) => formData.append("education[]", entry));

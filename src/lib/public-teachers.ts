@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { backendUrl } from "@/lib/backend-proxy";
 import type { Staff } from "@/lib/school";
 
@@ -21,19 +22,20 @@ function imageUrl(image?: string | null) {
 }
 
 /** Data direktori guru publik dari API, tanpa fallback data contoh. */
-export async function getPublicTeachers(): Promise<Staff[]> {
+export const getPublicTeachers = cache(async (): Promise<Staff[] | null> => {
   try {
     const response = await fetch(backendUrl("/teachers"), {
       headers: { Accept: "application/json" },
       cache: "no-store",
+      signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) return [];
+    if (!response.ok) return null;
 
     const payload = (await response.json()) as {
       success?: boolean;
       data?: PublicTeacherRecord[];
     };
-    if (!payload.success || !Array.isArray(payload.data)) return [];
+    if (!payload.success || !Array.isArray(payload.data)) return null;
 
     return payload.data.map((teacher) => ({
       id: String(teacher.teacher_id),
@@ -46,6 +48,6 @@ export async function getPublicTeachers(): Promise<Staff[]> {
       image: imageUrl(teacher.image),
     }));
   } catch {
-    return [];
+    return null;
   }
-}
+});

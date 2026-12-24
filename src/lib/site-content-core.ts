@@ -138,7 +138,6 @@ export const coreContentGroups: CmsGroup[] = [
       field("school.name", "Nama lengkap sekolah", "SMA Widya Darma Surabaya"),
       field("school.shortName", "Nama singkat sekolah", "SMA Widya Darma"),
       field("school.accreditation", "Akreditasi", "B"),
-      field("school.teachers", "Jumlah guru", 20, "number"),
       field("school.students", "Jumlah siswa", 140, "number"),
       field("school.curriculum", "Kurikulum", "Kurikulum Merdeka"),
       field("school.statsPeriod", "Periode statistik", "", "text", "Opsional. Contoh Tahun Ajaran 2026/2027."),

@@ -1,3 +1,4 @@
+import TeacherNotice from "@/components/shared/TeacherNotice";
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/shared/Reveal";
@@ -11,7 +12,8 @@ export function generateMetadata() {
 }
 
 export default async function TeachersPage() {
-  const [content, teachers] = await Promise.all([getSiteContent(), getPublicTeachers()]);
+  const [content, result] = await Promise.all([getSiteContent(), getPublicTeachers()]);
+  const teachers = result ?? [];
   const photo = coreImage(content, "teachers.hero.photo");
   const fallbackPhoto = coreMediaPath(content, "teachers.fallbackPhoto");
   const codeLabel = coreText(content, "teachers.directory.code");
@@ -88,7 +90,7 @@ export default async function TeachersPage() {
 
             {/* 4. Deskripsi: Blur-to-Crisp Cinematic Fade */}
             <p className="hero-anim-desc mt-5 text-sm leading-6 text-white/85 sm:text-base">
-              {coreTemplate(content, "teachers.hero.description", { jumlah: teachers.length, sekolah: school })}
+              {teachers.length === 0 ? <TeacherNotice failed={result === null} /> : coreTemplate(content, "teachers.hero.description", { jumlah: teachers.length, sekolah: school })}
             </p>
           </div>
         </div>
@@ -201,7 +203,7 @@ export default async function TeachersPage() {
         <div className="container-width">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold text-ink">{coreText(content, "teachers.directory.heading")}</h2>
-            <p className="text-sm text-muted">{coreTemplate(content, "teachers.directory.count", { jumlah: teachers.length })}</p>
+            <p className="text-sm text-muted">{result && coreTemplate(content, "teachers.directory.count", { jumlah: teachers.length })}</p>
           </div>
           <div className="grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
             {teachers.map((person, index) => (

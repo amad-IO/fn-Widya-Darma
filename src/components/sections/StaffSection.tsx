@@ -1,3 +1,4 @@
+import TeacherNotice from "@/components/shared/TeacherNotice";
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/shared/Reveal";
@@ -28,7 +29,8 @@ export default async function StaffSection({
   id,
 }: StaffSectionProps) {
   const principal = getPrincipal(content);
-  const teachers = await getPublicTeachers();
+  const result = await getPublicTeachers();
+  const teachers = result ?? [];
   const ids = new Set(coreList(content, showPrincipalWelcome ? "home.staff.featured" : "profile.staff.featured").flatMap((id) =>
     typeof id === "number" || typeof id === "string" ? [String(id)] : [],
   ));
@@ -62,7 +64,7 @@ export default async function StaffSection({
             </span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-            {coreTemplate(content, "staff.description", { jumlah: teachers.length, sekolah: coreText(content, "school.name") })}
+            {teachers.length === 0 ? <TeacherNotice failed={result === null} /> : coreTemplate(content, "staff.description", { jumlah: teachers.length, sekolah: coreText(content, "school.name") })}
           </p>
         </Reveal>
 

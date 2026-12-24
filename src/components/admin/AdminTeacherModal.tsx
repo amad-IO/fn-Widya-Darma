@@ -71,7 +71,7 @@ export default function AdminTeacherModal({
           role,
           category: initialData?.category || "Lainnya",
           email: initialData?.email || "",
-          order: initialData?.order || Date.now(),
+          order: initialData?.order,
         },
         imagePath,
       );
