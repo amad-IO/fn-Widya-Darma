@@ -61,18 +61,9 @@ export default async function SpmbPage() {
   const firstYear = year.split("/")[0];
   const status = t("period.status");
   const admission = admissionStatus(status);
-  const jadwalGelombang = publicList(content, "spmb.schedule.rows", admissionDefaults.schedule);
-  const activeWaves = jadwalGelombang.filter((row) => admissionStatus(row.status) === "Buka");
-  const scheduleNeedsConfirmation = jadwalGelombang === admissionDefaults.schedule
-    || jadwalGelombang.length === 0
-    || typeof content["spmb.period.status"] !== "string"
-    || !status.trim()
-    || (activeWaves.length > 0 && (
-    admission !== "Buka" || activeWaves.some((row) => {
-      const years = row.date.match(/\b20\d{2}\b/g) ?? [];
-      return years.some((waveYear) => !year.split("/").includes(waveYear));
-    })
-    ));
+  const rows = publicList(content, "spmb.schedule.rows", admissionDefaults.schedule);
+  const jadwalGelombang = rows === admissionDefaults.schedule ? [] : rows;
+  const scheduleNeedsConfirmation = !content["spmb.period.status"] || status === "Jadwal perlu konfirmasi";
   const displayStatus = scheduleNeedsConfirmation ? "Jadwal perlu konfirmasi" : status;
   const open = admission === "Buka" && !scheduleNeedsConfirmation;
   const headline = cmsValue(content, "spmb.hero.customTitle", "");

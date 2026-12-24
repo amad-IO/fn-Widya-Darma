@@ -32,8 +32,8 @@ export function ShowcaseCard({ id, content, priority = false, photoAction }: {
   const key = `home.cards.${id}`;
   const values: Record<string, string | number> = id === "spmb" ? {
     tahun: cmsValue(content, "spmb.period.year", "2026/2027"),
-    status: cmsValue(content, "spmb.period.status", "Pendaftaran Dibuka"),
-    gelombang: cmsValue(content, "spmb.period.wave", "Gel. 01"),
+    status: cmsValue(content, "spmb.period.status", "Jadwal perlu konfirmasi"),
+    gelombang: cmsValue(content, "spmb.period.wave", ""),
   } : {};
   const title = coreTemplate(content, `${key}.title`, values);
   const emphasis = coreTemplate(content, `${key}.emphasis`, values);

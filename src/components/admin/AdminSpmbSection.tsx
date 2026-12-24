@@ -120,6 +120,12 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
       setError("Isi tahun ajaran dengan format 2026/2027.");
       return;
     }
+    const hasActiveWave = data.waves.some((wave) => wave.name.trim() && wave.status === "Aktif");
+    const changedSchedule = Object.keys(entries).some((key) => key.startsWith("spmb.period.") || key === "spmb.schedule.rows");
+    if (changedSchedule && (data.status === "Buka") !== hasActiveWave) {
+      setError("Pendaftaran hanya dapat dibuka jika ada gelombang aktif. Periksa status dan jadwal.");
+      return;
+    }
     if (data.registrationFormUrl.trim() && !cmsMediaUrl(data.registrationFormUrl)) {
       setError("Gunakan tautan formulir yang valid atau unggah PDF.");
       return;
@@ -367,6 +373,9 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                 />
               </label>
               <div>
+                {(data.status === "Buka") !== data.waves.some((wave) => wave.status === "Aktif") && (
+                  <p role="alert" className="mb-2 text-sm text-amber-800">Status penerimaan dan gelombang tidak sesuai. Periksa jadwal sebelum membuka pendaftaran.</p>
+                )}
                 <label htmlFor="spmb-admission-status" className={mainLabelClass}>Status penerimaan</label>
                 <div className="relative">
                   <span className={cn("pointer-events-none absolute left-3.5 top-1/2 z-10 size-2 -translate-y-1/2 rounded-full", statusTone[data.status])} aria-hidden="true" />
@@ -624,6 +633,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                     </label>
                     <input
                       type="text"
+                      placeholder="01 Jan 2027 - 28 Feb 2027"
                       value={editingWave.period}
                       onChange={(event) =>
                         handleUpdateWave(editingWaveIndex, {
