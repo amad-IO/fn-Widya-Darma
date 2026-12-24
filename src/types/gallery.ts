@@ -28,5 +28,6 @@ export type GalleryActivity = {
   coverPhotoId: string;
   cropConfig: CropConfig;
   status: "Terbit" | "Draf" | "Dalam tinjauan";
+  publishedAt?: string | null;
   createdAt?: string;
 };

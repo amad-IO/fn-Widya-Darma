@@ -32,6 +32,7 @@ export type NewsRecord = {
   content: string;
   excerpt?: string | null;
   activity_date?: string;
+  published_at?: string | null;
   status?: string;
   created_at?: string;
   image_url?: string;
@@ -165,6 +166,7 @@ export function fromNews(record: NewsRecord): GalleryActivity {
     category: record.category || "Galeri Kegiatan",
     content: record.content,
     excerpt: record.excerpt ?? undefined,
+    publishedAt: record.published_at,
     date: record.activity_date || "",
     photos,
     coverPhotoId: cover ? String(cover.gallery_id) : photos[0]?.id || "",
@@ -264,6 +266,7 @@ export async function saveNews(
         author_name: activity.authorName,
         category: activity.category,
         activity_date: activity.date,
+        published_at: activity.publishedAt,
         content: activity.content,
         excerpt: activity.excerpt?.trim() || null,
         status: activity.status,

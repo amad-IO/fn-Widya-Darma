@@ -79,7 +79,8 @@ export default async function SpmbPage() {
     ? `https://wa.me/${admissionsNumber}`
     : contact.whatsappUrl;
   const passDetails = publicList(content, "spmb.ticket.details", admissionDefaults.ticket);
-  const persyaratan = publicList(content, "spmb.requirements.items", admissionDefaults.requirements);
+  const requirements = publicList(content, "spmb.requirements.items", admissionDefaults.requirements);
+  const persyaratan = requirements === admissionDefaults.requirements ? [] : requirements;
   const dokumen = publicList(content, "spmb.documents.items", admissionDefaults.documents);
   const steps = publicList(content, "spmb.workflow.steps", admissionDefaults.steps);
   const faq = publicList(content, "spmb.faq.items", admissionDefaults.faq).filter(
@@ -315,6 +316,7 @@ export default async function SpmbPage() {
               <p className="mt-2 text-xs text-muted">{t("requirements.intro")}</p>
 
               <ul className="mt-6 space-y-3">
+                {!persyaratan.length && <li>Persyaratan belum tersedia. Silakan konfirmasi ke panitia SPMB.</li>}
                 {persyaratan.map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">

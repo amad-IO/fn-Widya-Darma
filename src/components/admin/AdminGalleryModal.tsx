@@ -117,6 +117,11 @@ export default function AdminGalleryModal({
       (photo.id === initialData?.coverPhotoId ? initialData.cropConfig : undefined) || { zoom: 1, x: 0, y: 0 }]),
   ));
   const [status, setStatus] = useState<GalleryActivity["status"]>(initialData?.status ?? "Draf");
+  const [publishTime, setPublishTime] = useState(() => {
+    if (!initialData?.publishedAt) return "";
+    const utc = Date.parse(initialData.publishedAt);
+    return Number.isFinite(utc) ? new Date(utc + 7 * 3600000).toISOString().slice(0, 16) : "";
+  });
   const [original] = useState(() => ({
     title: title.trim(),
     date,
@@ -124,6 +129,7 @@ export default function AdminGalleryModal({
     category,
     content: content.trim(),
     status,
+    publishTime,
     photos,
     photoCrops,
   }));
@@ -136,6 +142,7 @@ export default function AdminGalleryModal({
     || authorName.trim() !== original.authorName
     || category !== original.category
     || content.trim() !== original.content
+    || publishTime !== original.publishTime
     || status !== original.status
     || photos.length !== original.photos.length
     || photos.some((photo, index) => {
@@ -271,6 +278,9 @@ export default function AdminGalleryModal({
     if (!authorName.trim()) {
       newErrors.authorName = "Penulis / Penanggung Jawab Artikel wajib diisi!";
     }
+    if (status === "Terbit" && publishTime && (publishTime < "1970-01-01T07:01" || publishTime > "2038-01-19T10:14" || !Number.isFinite(Date.parse(publishTime + ":00+07:00")))) {
+      newErrors.publishTime = "Pilih waktu terbit hingga 19 Januari 2038 pukul 10.14 WIB.";
+    }
     if (!date.trim()) {
       newErrors.date = "Tanggal kegiatan wajib diisi!";
     }
@@ -307,6 +317,9 @@ export default function AdminGalleryModal({
       coverPhotoId,
       cropConfig: photoCrops[coverPhotoId] || { zoom: 1, x: 0, y: 0 },
       status,
+      publishedAt: status !== "Terbit" || publishTime === original.publishTime
+        ? undefined
+        : publishTime ? new Date(publishTime + ":00+07:00").toISOString() : null,
       createdAt:
         initialData?.createdAt || new Date().toISOString().split("T")[0],
     };
@@ -599,6 +612,16 @@ export default function AdminGalleryModal({
                   ]}
                 />
               </div>
+
+              {status === "Terbit" && (
+                <label className="block text-sm font-semibold">
+                  Waktu terbit (WIB)
+                  <input type="datetime-local" min="1970-01-01T07:01" max="2038-01-19T10:14"
+                    value={publishTime} onChange={(event) => setPublishTime(event.target.value)}
+                    disabled={busy} className="mt-1 block w-full rounded-xl border border-slate-300 p-3" />
+                  <span className="text-xs font-normal text-slate-600">Kosongkan untuk terbit langsung.</span>
+                </label>
+              )}
 
               <section className="border-t border-slate-200 pt-5">
                 <div className="mb-3 flex items-center justify-between gap-3">

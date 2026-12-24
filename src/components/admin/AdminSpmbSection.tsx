@@ -108,6 +108,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
   const entries = Object.fromEntries(Object.entries(spmbEntries(data)).filter(([key, value]) =>
     JSON.stringify(value) !== JSON.stringify(savedEntries[key])));
   const dirty = Object.keys(entries).length > 0;
+  const invalidRequirement = data.requirements.some((item) => !item.trim() || /^(w{2,}|lorem ipsum.*)$/i.test(item.trim()));
   const missingStepTitle = data.steps.some((step) => !step.title.trim());
   const saveWarning = pendingCrop ? "Terapkan potongan foto sebelum menyimpan." :
     missingStepTitle ? "Isi judul setiap langkah sebelum menyimpan." :
@@ -118,6 +119,10 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
     setError("");
     if (!/^\d{4}\/\d{4}$/.test(data.academicYear.trim())) {
       setError("Isi tahun ajaran dengan format 2026/2027.");
+      return;
+    }
+    if (invalidRequirement && Object.hasOwn(entries, "spmb.requirements.items")) {
+      setError("Ganti teks sementara dengan persyaratan resmi atau hapus baris kosong.");
       return;
     }
     const hasActiveWave = data.waves.some((wave) => wave.name.trim() && wave.status === "Aktif");
@@ -722,6 +727,15 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                     <Plus aria-hidden="true" size={16} /> Tambah {itemLabel.toLowerCase()}
                   </button>
                 </div>
+                {list === "requirements" && invalidRequirement && (
+                  <p role="alert" className="mt-3 text-sm text-amber-800">Ganti isian sementara dengan syarat resmi. Isian kosong atau sementara tidak ditampilkan kepada pengunjung.</p>
+                )}
+                {list === "requirements" && !invalidRequirement && (
+                  <details className="mt-3 text-sm">
+                    <summary className="cursor-pointer text-primary">Pratinjau persyaratan</summary>
+                    <ol className="ml-5 list-decimal">{data.requirements.map((item, i) => <li key={i}>{item.trim()}</li>)}</ol>
+                  </details>
+                )}
                 {list === "documents" && (
                   <div className="mt-4 space-y-3">
                     {([
