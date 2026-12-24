@@ -258,7 +258,7 @@ export const coreContentGroups: CmsGroup[] = [
     fields: [
       field("profile.vision.heading", "Judul bagian visi dan misi", "Visi & Misi"),
       field("profile.vision.label", "Label visi", "Visi Sekolah"),
-      field("profile.vision.quote", "Kutipan visi resmi", "Unggul dalam kepribadian optimal dalam intelektual", "textarea"),
+      field("profile.vision.quote", "Kutipan visi resmi", "Visi sekolah belum dapat dimuat.", "textarea"),
       field("profile.vision.description", "Penjelasan visi", "Visi ini menjadi arah pembelajaran, pembinaan karakter, dan pengembangan minat siswa di sekolah.", "textarea"),
       ...imageFields("profile.vision.photo1", "Foto visi 1", "/images/32.webp", "Siswa SMA Widya Darma", "35% 20%"),
       ...imageFields("profile.vision.photo2", "Foto visi 2", "/images/14.webp", "Kampus SMA Widya Darma", "50% 65%"),

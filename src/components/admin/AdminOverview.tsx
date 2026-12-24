@@ -2,6 +2,7 @@ import type { GalleryActivity } from "@/types/gallery";
 import type { Teacher } from "@/types/teacher";
 import type { AdminSection } from "@/lib/admin-preview";
 import type { DashboardStats } from "@/lib/admin-api";
+import AdminVision from "./AdminVision";
 import AdminIcon from "./AdminIcon";
 import AdminVisitorChart from "./AdminVisitorChart";
 
@@ -102,6 +103,7 @@ export default function AdminOverview({
       </div>
 
       <AdminVisitorChart stats={dashboardStats} />
+      <AdminVision />
     </div>
   );
 }

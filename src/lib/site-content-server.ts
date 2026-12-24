@@ -5,7 +5,9 @@ import { backendUrl } from "@/lib/backend-proxy";
 import { collageLayoutKey } from "@/lib/collage-settings";
 import { spmbContentKeys, type CmsContent } from "@/lib/site-content";
 
-const editableKeys = [
+const readableKeys = [
+  "profile.vision.quote",
+  "profile.mission.points",
   ...spmbContentKeys,
   collageLayoutKey,
   "publikasi.collage.overrides",
@@ -14,7 +16,7 @@ const editableKeys = [
 
 export const getSiteContent = cache(async (): Promise<CmsContent> => {
   try {
-    const response = await fetch(backendUrl("/site-content"), {
+    const response = await fetch(backendUrl("/site-content?include_profile=1"), {
       headers: { Accept: "application/json" },
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
@@ -23,7 +25,7 @@ export const getSiteContent = cache(async (): Promise<CmsContent> => {
     const { success, data } = await response.json();
     if (!success || !data || typeof data !== "object" || Array.isArray(data)) return {};
     return Object.fromEntries(
-      editableKeys.filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]]),
+      readableKeys.filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]]),
     );
   } catch {
     return {};
