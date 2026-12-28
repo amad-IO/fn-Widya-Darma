@@ -237,7 +237,7 @@ export default function Navbar() {
                   {item.href === "/tanya-ai" && (
                     <HeadCircuitIcon size={18} aria-hidden="true" />
                   )}
-                  {item.label}
+                  {item.href === "/profil" ? "Profil Sekolah" : item.label}
                 </span>
                 <ArrowUpRight className="h-4 w-4 text-primary" />
               </Link>
@@ -245,9 +245,9 @@ export default function Navbar() {
                 <Link
                   href="/guru"
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between border-t border-black/5 py-3.5 pl-4 text-sm font-medium text-muted hover:text-primary"
+                  className="flex items-center justify-between border-t border-black/5 py-4 text-base font-medium"
                 >
-                  <span>↳ Profil Guru</span>
+                  <span>Profil Guru</span>
                   <ArrowUpRight className="h-4 w-4 text-primary" />
                 </Link>
               )}
