@@ -1,5 +1,7 @@
 "use client";
 
+import AdminSectionTitle from "./AdminSectionTitle";
+
 import { useEffect, useId, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { adminApi } from "@/lib/admin-api";
@@ -59,9 +61,9 @@ export default function AdminAnnouncement() {
   }
 
   return (
-    <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">Pengumuman</h2>
+    <section className="space-y-5">
+      <AdminSectionTitle>Pengumuman</AdminSectionTitle>
+      <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         {draft && (
           <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
             <button
@@ -84,55 +86,55 @@ export default function AdminAnnouncement() {
             </button>
           </div>
         )}
+        {!draft && !error && <p role="status">Memuat pengumuman…</p>}
+        {draft && (
+          <>
+            <div>
+              <h3 className="text-sm font-semibold">Gambar pengumuman</h3>
+              <AdminPhotoField
+                src={cmsMediaUrl(draft.image)}
+                folder="announcements"
+                onApply={(image) => edit({ image })}
+                onBusyChange={setUploading} onCropPendingChange={setPendingCrop}
+                disabled={saving}
+                dropZone
+              >
+                {draft.image && (
+                  <button
+                    type="button"
+                    disabled={saving || uploading || pendingCrop}
+                    onClick={() => {
+                      edit({ image: "", enabled: false });
+                      setError("");
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-50"
+                  >
+                    <Trash2 aria-hidden="true" size={16} /> Hapus gambar
+                  </button>
+                )}
+              </AdminPhotoField>
+            </div>
+            <form id={formId} onSubmit={(event) => { event.preventDefault(); void save(); }}>
+              <fieldset disabled={saving || uploading} className="grid gap-4">
+                <label className="text-sm font-semibold">
+                  Deskripsi gambar
+                  <input value={draft.description} onChange={(event) => edit({ description: event.target.value })}
+                    maxLength={300} placeholder="Ringkasan pengumuman untuk pembaca layar"
+                    className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 font-normal" />
+                </label>
+                <label className="text-sm font-semibold">
+                  Tautan (opsional)
+                  <input value={draft.link} onChange={(event) => edit({ link: event.target.value })}
+                    maxLength={2048} placeholder="/spmb"
+                    className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 font-normal" />
+                </label>
+              </fieldset>
+            </form>
+          </>
+        )}
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {saved && <p role="status" className="text-sm text-emerald-700">Pengumuman tersimpan.</p>}
       </div>
-      {!draft && !error && <p role="status">Memuat pengumuman…</p>}
-      {draft && (
-        <>
-          <div>
-            <h3 className="text-sm font-semibold">Gambar pengumuman</h3>
-            <AdminPhotoField
-              src={cmsMediaUrl(draft.image)}
-              folder="announcements"
-              onApply={(image) => edit({ image })}
-              onBusyChange={setUploading} onCropPendingChange={setPendingCrop}
-              disabled={saving}
-              dropZone
-            >
-              {draft.image && (
-                <button
-                  type="button"
-                  disabled={saving || uploading || pendingCrop}
-                  onClick={() => {
-                    edit({ image: "", enabled: false });
-                    setError("");
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-50"
-                >
-                  <Trash2 aria-hidden="true" size={16} /> Hapus gambar
-                </button>
-              )}
-            </AdminPhotoField>
-          </div>
-          <form id={formId} onSubmit={(event) => { event.preventDefault(); void save(); }}>
-            <fieldset disabled={saving || uploading} className="grid gap-4">
-              <label className="text-sm font-semibold">
-                Deskripsi gambar
-                <input value={draft.description} onChange={(event) => edit({ description: event.target.value })}
-                  maxLength={300} placeholder="Ringkasan pengumuman untuk pembaca layar"
-                  className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 font-normal" />
-              </label>
-              <label className="text-sm font-semibold">
-                Tautan (opsional)
-                <input value={draft.link} onChange={(event) => edit({ link: event.target.value })}
-                  maxLength={2048} placeholder="/spmb"
-                  className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 font-normal" />
-              </label>
-            </fieldset>
-          </form>
-        </>
-      )}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {saved && <p role="status" className="text-sm text-emerald-700">Pengumuman tersimpan.</p>}
     </section>
   );
 }

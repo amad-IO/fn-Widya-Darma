@@ -28,14 +28,14 @@ export default function AdminSectionLayout<T extends string>({
     <div className={cn("@container min-w-0", scrollContent && "flex min-h-0 flex-1 flex-col")}>
       <div className={cn(
         "grid min-w-0 items-start gap-4 @3xl:grid-cols-[13rem_minmax(0,1fr)] @4xl:gap-6 @5xl:grid-cols-[15rem_minmax(0,1fr)]",
-        scrollContent && "min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-3 @3xl:grid-rows-[minmax(0,1fr)]",
+        scrollContent && "min-h-0 flex-1 lg:grid-rows-[auto_minmax(0,1fr)] gap-3 lg:@3xl:grid-rows-[minmax(0,1fr)]",
       )}>
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/80 p-2.5 @3xl:sticky @3xl:top-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/80 p-2.5 lg:@3xl:sticky @3xl:top-5">
           <nav aria-label={label} className={cn(
             "space-y-1",
             scrollContent && "grid grid-cols-2 gap-1 space-y-0 @3xl:block @3xl:space-y-1",
           )}>
-            {!hideLabel && <p className="col-span-full px-2.5 pb-1 pt-1 text-sm font-medium text-slate-600">{label}</p>}
+            {!hideLabel && <h3 className="col-span-full mb-2 rounded-xl bg-gradient-to-r from-[#07528c] via-[#0b639f] to-[#07528c] px-3 py-2.5 text-center text-sm font-bold tracking-wide text-white shadow-sm">{label}</h3>}
             {items.map(({ id, label: itemLabel }) => (
               <button
                 key={id}
@@ -57,7 +57,7 @@ export default function AdminSectionLayout<T extends string>({
           tabIndex={scrollContent ? 0 : undefined}
           className={cn(
             "@container min-w-0",
-            scrollContent && "min-h-0 self-stretch overflow-y-auto overscroll-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
+            scrollContent && "min-h-0 self-stretch lg:overflow-y-auto lg:overscroll-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
           )}
         >
           {children}

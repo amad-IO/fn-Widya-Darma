@@ -41,19 +41,19 @@ export default function AdminSidebar({
   }
 
   return (
-    <aside className="relative flex h-full flex-col py-10 text-white">
+    <aside className="relative flex min-h-full flex-col py-10 text-white">
       {mobile && (
         <button
           type="button"
           aria-label="Tutup menu navigasi"
           onClick={() => onClose()}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white"
+          className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white"
         >
           <AdminIcon name="close" className="h-4 w-4" />
         </button>
       )}
 
-      <div className="h-16 shrink-0" aria-hidden="true" />
+      <div className="h-5 lg:h-16 shrink-0" aria-hidden="true" />
 
       <nav
         aria-label={mobile ? "Menu admin ponsel" : "Menu admin"}

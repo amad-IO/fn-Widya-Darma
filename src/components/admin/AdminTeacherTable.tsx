@@ -118,7 +118,7 @@ export default function AdminTeacherTable({
         </div>}
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="admin-records teacher-records w-full text-left text-xs">
             <thead>
               <tr className="border-b border-blue-200 bg-gradient-to-r from-[#07528c]/[0.16] via-blue-50 to-[#07528c]/[0.1] text-[11px] font-bold uppercase tracking-wider text-primary">
                 <th className="w-12 px-4 py-3 text-center">No</th>
@@ -216,7 +216,7 @@ export default function AdminTeacherTable({
                       </td>
 
                       {/* Pendidikan */}
-                      <td className="px-4 py-3.5 text-slate-600">
+                      <td data-label="Pendidikan" className="px-4 py-3.5 text-slate-600">
                         <span className="line-clamp-2 max-w-[220px]">
                           {teacher.education?.[0] || "-"}
                         </span>
