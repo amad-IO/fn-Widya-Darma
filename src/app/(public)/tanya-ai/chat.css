@@ -51,6 +51,21 @@
 .ai-composer textarea:focus-visible {
   outline: none;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .ai-prompts {
+    animation: ai-prompts-enter 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes ai-prompts-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 @keyframes ai-orb-float {
   0%,
   100% {

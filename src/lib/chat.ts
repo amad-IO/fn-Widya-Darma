@@ -11,9 +11,9 @@ export const questionSchema = z.object({
 export type QuestionValues = z.infer<typeof questionSchema>;
 
 const chatPrompts = [
-  { topic: "Alamat sekolah", question: "Di mana alamat sekolah?", keywords: ["lokasi", "dimana"] },
-  { topic: "Visi dan misi", question: "Apa visi dan misi sekolah?", keywords: ["visimisi", "visimsi"] },
-  { topic: "Fasilitas", question: "Apa saja fasilitas sekolah?", keywords: ["sarana", "prasarana"] },
+  { question: "Di mana alamat sekolah?", keywords: ["lokasi", "dimana"] },
+  { question: "Apa visi dan misi sekolah?", keywords: ["visimisi", "visimsi"] },
+  { question: "Apa saja fasilitas sekolah?", keywords: ["sarana", "prasarana"] },
 ];
 
 export function suggestQuestions(value: string) {

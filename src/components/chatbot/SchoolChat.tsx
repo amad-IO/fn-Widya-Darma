@@ -411,20 +411,19 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
               id="ai-prompts"
               role="listbox"
               aria-label="Rekomendasi pertanyaan"
-              className="mb-2 shrink-0 rounded-2xl border border-white/10 bg-[#2d2d2d] p-1.5 shadow-lg"
+              className="ai-prompts mb-2 shrink-0 rounded-2xl border border-slate-200/90 bg-white/85 p-1.5 shadow-md shadow-slate-900/10 backdrop-blur-md"
             >
-              {suggestions.map(({ topic, question }, index) => (
+              {suggestions.map(({ question }, index) => (
                 <li
-                  key={topic}
+                  key={question}
                   id={`ai-prompt-${index}`}
                   role="option"
                   aria-selected={index === activeIndex}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => fillQuestion(question)}
-                  className="flex cursor-pointer flex-col rounded-xl px-3 py-2 text-xs leading-5 hover:bg-white/10 aria-selected:bg-white/15 sm:flex-row sm:items-baseline sm:gap-3 sm:py-2.5"
+                  className="cursor-pointer rounded-xl px-3 py-2.5 text-sm leading-6 text-slate-600 hover:bg-slate-100 aria-selected:bg-blue-50 aria-selected:text-primary"
                 >
-                  <span className="font-medium text-neutral-100">{topic}</span>
-                  <span className="text-neutral-400">{question}</span>
+                  {question}
                 </li>
               ))}
             </ul>
