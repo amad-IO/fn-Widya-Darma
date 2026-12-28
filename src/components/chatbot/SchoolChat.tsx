@@ -4,13 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NewspaperIcon } from "@phosphor-icons/react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Reveal from "@/components/shared/Reveal";
 import { Globe, Sparkle } from "@/components/shared/Svg";
 import { WhatsAppSymbol } from "@/components/shared/WhatsAppButton";
 import ChatLinkCard from "@/components/chatbot/ChatLinkCard";
-import { questionSchema, type QuestionValues } from "@/lib/chat";
+import { chatPrompts, questionSchema, suggestQuestion, type QuestionValues } from "@/lib/chat";
 import { cmsLink, type CmsContent } from "@/lib/site-content";
 import { siteContact } from "@/lib/site-content-core";
 import { chatShortcuts, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
@@ -74,10 +74,14 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
   const sessionRef = useRef<ChatSession | null>(null);
   const tabLifetime = useRef<AbortController | null>(null);
   const conversation = useRef<HTMLDivElement>(null);
+  const [canSuggest, setCanSuggest] = useState(false);
   const {
+    control,
     register,
     handleSubmit,
     reset,
+    setFocus,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<QuestionValues>({
     resolver: zodResolver(questionSchema),
@@ -85,6 +89,14 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
+  const draft = useWatch({ control, name: "question" });
+  const suggestion = canSuggest ? suggestQuestion(draft) : null;
+
+  function fillQuestion(question: string) {
+    setValue("question", question, { shouldDirty: true, shouldValidate: true });
+    setFocus("question");
+    setCanSuggest(false);
+  }
 
   const updateSession = useCallback((next: ChatSession | null) => {
     sessionRef.current = next;
@@ -382,6 +394,16 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
               )}
             </div>
           )}
+          {!questions.length && !draft && (
+            <div role="group" aria-label="Contoh pertanyaan" className="mb-3 flex flex-wrap justify-center gap-2">
+              {chatPrompts.map(({ label, question }) => (
+                <button key={label} type="button" onClick={() => fillQuestion(question)}
+                  className="rounded-full border border-gray-200 bg-white/90 px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-100 focus-visible:outline-primary">
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           {errors.question && (
             <p id="ai-question-error" role="alert" className="mb-2 shrink-0 pl-3 text-xs text-red-600">
               {errors.question.message}
@@ -400,37 +422,73 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
               <label htmlFor="ai-question" className="sr-only">
                 {t("composer.label")}
               </label>
-              <textarea
-                id="ai-question"
-                rows={1}
-                maxLength={2000}
-                enterKeyHint="enter"
-                placeholder={t("composer.placeholder")}
-                className="h-6 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-slate-400 focus-visible:outline-none [scrollbar-width:none]"
-                aria-invalid={!!errors.question}
-                aria-describedby={
-                  errors.question
-                    ? "ai-question-error ai-preview-note"
-                    : "ai-preview-note"
-                }
-                {...register("question")}
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing ||
-                      event.ctrlKey || event.metaKey || event.altKey) return;
-                  if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+              <div className="grid min-w-0 flex-1 text-sm leading-6">
+                {suggestion?.suffix && (
+                  <div aria-hidden="true" className="pointer-events-none col-start-1 row-start-1 whitespace-pre-wrap text-gray-500 [overflow-wrap:anywhere]">
+                    <span className="invisible">{draft}</span>
+                    <span className="pointer-events-auto relative cursor-pointer" onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => fillQuestion(suggestion.question)}>{suggestion.suffix}</span>
+                  </div>
+                )}
+                <textarea
+                  id="ai-question"
+                  rows={1}
+                  maxLength={2000}
+                  enterKeyHint="enter"
+                  placeholder={t("composer.placeholder")}
+                  className="col-start-1 row-start-1 h-6 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-slate-400 focus-visible:outline-none [scrollbar-width:none]"
+                  aria-autocomplete="inline"
+                  aria-invalid={!!errors.question}
+                  aria-describedby={errors.question ? "ai-question-error ai-preview-note" : "ai-preview-note"}
+                  {...register("question")}
+                  onSelect={({ currentTarget }) => {
+                    if (currentTarget.selectionStart !== currentTarget.value.length) setCanSuggest(false);
+                  }}
+                  onInput={({ currentTarget, nativeEvent }) => {
+                    setCanSuggest(currentTarget.selectionStart === currentTarget.value.length &&
+                      !(nativeEvent as InputEvent).isComposing);
+                  }}
+                  onCompositionStart={() => setCanSuggest(false)}
+                  onCompositionEnd={({ currentTarget }) => setCanSuggest(currentTarget.selectionStart === currentTarget.value.length)}
+                  onKeyDown={(event) => {
+                    if (event.shiftKey || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+                    if (suggestion && event.key === "Escape") {
+                      event.preventDefault();
+                      setCanSuggest(false);
+                      return;
+                    }
+                    if (suggestion && (event.key === "Tab" || event.key === "ArrowRight")) {
+                      event.preventDefault();
+                      fillQuestion(suggestion.question);
+                      return;
+                    }
+                    if (event.key !== "Enter" || window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
 
-                  event.preventDefault();
-                  if (ready && !isSubmitting && !closing && !event.repeat) {
-                    event.currentTarget.form?.requestSubmit();
-                  }
-                }}
-              />
+                    event.preventDefault();
+                    if (ready && !isSubmitting && !closing && !event.repeat) {
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                />
+                <span role="status" className="sr-only">
+                  {suggestion && `Saran: ${suggestion.question} Tekan Tab untuk melengkapi.`}
+                </span>
+              </div>
             </div>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-xs text-slate-500">
-                <Globe className="h-3.5 w-3.5" />
-                {t("composer.topic")}
-              </span>
+              {suggestion ? (
+                <button type="button" aria-label={`Lengkapi menjadi ${suggestion.question}`}
+                  onMouseDown={(event) => event.preventDefault()} onClick={() => fillQuestion(suggestion.question)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-2 text-xs text-gray-600 hover:bg-gray-100">
+                  <kbd className="hidden rounded border border-gray-300 bg-white px-1 font-sans sm:inline [@media(hover:none)]:hidden">Tab</kbd>
+                  {suggestion.suffix ? "Lengkapi" : suggestion.question}
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-xs text-slate-500">
+                  <Globe className="h-3.5 w-3.5" />
+                  {t("composer.topic")}
+                </span>
+              )}
               <div className="flex items-center gap-3">
                 <span className="hidden text-xs text-slate-500 sm:block [@media(hover:none)_and_(pointer:coarse)]:hidden">
                   <kbd className="font-sans">Enter</kbd> {t("composer.shortcut")}
