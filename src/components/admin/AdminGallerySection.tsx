@@ -2,7 +2,7 @@
 
 import AdminSectionTitle from "./AdminSectionTitle";
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { GalleryActivity } from "@/types/gallery";
@@ -60,6 +60,8 @@ interface AdminGallerySectionProps {
   editor?: ReactNode;
 }
 
+const ITEMS_PER_PAGE = 15;
+
 export default function AdminGallerySection({
   activities,
   onAdd,
@@ -71,6 +73,7 @@ export default function AdminGallerySection({
   editor,
 }: AdminGallerySectionProps) {
   const reduced = useReducedMotion();
+  const [page, setPage] = useState(1);
   const editorOpen = Boolean(editor);
   const visibleActivities = useMemo(
     () =>
@@ -81,9 +84,15 @@ export default function AdminGallerySection({
       ),
     [activities, activeTab],
   );
+  const totalPages = Math.max(1, Math.ceil(visibleActivities.length / ITEMS_PER_PAGE));
+  const activePage = Math.min(page, totalPages);
+  const paginatedActivities = useMemo(() => {
+    const startIndex = (activePage - 1) * ITEMS_PER_PAGE;
+    return visibleActivities.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [visibleActivities, activePage]);
   const displayedActivities = editingActivity
     ? [activities.find(({ id }) => id === editingActivity.id) ?? editingActivity]
-    : editorOpen ? [] : visibleActivities;
+    : editorOpen ? [] : paginatedActivities;
   const emptyState = {
     semua: {
       title: "Belum ada publikasi",
@@ -116,28 +125,74 @@ export default function AdminGallerySection({
         </>
       )}
 
-      <div
-        role="group"
-        aria-label="Filter kategori galeri kegiatan"
-        className="grid shrink-0 grid-cols-2 gap-1 rounded-2xl bg-gradient-to-r from-[#07528c] via-[#0b639f] to-[#07528c] p-1.5 text-center shadow-sm sm:grid-cols-4"
-      >
-        {galleryTabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            aria-pressed={activeTab === tab.id}
-            disabled={editorOpen}
-            onClick={() => onTabChange(tab.id)}
-            className={cn(
-              "min-h-11 min-w-0 rounded-xl px-1 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white sm:px-3 sm:text-sm",
-              activeTab === tab.id
-                ? "bg-white text-[#07528c] shadow-sm"
-                : "text-white enabled:hover:bg-white/15",
+      <div className="flex shrink-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          role="group"
+          aria-label="Filter kategori galeri kegiatan"
+          className="grid flex-1 grid-cols-2 gap-1 rounded-2xl bg-gradient-to-r from-[#07528c] via-[#0b639f] to-[#07528c] p-1.5 text-center shadow-sm sm:grid-cols-4"
+        >
+          {galleryTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={activeTab === tab.id}
+              disabled={editorOpen}
+              onClick={() => {
+                setPage(1);
+                onTabChange(tab.id);
+              }}
+              className={cn(
+                "min-h-11 min-w-0 rounded-xl px-1 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white sm:px-3 sm:text-sm",
+                activeTab === tab.id
+                  ? "bg-white text-[#07528c] shadow-sm"
+                  : "text-white enabled:hover:bg-white/15",
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {!editorOpen && (
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            {totalPages > 1 && (
+              <nav
+                aria-label="Halaman galeri kegiatan"
+                className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-2 py-1.5 shadow-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() => setPage(Math.max(1, activePage - 1))}
+                  disabled={activePage === 1}
+                  aria-label="Halaman sebelumnya"
+                  className="min-h-9 rounded-xl px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Sebelumnya
+                </button>
+                <span className="min-w-12 text-center text-xs font-semibold text-slate-600">
+                  {activePage} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPage(Math.min(totalPages, activePage + 1))}
+                  disabled={activePage >= totalPages}
+                  aria-label="Halaman selanjutnya"
+                  className="min-h-9 rounded-xl px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Selanjutnya
+                </button>
+              </nav>
             )}
-          >
-            {tab.label}
-          </button>
-        ))}
+            <button
+              type="button"
+              onClick={onAdd}
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-dark active:scale-[0.99] sm:text-sm"
+            >
+              <span aria-hidden="true" className="text-base font-bold leading-none">+</span>
+              <span>Tambah Kegiatan</span>
+            </button>
+          </div>
+        )}
       </div>
 
       <div className={editorOpen ? "min-h-0 flex-1" : undefined}>
