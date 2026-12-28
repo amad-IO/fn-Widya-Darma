@@ -25,7 +25,10 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 7rem;
 }
-html:has([data-spmb-fixed-layout]) {
+@media (min-width: 64rem) {
+  html:has([data-spmb-fixed-layout]) { overflow: hidden; }
+}
+html:has(.admin-shell dialog[open]) {
   overflow: hidden;
 }
 body {

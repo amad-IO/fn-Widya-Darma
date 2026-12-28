@@ -1,5 +1,7 @@
 "use client";
 
+import AdminSectionTitle from "./AdminSectionTitle";
+
 import { useMemo, type ReactNode } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -109,9 +111,7 @@ export default function AdminGallerySection({
     <section className={cn("mx-auto w-full max-w-6xl", editorOpen ? "flex min-h-0 flex-1 flex-col gap-3 sm:gap-5" : "space-y-8 pb-8")}>
       {!editorOpen && (
         <>
-          <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-            Galeri Kegiatan
-          </h2>
+          <AdminSectionTitle>Galeri Kegiatan</AdminSectionTitle>
           <CollageEditor />
         </>
       )}
@@ -119,7 +119,7 @@ export default function AdminGallerySection({
       <div
         role="group"
         aria-label="Filter kategori galeri kegiatan"
-        className="flex shrink-0 flex-wrap gap-2"
+        className="grid shrink-0 grid-cols-2 gap-1 rounded-2xl bg-gradient-to-r from-[#07528c] via-[#0b639f] to-[#07528c] p-1.5 text-center shadow-sm sm:grid-cols-4"
       >
         {galleryTabs.map((tab) => (
           <button
@@ -129,10 +129,10 @@ export default function AdminGallerySection({
             disabled={editorOpen}
             onClick={() => onTabChange(tab.id)}
             className={cn(
-              "rounded-full border px-4 py-2 text-xs font-medium transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+              "min-h-11 min-w-0 rounded-xl px-1 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white sm:px-3 sm:text-sm",
               activeTab === tab.id
-                ? "border-primary bg-primary text-white"
-                : "border-blue-100 bg-white text-muted hover:border-primary hover:text-primary",
+                ? "bg-white text-[#07528c] shadow-sm"
+                : "text-white enabled:hover:bg-white/15",
             )}
           >
             {tab.label}

@@ -1,5 +1,7 @@
 "use client";
 
+import AdminSectionTitle from "./AdminSectionTitle";
+
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Plus, Trash2, TriangleAlert } from "lucide-react";
@@ -319,8 +321,8 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 sm:gap-5">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:gap-3">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Informasi SPMB</h2>
+      <header className="flex shrink-0 flex-col items-end gap-2 sm:gap-3">
+        <AdminSectionTitle>Informasi SPMB</AdminSectionTitle>
         <a href="/spmb" target="_blank" rel="noreferrer"
           className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-primary transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           Buka halaman publik <ArrowUpRight aria-hidden="true" size={16} />
@@ -540,7 +542,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
+            <table className="admin-records min-w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-5 py-3.5 sm:px-7">Gelombang</th>
@@ -564,8 +566,8 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                       <td className="px-5 py-4 font-medium text-slate-900 sm:px-7">
                         {wave.name}
                       </td>
-                      <td className="px-5 py-4 text-slate-600">{wave.period}</td>
-                      <td className="px-5 py-4">
+                      <td data-label="Periode" className="px-5 py-4 text-slate-600">{wave.period}</td>
+                      <td data-label="Status" className="px-5 py-4">
                         <span
                           className={cn(
                             "rounded-full px-2.5 py-1 text-xs font-medium",
@@ -579,7 +581,7 @@ export default function AdminSpmbSection({ onNotify }: AdminSpmbSectionProps) {
                           {wave.status}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-slate-600">{wave.quota}</td>
+                      <td data-label="Kuota" className="px-5 py-4 text-slate-600">{wave.quota}</td>
                       <td className="px-5 py-4 text-right sm:px-7">
                         <button
                           type="button"

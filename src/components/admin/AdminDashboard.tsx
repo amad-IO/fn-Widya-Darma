@@ -1,5 +1,7 @@
 "use client";
 
+import AdminSectionTitle from "./AdminSectionTitle";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import AdminLayout from "./AdminLayout";
@@ -283,7 +285,7 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
         <AdminSpmbSection onNotify={(message) => { setNotice(message); void refreshStats(); }} />
       ) : section === "basis-pengetahuan" ? (
         <section className="min-w-0 space-y-5">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Basis Pengetahuan AI</h2>
+          <AdminSectionTitle>Basis Pengetahuan AI</AdminSectionTitle>
           <AdminSectionLayout label="Bagian Tanya AI" items={aiSections} activeId={aiSection} onSelect={setAiSection}>
             {aiSection === "riwayat" ? <AdminChatHistory /> : <AdminKnowledgeBase />}
           </AdminSectionLayout>
