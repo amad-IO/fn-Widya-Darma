@@ -11,13 +11,13 @@ export const questionSchema = z.object({
 export type QuestionValues = z.infer<typeof questionSchema>;
 
 export const chatPrompts = [
-  { label: "Alamat sekolah", question: "Di mana alamat sekolah?" },
-  { label: "Visi dan misi", question: "Apa visi dan misi sekolah?" },
-  { label: "Fasilitas", question: "Apa saja fasilitas sekolah?" },
+  "Di mana alamat sekolah?",
+  "Apa visi dan misi sekolah?",
+  "Apa saja fasilitas sekolah?",
 ];
 
 const completions = [
-  ...chatPrompts.map(({ question }) => question),
+  ...chatPrompts,
   "Alamat sekolah di mana?",
   "Lokasi sekolah di mana?",
   "Visi dan misi sekolah?",

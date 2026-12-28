@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { NewspaperIcon } from "@phosphor-icons/react";
+import { ArrowUpLeftIcon, NewspaperIcon } from "@phosphor-icons/react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Reveal from "@/components/shared/Reveal";
@@ -75,6 +75,8 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
   const tabLifetime = useRef<AbortController | null>(null);
   const conversation = useRef<HTMLDivElement>(null);
   const [canSuggest, setCanSuggest] = useState(false);
+  const [promptIndex, setPromptIndex] = useState(0);
+  const [promptPaused, setPromptPaused] = useState(false);
   const {
     control,
     register,
@@ -91,6 +93,16 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
   });
   const draft = useWatch({ control, name: "question" });
   const suggestion = canSuggest ? suggestQuestion(draft) : null;
+  const showPrompt = !draft && !isSubmitting && !closing && !errors.question;
+  const prompt = showPrompt ? chatPrompts[promptIndex] : "";
+
+  useEffect(() => {
+    if (!showPrompt || promptPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setPromptIndex((index) => (index + 1) % chatPrompts.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [showPrompt, promptPaused]);
 
   function fillQuestion(question: string) {
     setValue("question", question, { shouldDirty: true, shouldValidate: true });
@@ -394,16 +406,6 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
               )}
             </div>
           )}
-          {!questions.length && !draft && (
-            <div role="group" aria-label="Contoh pertanyaan" className="mb-3 flex flex-wrap justify-center gap-2">
-              {chatPrompts.map(({ label, question }) => (
-                <button key={label} type="button" onClick={() => fillQuestion(question)}
-                  className="rounded-full border border-gray-200 bg-white/90 px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-100 focus-visible:outline-primary">
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
           {errors.question && (
             <p id="ai-question-error" role="alert" className="mb-2 shrink-0 pl-3 text-xs text-red-600">
               {errors.question.message}
@@ -417,7 +419,13 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
               errors.question ? "border-red-300" : "border-slate-200/80",
             )}
           >
-            <div className="flex items-start gap-3">
+            <div
+              className="flex items-start gap-3"
+              onFocus={() => setPromptPaused(true)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setPromptPaused(false);
+              }}
+            >
               <Sparkle className="mt-1 h-4 w-4 shrink-0 text-primary" />
               <label htmlFor="ai-question" className="sr-only">
                 {t("composer.label")}
@@ -435,8 +443,8 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                   rows={1}
                   maxLength={2000}
                   enterKeyHint="enter"
-                  placeholder={t("composer.placeholder")}
-                  className="col-start-1 row-start-1 h-6 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-slate-400 focus-visible:outline-none [scrollbar-width:none]"
+                  placeholder={prompt || t("composer.placeholder")}
+                  className="col-start-1 row-start-1 field-sizing-content max-h-24 min-h-6 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-gray-500 focus-visible:outline-none [scrollbar-width:none]"
                   aria-autocomplete="inline"
                   aria-invalid={!!errors.question}
                   aria-describedby={errors.question ? "ai-question-error ai-preview-note" : "ai-preview-note"}
@@ -452,6 +460,11 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                   onCompositionEnd={({ currentTarget }) => setCanSuggest(currentTarget.selectionStart === currentTarget.value.length)}
                   onKeyDown={(event) => {
                     if (event.shiftKey || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+                    if (prompt && event.key === "ArrowRight") {
+                      event.preventDefault();
+                      fillQuestion(prompt);
+                      return;
+                    }
                     if (suggestion && event.key === "Escape") {
                       event.preventDefault();
                       setCanSuggest(false);
@@ -474,6 +487,17 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                   {suggestion && `Saran: ${suggestion.question} Tekan Tab untuk melengkapi.`}
                 </span>
               </div>
+              {prompt && (
+                <button
+                  type="button"
+                  aria-label={`Gunakan saran: ${prompt}`}
+                  title="Gunakan saran (→)"
+                  onClick={() => fillQuestion(prompt)}
+                  className="-my-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-ink focus-visible:outline-primary"
+                >
+                  <ArrowUpLeftIcon size={18} aria-hidden="true" />
+                </button>
+              )}
             </div>
             <div className="mt-2 flex items-center justify-between gap-3">
               {suggestion ? (
