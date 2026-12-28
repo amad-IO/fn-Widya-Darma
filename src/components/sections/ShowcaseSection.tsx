@@ -57,13 +57,13 @@ export function ShowcaseCard({ id, content, priority = false, photoAction }: {
         {photoAction}
       </div>
       <div className="relative px-1.5 pt-2.5 pb-1.5">
-        <p className="mb-1 text-[8px] font-medium uppercase tracking-wider text-muted">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">
           {coreText(content, `${key}.label`)}
         </p>
-        <h2 className={cn("text-xs leading-4 tracking-tight sm:text-[13px]", id === "profil" ? "font-semibold" : "font-normal")}>
+        <h2 className={cn("text-sm leading-5 tracking-tight", id === "profil" ? "font-semibold" : "font-normal")}>
           {emphasizedTitle(title, emphasis)}
         </h2>
-        <p className="mt-0.5 text-[11px] leading-4 text-muted">{description}</p>
+        <p className="mt-0.5 text-xs leading-5 text-muted">{description}</p>
       </div>
     </div>
   );

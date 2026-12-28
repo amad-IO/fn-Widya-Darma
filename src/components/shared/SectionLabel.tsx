@@ -12,7 +12,7 @@ export default function SectionLabel({
   return (
     <p
       className={cn(
-        "mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.16em] text-primary sm:text-xs",
+        "mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[.16em] text-primary",
         className,
       )}
     >

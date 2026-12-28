@@ -469,7 +469,7 @@ export default function AdminGalleryModal({
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400">
+                          <div className="grid grid-cols-7 text-center text-xs font-semibold text-slate-400">
                             {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map(
                               (day) => (
                                 <span
@@ -667,7 +667,7 @@ export default function AdminGalleryModal({
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
                               {index + 1}
                             </span>
                             <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-200 border border-slate-200">
@@ -685,13 +685,13 @@ export default function AdminGalleryModal({
                               </p>
                               <div className="mt-0.5 flex items-center gap-2">
                                 {isCover ? (
-                                  <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-white">★ Sampul Utama</span>
+                                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-white">★ Sampul Utama</span>
                                 ) : (
                                   <button
                                     type="button"
                                     onClick={() => handleMovePhoto(index, 0)}
                                     title="Pindahkan foto ke urutan pertama"
-                                    className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-200"
+                                    className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-200"
                                   >
                                     Set Jadi Sampul
                                   </button>

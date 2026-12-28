@@ -44,10 +44,10 @@ export default function StaffCard({
 
       {/* Informasi nama & jabatan di dalam area card putih */}
       <div className="relative z-10 mt-3 border-l-2 border-primary pl-2.5">
-        <h3 className="text-[13px] font-bold leading-snug tracking-tight text-ink sm:text-sm">
+        <h3 className="text-sm font-bold leading-snug tracking-tight text-ink">
           {person.name}
         </h3>
-        <p className="mt-0.5 text-[11px] font-medium leading-snug text-primary">
+        <p className="mt-0.5 text-xs font-medium leading-snug text-primary">
           {roleLabel}
         </p>
       </div>

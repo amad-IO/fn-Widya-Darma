@@ -88,7 +88,7 @@ export default function TeacherDetailModal({
 
             <dl className="divide-y divide-slate-100 border-y border-slate-100">
               <div className="py-4">
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Pendidikan
                 </dt>
                 <dd className="mt-1.5 text-sm leading-6 text-slate-700">
@@ -250,7 +250,7 @@ export default function TeacherDetailModal({
               <div className="pt-2 border-t border-slate-100">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
                   <div>
-                    <span className="font-semibold text-slate-400 block text-[10px] uppercase">
+                    <span className="font-semibold text-slate-400 block text-xs uppercase">
                       Email Resmi
                     </span>
                     <span className="font-medium text-slate-800 break-all">
@@ -259,7 +259,7 @@ export default function TeacherDetailModal({
                   </div>
                   {teacher.phone && (
                     <div>
-                      <span className="font-semibold text-slate-400 block text-[10px] uppercase">
+                      <span className="font-semibold text-slate-400 block text-xs uppercase">
                         Telepon / WhatsApp
                       </span>
                       <span className="font-medium text-slate-800">
@@ -269,7 +269,7 @@ export default function TeacherDetailModal({
                   )}
                   {teacher.address && (
                     <div className="sm:col-span-2">
-                      <span className="font-semibold text-slate-400 block text-[10px] uppercase">
+                      <span className="font-semibold text-slate-400 block text-xs uppercase">
                         Alamat Domisili
                       </span>
                       <span className="font-medium text-slate-800">

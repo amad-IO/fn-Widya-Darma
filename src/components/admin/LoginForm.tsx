@@ -90,7 +90,7 @@ export default function LoginForm() {
           <p
             id="login-email-error"
             role="alert"
-            className="mt-1.5 text-[11px] font-medium leading-5 text-red-600"
+            className="mt-1.5 text-xs font-medium leading-5 text-red-600"
           >
             {errors.email.message}
           </p>
@@ -167,7 +167,7 @@ export default function LoginForm() {
           <p
             id="login-password-error"
             role="alert"
-            className="mt-1.5 text-[11px] font-medium leading-5 text-red-600"
+            className="mt-1.5 text-xs font-medium leading-5 text-red-600"
           >
             {errors.password.message}
           </p>
@@ -196,7 +196,7 @@ export default function LoginForm() {
       </div>
 
       <div className="border-t border-slate-100 pt-4 text-center">
-        <p className="text-[11px] leading-5 text-slate-400">
+        <p className="text-xs leading-5 text-slate-400">
           Kendala akses akun? Hubungi administrator IT sekolah.
         </p>
       </div>

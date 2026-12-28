@@ -23,7 +23,7 @@ export default function ChatLinkCard({ href, title, caption, description, icon, 
         {icon}
       </span>
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        <span className="block text-[11px] font-medium text-slate-600">{caption}</span>
+        <span className="block text-xs font-medium text-slate-600">{caption}</span>
         <span className="block text-sm font-semibold text-ink">{title}</span>
         <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-slate-600">{description}</span>
       </span>

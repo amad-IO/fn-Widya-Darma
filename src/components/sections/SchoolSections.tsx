@@ -30,7 +30,7 @@ export async function SchoolIntro({ content, profile = false }: { content: CmsCo
           { key: "Students", value: coreNumber(content, "school.students") },
         ].map((item, index) => (
           <div key={item.key} className={index > 0 ? "flex flex-col border-l border-black/10 pl-6 sm:pl-8" : "flex flex-col"}>
-            <dt className="order-last text-[11px] text-muted">{coreText(content, `school.label${item.key}`)}</dt>
+            <dt className="order-last text-xs text-muted">{coreText(content, `school.label${item.key}`)}</dt>
             <dd className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {item.value === "A+" ? <>A<span className="text-primary">+</span></> : item.value}
             </dd>
@@ -42,13 +42,13 @@ export async function SchoolIntro({ content, profile = false }: { content: CmsCo
   );
   const pillars = [1, 2, 3].map((position, index) => (
     <Reveal key={position} delay={0.12 + index * 0.06}>
-      <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+      <span className="text-xs font-bold uppercase tracking-wider text-primary">
         0{position} · {coreText(content, `intro.pillars.${position}.label`)}
       </span>
       <h3 className="mt-2.5 text-base font-semibold tracking-tight text-ink sm:text-lg">
         {coreText(content, `intro.pillars.${position}.title`)}
       </h3>
-      <p className="mt-2 text-xs leading-6 text-muted">
+      <p className="mt-2 text-base leading-7 text-slate-600">
         {coreText(content, `intro.pillars.${position}.description`)}
       </p>
     </Reveal>
@@ -126,13 +126,13 @@ export async function SchoolIntro({ content, profile = false }: { content: CmsCo
             <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/15 to-transparent" />
 
             {badge && (
-              <div className="absolute left-5 top-5 rounded-full border border-white/30 bg-white/85 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink backdrop-blur-md">
+              <div className="absolute left-5 top-5 rounded-full border border-white/30 bg-white/85 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-ink backdrop-blur-md">
                 {badge}
               </div>
             )}
 
             <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/25 bg-white/90 p-4 backdrop-blur-xl">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 {coreText(content, "home.intro.captionLabel")}
               </p>
               <p className="mt-1 text-sm font-semibold text-ink">

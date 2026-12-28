@@ -173,7 +173,7 @@ export default function PublicationGrid({
               </div>
               <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                 <div>
-                  <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] text-muted">
+                  <div className="mb-2.5 flex items-center justify-between gap-2 text-xs text-muted">
                     <span className="font-semibold uppercase tracking-wider text-primary">
                       {categoryLabel(item.category)}
                     </span>

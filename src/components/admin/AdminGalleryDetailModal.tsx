@@ -36,7 +36,7 @@ export default function AdminGalleryDetailModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div>
-            <span className="text-[11px] font-semibold text-primary">
+            <span className="text-xs font-semibold text-primary">
               {activity.category}
             </span>
             <h2 className="mt-0.5 text-base font-bold text-slate-900">
@@ -74,7 +74,7 @@ export default function AdminGalleryDetailModal({
             <span>Oleh {activity.authorName}</span>
             <span>•</span>
             <span>{photos.length} foto</span>
-            <span className="ml-auto rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+            <span className="ml-auto rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
               {activity.status || "Terbit"}
             </span>
           </div>
@@ -118,7 +118,7 @@ export default function AdminGalleryDetailModal({
               <span className="truncate">
                 {currentPhoto?.caption || `Foto #${activePhotoIndex + 1}`}
               </span>
-              <span className="font-mono text-[11px] text-slate-300">
+              <span className="font-mono text-xs text-slate-300">
                 {activePhotoIndex + 1} / {photos.length}
               </span>
             </div>

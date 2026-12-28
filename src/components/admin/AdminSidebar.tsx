@@ -97,7 +97,7 @@ export default function AdminSidebar({
               {count > 0 && (
                 <span
                   className={cn(
-                    "ml-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums",
+                    "ml-auto shrink-0 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums",
                     isActive
                       ? "bg-primary/10 text-primary"
                       : "bg-white/15 text-white/85 group-hover:bg-white/20 group-hover:text-white",

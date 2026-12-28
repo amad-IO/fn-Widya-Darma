@@ -36,7 +36,7 @@ export default function HeroSection({ content }: { content: CmsContent }) {
           >
             <HeroHeadingText {...getHomeHeroHeading(content)} />
           </h1>
-          <p className="mx-auto mt-3 max-w-lg text-xs leading-5 text-ink/75 sm:whitespace-pre-line sm:text-sm">
+          <p className="mx-auto mt-3 max-w-2xl text-base leading-6 text-ink/85 sm:whitespace-pre-line sm:text-lg sm:leading-7">
             {getHomeHeroDescription(content)}
           </p>
         </div>

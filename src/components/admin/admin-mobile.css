@@ -25,7 +25,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: .75rem;
     padding: 1rem;
-    font-size: .875rem;
+    font-size: 1rem;
   }
 
   .admin-records td {
@@ -44,7 +44,7 @@
   .admin-records td[data-label]::before {
     content: attr(data-label);
     color: #475569;
-    font-size: .8125rem;
+    font-size: .875rem;
   }
 
   .admin-records td:last-child:not([colspan]) {

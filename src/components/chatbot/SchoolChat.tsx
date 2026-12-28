@@ -258,7 +258,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
                   aria-hidden="true"
                   className="ai-orb mx-auto mb-7 h-16 w-16"
                 />
-                <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-slate-400">
                   {t("hero.label")}
                 </p>
                 <h1
@@ -427,12 +427,12 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
               />
             </div>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-[10px] text-slate-500 sm:text-xs">
+              <span className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-xs text-slate-500">
                 <Globe className="h-3.5 w-3.5" />
                 {t("composer.topic")}
               </span>
               <div className="flex items-center gap-3">
-                <span className="hidden text-[10px] text-slate-500 sm:block [@media(hover:none)_and_(pointer:coarse)]:hidden">
+                <span className="hidden text-xs text-slate-500 sm:block [@media(hover:none)_and_(pointer:coarse)]:hidden">
                   <kbd className="font-sans">Enter</kbd> {t("composer.shortcut")}
                   {" · "}
                   <kbd className="font-sans">Shift + Enter</kbd> untuk baris baru
@@ -461,7 +461,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
           </form>
           <p
             id="ai-preview-note"
-            className="mt-4 shrink-0 text-center text-[10px] leading-5 text-slate-400 sm:text-xs"
+            className="mt-4 shrink-0 text-center text-xs leading-5 text-slate-400"
           >
             {t("composer.note")}
           </p>

@@ -96,7 +96,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1 min-[900px]:flex">
             {mainLinks.map((item) => {
               const active = isLinkActive(item.href);
 
@@ -178,7 +178,7 @@ export default function Navbar() {
             <Link
               href={aiLink.href}
               aria-current={pathname === aiLink.href ? "page" : undefined}
-              className="school-navbar-contact hidden shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition-colors md:inline-flex"
+              className="school-navbar-contact hidden shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition-colors min-[900px]:inline-flex"
             >
               <HeadCircuitIcon size={18} aria-hidden="true" />
               {aiLink.label}
@@ -186,7 +186,7 @@ export default function Navbar() {
           )}
 
           <button
-            className="school-navbar-menu flex h-9 w-9 items-center justify-center rounded-full border md:hidden"
+            className="school-navbar-menu flex h-9 w-9 items-center justify-center rounded-full border min-[900px]:hidden"
             aria-label="Buka navigasi"
             aria-expanded={open}
             aria-controls="mobile-menu"

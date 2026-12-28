@@ -44,7 +44,7 @@ export default function LoginPage() {
             <div className="relative flex flex-col items-center text-center">
               <SchoolLogo size={56} />
 
-              <p className="mt-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+              <p className="mt-2.5 text-xs font-bold uppercase tracking-[0.2em] text-primary">
                 ADMINISTRATOR
               </p>
 
@@ -62,7 +62,7 @@ export default function LoginPage() {
       </div>
 
       {/* Footer */}
-      <footer className="text-center text-[11px] leading-5 text-white/60">
+      <footer className="text-center text-xs leading-5 text-white/60">
         © 2026 SMA Widya Darma · Akses khusus pengelola resmi
       </footer>
     </div>

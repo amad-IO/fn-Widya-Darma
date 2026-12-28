@@ -116,7 +116,7 @@ export default async function SpmbPage() {
           {/* Headline dengan foto inline di tengah kalimat */}
           <h1 className="spmb-rise mt-8 max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl lg:text-[4rem]">
             <SpmbHeadline before={titleLayout.before} after={titleLayout.after} {...titlePhoto} />{" "}
-            <span className="relative whitespace-nowrap text-primary">
+            <span className="relative inline-block max-w-full text-balance break-words text-primary">
               {accent}
               <svg
                 aria-hidden="true"
@@ -153,10 +153,10 @@ export default async function SpmbPage() {
                   className="object-cover"
                 />
                 <div className="absolute left-4 top-4 flex flex-wrap gap-2 sm:left-6 sm:top-6">
-                  <span className="rounded-full bg-white/95 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-primary shadow-sm">
+                  <span className="rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-primary shadow-sm">
                     {t("ticket.label")}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
                     {displayStatus}
                   </span>
@@ -175,7 +175,7 @@ export default async function SpmbPage() {
                 <div>
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                         {t("ticket.yearLabel")}
                       </p>
                       <p className="mt-1 text-2xl font-black tracking-tight text-ink">
@@ -190,7 +190,7 @@ export default async function SpmbPage() {
                   <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4">
                     {passDetails.map((item) => (
                       <div key={item.label}>
-                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                        <dt className="text-xs font-semibold uppercase tracking-wider text-muted">
                           {item.label}
                         </dt>
                         <dd className="mt-0.5 text-sm font-semibold text-ink">
@@ -215,7 +215,7 @@ export default async function SpmbPage() {
                       />
                     ))}
                   </div>
-                  <p className="mt-1.5 font-mono text-[10px] tracking-[0.3em] text-muted">
+                  <p className="mt-1.5 font-mono text-xs tracking-[0.3em] text-muted">
                     {t("ticket.code")}-{firstYear}
                   </p>
 
@@ -272,7 +272,7 @@ export default async function SpmbPage() {
 
             {/* Jadwal Penerimaan */}
             <Reveal className="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-primary/40">01</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-primary/40">01</p>
               <h2 className="mt-4 text-xs font-semibold uppercase tracking-widest text-primary">
                 {t("schedule.label")}
               </h2>
@@ -306,7 +306,7 @@ export default async function SpmbPage() {
 
             {/* Persyaratan Akademis */}
             <Reveal className="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-primary/40">02</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-primary/40">02</p>
               <h2 className="mt-4 text-xs font-semibold uppercase tracking-widest text-primary">
                 {t("requirements.label")}
               </h2>
@@ -319,7 +319,7 @@ export default async function SpmbPage() {
                 {!persyaratan.length && <li>Persyaratan belum tersedia. Silakan konfirmasi ke panitia SPMB.</li>}
                 {persyaratan.map((item, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                       {i + 1}
                     </span>
                     <span className="text-sm text-ink/80">{item}</span>
@@ -330,7 +330,7 @@ export default async function SpmbPage() {
 
             {/* Dokumen yang diperlukan */}
             <Reveal className="rounded-3xl border border-slate-100 bg-white p-7 shadow-sm">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-primary/40">03</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-primary/40">03</p>
               <h2 className="mt-4 text-xs font-semibold uppercase tracking-widest text-primary">
                 {t("documents.label")}
               </h2>
@@ -405,7 +405,7 @@ export default async function SpmbPage() {
                   </div>
 
                   <div className="relative z-10">
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-primary/40">
+                    <p className="text-xs font-bold uppercase tracking-widest text-primary/40">
                       {t("workflow.stepLabel")} {number}
                     </p>
                     <h3 className="mt-1.5 text-base font-bold text-ink">{step.title}</h3>

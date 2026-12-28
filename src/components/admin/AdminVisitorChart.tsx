@@ -63,7 +63,7 @@ function pointsFor(stats: DashboardStats | null, period: ChartPeriod): ChartPoin
 function makeBars(data: ChartPoint[]) {
   const width = 720;
   const paddingX = 24;
-  const top = 20;
+  const top = 26;
   const baseline = 214;
   const maxValue = Math.max(1, ...data.map((item) => item.views));
   const slotWidth = (width - paddingX * 2) / data.length;
@@ -79,7 +79,7 @@ function makeBars(data: ChartPoint[]) {
     };
   });
 
-  return { bars, baseline };
+  return { bars, width, height: 230 };
 }
 
 /** Grafik trafik aktual dengan filter hari dan bulan. */
@@ -134,7 +134,7 @@ export default function AdminVisitorChart({ stats }: AdminVisitorChartProps) {
         <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-stretch">
           <div className="flex flex-col justify-between rounded-2xl border border-blue-100 bg-white/90 p-5 shadow-sm">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 {periodLabels[period]}
               </p>
               <p className="mt-2 text-4xl font-bold tracking-tight tabular-nums text-slate-900">
@@ -153,63 +153,68 @@ export default function AdminVisitorChart({ stats }: AdminVisitorChartProps) {
           <div className="min-w-0 rounded-2xl border border-blue-100/90 bg-white/70 px-4 pb-4 pt-5 sm:px-6">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-semibold text-slate-700">{periodLabels[period]}</p>
-              <span className="text-[11px] text-slate-400">Diagram batang</span>
+              <span className="text-xs text-slate-400">Diagram batang</span>
             </div>
-            <div className="relative mt-4 h-64 overflow-hidden border-b border-l border-slate-200 sm:h-72">
-              {[20, 40, 60, 80].map((position) => (
-                <span
-                  key={position}
-                  aria-hidden="true"
-                  className="absolute inset-x-0 border-t border-dashed border-blue-100/90"
-                  style={{ bottom: `${position}%` }}
-                />
-              ))}
-              <svg
-                viewBox="0 0 720 230"
-                preserveAspectRatio="none"
-                aria-label={`Grafik ${periodLabels[period].toLowerCase()} tayangan website`}
-                className="absolute inset-0 h-full w-full overflow-visible"
-              >
-                <defs>
-                  <linearGradient id="visitor-chart-bar" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0" stopColor="#07528c" />
-                    <stop offset="1" stopColor="#1594d3" />
-                  </linearGradient>
-                </defs>
-                {bars.bars.map((bar, index) => (
-                  <g key={points[index].key}>
-                    <rect
-                      x={bar.x}
-                      y={bar.y}
-                      width={bar.width}
-                      height={bar.height}
-                      rx="7"
-                      fill="url(#visitor-chart-bar)"
+            <div className="overflow-x-auto">
+              <div className="min-w-[30rem]">
+                <div className="relative mt-4 h-64 overflow-hidden border-b border-l border-slate-200 sm:h-72">
+                  {[20, 40, 60, 80].map((position) => (
+                    <span
+                      key={position}
+                      aria-hidden="true"
+                      className="absolute inset-x-0 border-t border-dashed border-blue-100/90"
+                      style={{ bottom: `${position}%` }}
                     />
-                    <text
-                      x={bar.x + bar.width / 2}
-                      y={Math.max(14, bar.height ? bar.y - 10 : bars.baseline - 8)}
-                      textAnchor="middle"
-                      fill="#475569"
-                      fontSize="12"
-                      fontWeight="700"
+                  ))}
+                  <svg
+                    viewBox={`0 0 ${bars.width} ${bars.height}`}
+                    preserveAspectRatio="none"
+                    aria-label={`Grafik ${periodLabels[period].toLowerCase()} tayangan website`}
+                    className="absolute inset-0 h-full w-full overflow-visible"
+                  >
+                    <defs>
+                      <linearGradient id="visitor-chart-bar" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0" stopColor="#07528c" />
+                        <stop offset="1" stopColor="#1594d3" />
+                      </linearGradient>
+                    </defs>
+                    {bars.bars.map((bar, index) => (
+                      <rect
+                        key={points[index].key}
+                        x={bar.x}
+                        y={bar.y}
+                        width={bar.width}
+                        height={bar.height}
+                        rx="7"
+                        fill="url(#visitor-chart-bar)"
+                      />
+                    ))}
+                  </svg>
+                  {bars.bars.map((bar, index) => (
+                    <span
+                      key={points[index].key}
+                      className="absolute -translate-x-1/2 -translate-y-full text-xs font-bold text-slate-600"
+                      style={{
+                        left: `${((bar.x + bar.width / 2) / bars.width) * 100}%`,
+                        top: `${((bar.y - 4) / bars.height) * 100}%`,
+                      }}
                     >
                       {points[index].views}
-                    </text>
-                  </g>
-                ))}
-              </svg>
-            </div>
-            <div
-              className="mt-3 mx-[3.333%] grid gap-1"
-              style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}
-            >
-              {points.map((item) => (
-                <div key={`label-${item.key}`} className="min-w-0 flex-1 text-center">
-                  <p className="truncate text-[10px] font-semibold text-slate-600 sm:text-[11px]">{item.label}</p>
-                  {item.subLabel && <p className="mt-0.5 truncate text-[10px] text-slate-400">{item.subLabel}</p>}
+                    </span>
+                  ))}
                 </div>
-              ))}
+                <div
+                  className="mt-3 mx-[3.333%] grid gap-1"
+                  style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}
+                >
+                  {points.map((item) => (
+                    <div key={`label-${item.key}`} className="min-w-0 flex-1 text-center">
+                      <p className="text-xs font-semibold text-slate-600">{item.label}</p>
+                      {item.subLabel && <p className="mt-0.5 text-xs text-slate-400">{item.subLabel}</p>}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
