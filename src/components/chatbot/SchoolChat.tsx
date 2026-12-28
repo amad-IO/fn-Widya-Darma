@@ -3,14 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpLeftIcon, NewspaperIcon } from "@phosphor-icons/react";
+import { NewspaperIcon } from "@phosphor-icons/react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Reveal from "@/components/shared/Reveal";
-import { Globe, Sparkle } from "@/components/shared/Svg";
+import { Sparkle } from "@/components/shared/Svg";
 import { WhatsAppSymbol } from "@/components/shared/WhatsAppButton";
 import ChatLinkCard from "@/components/chatbot/ChatLinkCard";
-import { chatPrompts, questionSchema, suggestQuestion, type QuestionValues } from "@/lib/chat";
+import { questionSchema, suggestQuestions, type QuestionValues } from "@/lib/chat";
 import { cmsLink, type CmsContent } from "@/lib/site-content";
 import { siteContact } from "@/lib/site-content-core";
 import { chatShortcuts, publicImage, publicList, publicPosition, publicText } from "@/lib/site-content-public";
@@ -75,8 +75,7 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
   const tabLifetime = useRef<AbortController | null>(null);
   const conversation = useRef<HTMLDivElement>(null);
   const [canSuggest, setCanSuggest] = useState(false);
-  const [promptIndex, setPromptIndex] = useState(0);
-  const [promptPaused, setPromptPaused] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const {
     control,
     register,
@@ -92,17 +91,13 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
     reValidateMode: "onChange",
   });
   const draft = useWatch({ control, name: "question" });
-  const suggestion = canSuggest ? suggestQuestion(draft) : null;
-  const showPrompt = !draft && !isSubmitting && !closing && !errors.question;
-  const prompt = showPrompt ? chatPrompts[promptIndex] : "";
+  const suggestions = canSuggest && !isSubmitting && !closing ? suggestQuestions(draft) : [];
+  const activePrompt = suggestions[activeIndex];
 
-  useEffect(() => {
-    if (!showPrompt || promptPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      setPromptIndex((index) => (index + 1) % chatPrompts.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [showPrompt, promptPaused]);
+  function showSuggestions() {
+    setCanSuggest(true);
+    setActiveIndex(-1);
+  }
 
   function fillQuestion(question: string) {
     setValue("question", question, { shouldDirty: true, shouldValidate: true });
@@ -411,108 +406,98 @@ export default function SchoolChat({ content }: { content: CmsContent }) {
               {errors.question.message}
             </p>
           )}
+          {suggestions.length > 0 && (
+            <ul
+              id="ai-prompts"
+              role="listbox"
+              aria-label="Rekomendasi pertanyaan"
+              className="mb-2 shrink-0 rounded-2xl border border-white/10 bg-[#2d2d2d] p-1.5 shadow-lg"
+            >
+              {suggestions.map(({ topic, question }, index) => (
+                <li
+                  key={topic}
+                  id={`ai-prompt-${index}`}
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => fillQuestion(question)}
+                  className="flex cursor-pointer flex-col rounded-xl px-3 py-2 text-xs leading-5 hover:bg-white/10 aria-selected:bg-white/15 sm:flex-row sm:items-baseline sm:gap-3 sm:py-2.5"
+                >
+                  <span className="font-medium text-neutral-100">{topic}</span>
+                  <span className="text-neutral-400">{question}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <form
             noValidate
-            onSubmit={(event) => void handleSubmit(submit)(event)}
+            onSubmit={(event) => {
+              setCanSuggest(false);
+              void handleSubmit(submit)(event);
+            }}
             className={cn(
               "ai-composer relative shrink-0 overflow-hidden rounded-2xl border bg-white p-3 transition duration-300 focus-within:border-blue-200 focus-within:shadow-lg focus-within:shadow-primary/8 sm:px-4",
               errors.question ? "border-red-300" : "border-slate-200/80",
             )}
           >
-            <div
-              className="flex items-start gap-3"
-              onFocus={() => setPromptPaused(true)}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setPromptPaused(false);
+            <label htmlFor="ai-question" className="sr-only">
+              {t("composer.label")}
+            </label>
+            <textarea
+              id="ai-question"
+              rows={1}
+              maxLength={2000}
+              enterKeyHint="enter"
+              placeholder={t("composer.placeholder")}
+              className="block field-sizing-content max-h-24 min-h-6 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-gray-500 focus-visible:outline-none [scrollbar-width:none]"
+              aria-autocomplete="list"
+              aria-controls={suggestions.length ? "ai-prompts" : undefined}
+              aria-activedescendant={activePrompt ? `ai-prompt-${activeIndex}` : undefined}
+              aria-invalid={!!errors.question}
+              aria-describedby={errors.question ? "ai-question-error ai-preview-note" : "ai-preview-note"}
+              {...register("question", { onBlur: () => setCanSuggest(false) })}
+              onFocus={showSuggestions}
+              onClick={showSuggestions}
+              onInput={({ nativeEvent }) => {
+                if (!(nativeEvent as InputEvent).isComposing) showSuggestions();
               }}
-            >
-              <Sparkle className="mt-1 h-4 w-4 shrink-0 text-primary" />
-              <label htmlFor="ai-question" className="sr-only">
-                {t("composer.label")}
-              </label>
-              <div className="grid min-w-0 flex-1 text-sm leading-6">
-                {suggestion?.suffix && (
-                  <div aria-hidden="true" className="pointer-events-none col-start-1 row-start-1 whitespace-pre-wrap text-gray-500 [overflow-wrap:anywhere]">
-                    <span className="invisible">{draft}</span>
-                    <span className="pointer-events-auto relative cursor-pointer" onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => fillQuestion(suggestion.question)}>{suggestion.suffix}</span>
-                  </div>
-                )}
-                <textarea
-                  id="ai-question"
-                  rows={1}
-                  maxLength={2000}
-                  enterKeyHint="enter"
-                  placeholder={prompt || t("composer.placeholder")}
-                  className="col-start-1 row-start-1 field-sizing-content max-h-24 min-h-6 w-full resize-none overflow-y-auto bg-transparent text-sm leading-6 text-ink outline-none placeholder:text-gray-500 focus-visible:outline-none [scrollbar-width:none]"
-                  aria-autocomplete="inline"
-                  aria-invalid={!!errors.question}
-                  aria-describedby={errors.question ? "ai-question-error ai-preview-note" : "ai-preview-note"}
-                  {...register("question")}
-                  onSelect={({ currentTarget }) => {
-                    if (currentTarget.selectionStart !== currentTarget.value.length) setCanSuggest(false);
-                  }}
-                  onInput={({ currentTarget, nativeEvent }) => {
-                    setCanSuggest(currentTarget.selectionStart === currentTarget.value.length &&
-                      !(nativeEvent as InputEvent).isComposing);
-                  }}
-                  onCompositionStart={() => setCanSuggest(false)}
-                  onCompositionEnd={({ currentTarget }) => setCanSuggest(currentTarget.selectionStart === currentTarget.value.length)}
-                  onKeyDown={(event) => {
-                    if (event.shiftKey || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-                    if (prompt && event.key === "ArrowRight") {
-                      event.preventDefault();
-                      fillQuestion(prompt);
-                      return;
-                    }
-                    if (suggestion && event.key === "Escape") {
-                      event.preventDefault();
-                      setCanSuggest(false);
-                      return;
-                    }
-                    if (suggestion && (event.key === "Tab" || event.key === "ArrowRight")) {
-                      event.preventDefault();
-                      fillQuestion(suggestion.question);
-                      return;
-                    }
-                    if (event.key !== "Enter" || window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
-
+              onCompositionStart={() => setCanSuggest(false)}
+              onCompositionEnd={showSuggestions}
+              onKeyDown={(event) => {
+                if (event.shiftKey || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+                if (suggestions.length) {
+                  if (event.key === "Escape") {
                     event.preventDefault();
-                    if (ready && !isSubmitting && !closing && !event.repeat) {
-                      event.currentTarget.form?.requestSubmit();
-                    }
-                  }}
-                />
-                <span role="status" className="sr-only">
-                  {suggestion && `Saran: ${suggestion.question} Tekan Tab untuk melengkapi.`}
-                </span>
-              </div>
-              {prompt && (
-                <button
-                  type="button"
-                  aria-label={`Gunakan saran: ${prompt}`}
-                  title="Gunakan saran (→)"
-                  onClick={() => fillQuestion(prompt)}
-                  className="-my-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-ink focus-visible:outline-primary"
-                >
-                  <ArrowUpLeftIcon size={18} aria-hidden="true" />
-                </button>
-              )}
-            </div>
+                    setCanSuggest(false);
+                    return;
+                  }
+                  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    const last = suggestions.length - 1;
+                    setActiveIndex(event.key === "ArrowDown"
+                      ? (activeIndex + 1) % suggestions.length
+                      : activeIndex <= 0 ? last : activeIndex - 1);
+                    return;
+                  }
+                  const choice = activePrompt ?? (suggestions.length === 1 ? suggestions[0] : null);
+                  if (choice && (event.key === "Tab" || (activePrompt && event.key === "Enter"))) {
+                    event.preventDefault();
+                    fillQuestion(choice.question);
+                    return;
+                  }
+                }
+                if (event.key !== "Enter" || window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+
+                event.preventDefault();
+                if (ready && !isSubmitting && !closing && !event.repeat) {
+                  event.currentTarget.form?.requestSubmit();
+                }
+              }}
+            />
             <div className="mt-2 flex items-center justify-between gap-3">
-              {suggestion ? (
-                <button type="button" aria-label={`Lengkapi menjadi ${suggestion.question}`}
-                  onMouseDown={(event) => event.preventDefault()} onClick={() => fillQuestion(suggestion.question)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-2 text-xs text-gray-600 hover:bg-gray-100">
-                  <kbd className="hidden rounded border border-gray-300 bg-white px-1 font-sans sm:inline [@media(hover:none)]:hidden">Tab</kbd>
-                  {suggestion.suffix ? "Lengkapi" : suggestion.question}
-                </button>
-              ) : (
-                <span className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-xs text-slate-500">
-                  <Globe className="h-3.5 w-3.5" />
-                  {t("composer.topic")}
-                </span>
-              )}
+              <span className="rounded-lg border border-slate-100 bg-slate-50/70 px-2.5 py-2 text-xs text-slate-500">
+                {t("composer.topic")}
+              </span>
               <div className="flex items-center gap-3">
                 <span className="hidden text-xs text-slate-500 sm:block [@media(hover:none)_and_(pointer:coarse)]:hidden">
                   <kbd className="font-sans">Enter</kbd> {t("composer.shortcut")}

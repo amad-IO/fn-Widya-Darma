@@ -10,32 +10,21 @@ export const questionSchema = z.object({
 
 export type QuestionValues = z.infer<typeof questionSchema>;
 
-export const chatPrompts = [
-  "Di mana alamat sekolah?",
-  "Apa visi dan misi sekolah?",
-  "Apa saja fasilitas sekolah?",
+const chatPrompts = [
+  { topic: "Alamat sekolah", question: "Di mana alamat sekolah?", keywords: ["lokasi", "dimana"] },
+  { topic: "Visi dan misi", question: "Apa visi dan misi sekolah?", keywords: ["visimisi", "visimsi"] },
+  { topic: "Fasilitas", question: "Apa saja fasilitas sekolah?", keywords: ["sarana", "prasarana"] },
 ];
 
-const completions = [
-  ...chatPrompts,
-  "Alamat sekolah di mana?",
-  "Lokasi sekolah di mana?",
-  "Visi dan misi sekolah?",
-  "Visi misi sekolah?",
-  "Misi sekolah apa saja?",
-  "Fasilitas apa saja di sekolah?",
-  "Fasilitas sekolah apa saja?",
-  "Apa fasilitas sekolah?",
-];
-
-export function suggestQuestion(value: string) {
-  const prefix = value.toLowerCase();
-  if (/^visi(?:msi|misi) ?$/.test(prefix)) {
-    return { question: "Visi dan misi sekolah?", suffix: "" };
-  }
-  if (prefix.trim().length < 2 || /^apa ?$/.test(prefix)) return null;
-  const match = completions.find((question) => question.toLowerCase().startsWith(prefix));
-  if (!match || match.length === value.length) return null;
-  const suffix = match.slice(value.length);
-  return { question: value + suffix, suffix };
+export function suggestQuestions(value: string) {
+  if (value.includes("\n")) return [];
+  const query = value.trim().toLowerCase();
+  if (!query) return chatPrompts;
+  const terms = query.split(/[\s-]+/);
+  return chatPrompts.filter(({ question, keywords }) => {
+    const text = question.toLowerCase();
+    if (text === query) return false;
+    const words = [...text.slice(0, -1).split(" "), ...keywords];
+    return terms.every((term) => words.some((word) => word.startsWith(term)));
+  });
 }
