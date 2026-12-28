@@ -16,7 +16,6 @@ export default async function TeachersPage() {
   const teachers = result ?? [];
   const photo = coreImage(content, "teachers.hero.photo");
   const fallbackPhoto = coreMediaPath(content, "teachers.fallbackPhoto");
-  const codeLabel = coreText(content, "teachers.directory.code");
   const school = coreText(content, "school.name");
   return (
     <>
@@ -213,7 +212,6 @@ export default async function TeachersPage() {
                 className="h-full"
               >
                 <StaffDirectoryCard
-                  codeLabel={codeLabel}
                   person={fallbackPhoto && person.image === "/images/staff-placeholder.svg" ? { ...person, image: fallbackPhoto } : person}
                 />
               </Reveal>

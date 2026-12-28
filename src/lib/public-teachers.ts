@@ -5,11 +5,9 @@ import type { Staff } from "@/lib/school";
 type PublicTeacherRecord = {
   teacher_id: number;
   name: string;
-  code?: string | null;
   role?: string | null;
   subject?: string | null;
   education?: string[] | null;
-  bio?: string | null;
   image?: string | null;
 };
 
@@ -39,12 +37,10 @@ export const getPublicTeachers = cache(async (): Promise<Staff[] | null> => {
 
     return payload.data.map((teacher) => ({
       id: String(teacher.teacher_id),
-      code: teacher.code || undefined,
       name: teacher.name,
       role: teacher.role || "Guru",
       department: teacher.subject || "Mata pelajaran belum dicantumkan.",
       alumni: teacher.education?.[0],
-      experience: teacher.bio || undefined,
       image: imageUrl(teacher.image),
     }));
   } catch {

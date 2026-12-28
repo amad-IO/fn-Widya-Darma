@@ -59,9 +59,7 @@ function teacherFormData(teacher: Teacher, imagePath?: string, isUpdate = false)
   if (isUpdate) formData.set("_method", "PUT");
 
   formData.set("name", teacher.name);
-  formData.set("code", teacher.code || "");
-  formData.set("bio", teacher.bio || "");
-  formData.set("role", teacher.role || "Guru Mata Pelajaran");
+  formData.set("role", teacher.role.trim());
   formData.set("category", teacher.category || "Lainnya");
   if (teacher.order != null) formData.set("sort_order", String(teacher.order));
 

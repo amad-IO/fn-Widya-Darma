@@ -32,7 +32,6 @@ import { useAdminDashboardStats } from "@/hooks/admin/useAdminDashboardStats";
 import { validateAdminSession } from "@/lib/admin-auth";
 
 type AdminDashboardProps = {
-  teacherCodeLabel: string;
   teacherFallbackPhoto: string;
 };
 
@@ -43,7 +42,7 @@ const aiSections = [
 
 type AiSection = (typeof aiSections)[number]["id"];
 
-export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto }: AdminDashboardProps) {
+export default function AdminDashboard({ teacherFallbackPhoto }: AdminDashboardProps) {
   const router = useRouter();
   const [isSessionChecked, setIsSessionChecked] = useState(false);
   const params = useSearchParams();
@@ -206,7 +205,6 @@ export default function AdminDashboard({ teacherCodeLabel, teacherFallbackPhoto 
       onClose={() => { setIsTeacherModalOpen(false); setEditingTeacher(null); }}
       onSave={handleSaveTeacher}
       initialData={editingTeacher}
-      codeLabel={teacherCodeLabel}
       fallbackPhoto={teacherFallbackPhoto}
       inline={Boolean(editingTeacher)}
     />

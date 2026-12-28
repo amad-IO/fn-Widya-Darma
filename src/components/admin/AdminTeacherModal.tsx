@@ -12,7 +12,6 @@ interface AdminTeacherModalProps {
   onClose: () => void;
   onSave: (teacher: Teacher, imagePath?: string) => Promise<void> | void;
   initialData?: Teacher | null;
-  codeLabel: string;
   fallbackPhoto: string;
 }
 
@@ -23,32 +22,28 @@ export default function AdminTeacherModal({
   onClose,
   onSave,
   initialData,
-  codeLabel,
   fallbackPhoto,
 }: AdminTeacherModalProps) {
   const [name, setName] = useState(initialData?.name ?? "");
-  const [code, setCode] = useState(initialData?.code ?? "");
+  const [role, setRole] = useState(initialData?.role || DEFAULT_ROLE);
   const [education, setEducation] = useState(initialData?.education?.[0] ?? "");
-  const [bio, setBio] = useState(initialData?.bio ?? "");
   const [image, setImage] = useState(initialData?.image ?? "");
   const [imagePath, setImagePath] = useState<string>();
   const [photoBusy, setPhotoBusy] = useState(false);
   const [pendingCrop, setPendingCrop] = useState(false);
   usePhotoUnloadWarning(photoBusy);
   const [isSaving, setIsSaving] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; role?: string; form?: string }>({});
 
-  const role = initialData?.role || DEFAULT_ROLE;
   const otherEducation = initialData?.education?.slice(1) ?? [];
   const educationEntries = education.trim() ? [education.trim(), ...otherEducation] : otherEducation;
-  const bioText = bio.trim();
-  const wordCount = bioText ? bioText.split(/\s+/).length : 0;
 
   const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSaving || photoBusy || pendingCrop) return;
-    const nextErrors: { name?: string } = {};
+    const nextErrors: { name?: string; role?: string } = {};
     if (!name.trim()) nextErrors.name = "Nama lengkap wajib diisi.";
+    if (!role.trim()) nextErrors.role = "Jabatan atau mata pelajaran wajib diisi.";
 
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
@@ -64,11 +59,9 @@ export default function AdminTeacherModal({
           id: initialData?.id || `guru-${Date.now()}`,
           name: name.trim(),
           subject: initialData?.subject ?? "",
-          bio: bioText || undefined,
           education: educationEntries,
-          code: code.trim() || undefined,
           image,
-          role,
+          role: role.trim(),
           category: initialData?.category || "Lainnya",
           email: initialData?.email || "",
           order: initialData?.order,
@@ -134,18 +127,20 @@ export default function AdminTeacherModal({
           </div>
 
           <div>
-            <label htmlFor="teacher-code" className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Kode guru <span className="font-normal text-slate-500">(opsional)</span>
+            <label htmlFor="teacher-role" className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Jabatan / Mata Pelajaran <span className="text-rose-500">*</span>
             </label>
             <input
-              id="teacher-code"
+              id="teacher-role"
               type="text"
-              maxLength={20}
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              placeholder="Misalnya RW"
+              required
+              maxLength={255}
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
+              placeholder="Misalnya Guru Matematika atau Kepala Sekolah"
               className={inputClass}
             />
+            {errors.role && <p className="mt-1 text-xs text-rose-500">{errors.role}</p>}
           </div>
 
           <div>
@@ -161,23 +156,6 @@ export default function AdminTeacherModal({
               placeholder="Misalnya S2 Pendidikan Matematika - Universitas Negeri Surabaya"
               className={inputClass}
             />
-          </div>
-
-          <div>
-            <label htmlFor="teacher-bio" className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Bio singkat
-            </label>
-            <textarea
-              id="teacher-bio"
-              rows={3}
-              value={bio}
-              onChange={(event) => setBio(event.target.value)}
-              aria-describedby="teacher-bio-hint"
-              className={inputClass}
-            />
-            <p id="teacher-bio-hint" className="mt-1 text-xs text-slate-500">
-              {wordCount} kata · Target 12–22 kata
-            </p>
           </div>
 
           <div className="rounded-2xl border border-dashed border-blue-200 bg-blue-50/40 p-4">
@@ -206,12 +184,10 @@ export default function AdminTeacherModal({
               <StaffDirectoryCard
                 person={{
                   name: name.trim() || "Nama Guru",
-                  role,
+                  role: role.trim(),
                   image: image || fallbackPhoto,
-                  code: code.trim(),
                   alumni: educationEntries[0],
                 }}
-                codeLabel={codeLabel}
               />
             </div>
           </div>

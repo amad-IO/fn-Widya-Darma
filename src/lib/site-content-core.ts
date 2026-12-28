@@ -297,7 +297,6 @@ export const coreContentGroups: CmsGroup[] = [
     fields: [
       field("teachers.directory.heading", "Judul daftar", "Daftar Nama Guru"),
       field("teachers.directory.count", "Keterangan jumlah", "Jumlah: {jumlah} guru", "text", "Gunakan {jumlah} untuk mengisi jumlah otomatis."),
-      field("teachers.directory.code", "Label kode pada kartu", "Kode guru"),
       field("teachers.fallbackPhoto", "Foto pengganti jika profil belum punya foto", "/images/staff-placeholder.svg", "image"),
     ],
   },

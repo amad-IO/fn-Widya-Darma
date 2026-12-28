@@ -3,11 +3,10 @@ import type { Staff } from "@/lib/school";
 import { coreUnoptimized } from "@/lib/site-content-core";
 
 type StaffDirectoryCardProps = {
-  person: Pick<Staff, "name" | "role" | "image" | "code" | "alumni">;
-  codeLabel: string;
+  person: Pick<Staff, "name" | "role" | "image" | "alumni">;
 };
 
-export default function StaffDirectoryCard({ person, codeLabel }: StaffDirectoryCardProps) {
+export default function StaffDirectoryCard({ person }: StaffDirectoryCardProps) {
   const alumni = person.alumni?.trim();
 
   return (
@@ -23,7 +22,7 @@ export default function StaffDirectoryCard({ person, codeLabel }: StaffDirectory
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 self-stretch flex-col py-1 pr-1">
+      <div className="flex min-w-0 flex-1 self-stretch flex-col justify-center py-1 pr-1">
         <h3 className="break-words text-sm font-bold leading-snug tracking-tight text-ink sm:text-base">
           {person.name}
         </h3>
@@ -36,16 +35,6 @@ export default function StaffDirectoryCard({ person, codeLabel }: StaffDirectory
           </p>
         )}
 
-        {person.code != null && person.code !== "" && (
-          <div className="mt-auto pt-3">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-100 pt-2 text-xs">
-              <span className="text-muted">{codeLabel}</span>
-              <span className="break-all rounded-lg bg-blue-50 px-2 py-0.5 font-semibold tabular-nums text-primary">
-                {person.code}
-              </span>
-            </div>
-          </div>
-        )}
       </div>
     </article>
   );

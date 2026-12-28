@@ -40,9 +40,8 @@ export default function AdminTeacherTable({
     const matchQuery =
       !q ||
       t.name.toLowerCase().includes(q) ||
-      t.code?.toLowerCase().includes(q) ||
-      (t.education && t.education.join(" ").toLowerCase().includes(q)) ||
-      (t.bio && t.bio.toLowerCase().includes(q));
+      t.role.toLowerCase().includes(q) ||
+      t.education?.join(" ").toLowerCase().includes(q);
     return matchQuery;
   });
   const totalPages = Math.max(1, Math.ceil(filteredTeachers.length / itemsPerPage));
@@ -70,7 +69,7 @@ export default function AdminTeacherTable({
             <div className="relative w-full sm:w-64">
               <input
                 type="text"
-                placeholder="Cari nama atau kode guru"
+                placeholder="Cari nama atau jabatan guru"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -124,7 +123,6 @@ export default function AdminTeacherTable({
               <tr className="border-b border-blue-200 bg-gradient-to-r from-[#07528c]/[0.16] via-blue-50 to-[#07528c]/[0.1] text-[11px] font-bold uppercase tracking-wider text-primary">
                 <th className="w-12 px-4 py-3 text-center">No</th>
                 <th className="min-w-[220px] px-4 py-3">Guru & Profil</th>
-                <th className="min-w-[150px] px-4 py-3">Kode Guru</th>
                 <th className="min-w-[190px] px-4 py-3">Pendidikan</th>
                 <th className="w-28 px-4 py-3 text-right">Tindakan</th>
               </tr>
@@ -132,20 +130,20 @@ export default function AdminTeacherTable({
             <tbody className="divide-y divide-slate-100 bg-white">
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-slate-400">
+                  <td colSpan={4} className="px-4 py-12 text-center text-slate-400">
                     Memuat data guru…
                   </td>
                 </tr>
               ) : error ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-rose-600">
+                  <td colSpan={4} className="px-4 py-12 text-center text-rose-600">
                     {error}
                   </td>
                 </tr>
               ) : visibleTeachers.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={4}
                     className="px-4 py-12 text-center text-slate-400"
                   >
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 mb-2">
@@ -212,13 +210,9 @@ export default function AdminTeacherTable({
                             >
                               {teacher.name}
                             </button>
+                            <p className="mt-0.5 break-words text-xs font-medium text-primary">{teacher.role}</p>
                           </div>
                         </div>
-                      </td>
-
-                      {/* Kode Guru */}
-                      <td className="px-4 py-3.5 font-medium text-slate-700">
-                        {teacher.code || "—"}
                       </td>
 
                       {/* Pendidikan */}

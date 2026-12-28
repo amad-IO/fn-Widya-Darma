@@ -34,9 +34,7 @@ export default function TeacherDetailModal({
 
   if (!teacher) return null;
 
-  const displayName = teacher.code
-    ? `${teacher.name} (${teacher.code})`
-    : teacher.name;
+  const displayName = teacher.name;
 
   if (isAdmin) {
     return (
@@ -85,17 +83,10 @@ export default function TeacherDetailModal({
               <h3 className="mt-4 text-xl font-bold text-slate-900">
                 {displayName}
               </h3>
+              <p className="mt-1 text-sm font-medium text-primary">{teacher.role}</p>
             </div>
 
             <dl className="divide-y divide-slate-100 border-y border-slate-100">
-              <div className="py-4">
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Deskripsi Singkat
-                </dt>
-                <dd className="mt-1.5 text-sm leading-6 text-slate-700">
-                  {teacher.bio || "Belum ada deskripsi singkat."}
-                </dd>
-              </div>
               <div className="py-4">
                 <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Pendidikan
@@ -232,18 +223,6 @@ export default function TeacherDetailModal({
                       {teacher.expertise.join(" • ")}
                     </p>
                   </div>
-                </div>
-              )}
-
-              {/* Biografi / Filosofi Mengajar */}
-              {teacher.bio && (
-                <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                    Biografi & Moto Mengajar
-                  </h3>
-                  <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
-                    {teacher.bio}
-                  </p>
                 </div>
               )}
 
