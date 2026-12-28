@@ -57,6 +57,22 @@ export default async function StaffSection({
           </p>
         </Reveal>
 
+        <Reveal className="mx-auto mb-12 max-w-4xl text-center sm:mb-16 lg:max-w-5xl">
+          <h2 className="text-3xl font-bold leading-[1.18] tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-[3.25rem]">
+            <span className="block">
+              {coreText(content, "staff.title")}
+            </span>
+            <span className="block font-semibold text-slate-400">
+              {coreText(content, "staff.accent")}
+            </span>
+          </h2>
+          {!showPrincipalWelcome && teachers.length > 0 && (
+            <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+              {coreTemplate(content, "staff.description", { jumlah: teachers.length, sekolah: coreText(content, "school.name") })}
+            </p>
+          )}
+        </Reveal>
+
         {showPrincipalWelcome && (
           <Reveal className="mx-auto mb-14 grid max-w-5xl items-center gap-8 sm:mb-16 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-12 lg:gap-16">
             <div className="relative mx-auto aspect-[4/5] w-full max-w-[320px] overflow-hidden rounded-[50px_0_50px_0] border-2 border-white bg-blue-50 shadow-[0_16px_36px_-24px_rgba(32,44,69,0.35)]">
@@ -90,19 +106,11 @@ export default async function StaffSection({
           </Reveal>
         )}
 
-        <Reveal className="mx-auto mb-12 max-w-4xl text-center sm:mb-16 lg:max-w-5xl">
-          <h2 className="text-3xl font-bold leading-[1.18] tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-[3.25rem]">
-            <span className="block">
-              {coreText(content, "staff.title")}
-            </span>
-            <span className="block font-semibold text-slate-400">
-              {coreText(content, "staff.accent")}
-            </span>
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-            {teachers.length === 0 ? <TeacherNotice failed={result === null} /> : coreTemplate(content, "staff.description", { jumlah: teachers.length, sekolah: coreText(content, "school.name") })}
+        {teachers.length === 0 && (
+          <p className="text-base leading-relaxed text-muted sm:text-lg">
+            <TeacherNotice failed={result === null} />
           </p>
-        </Reveal>
+        )}
       </div>
 
       <StaffMarquee
