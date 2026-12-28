@@ -11,23 +11,23 @@ export default function StaffDirectoryCard({ person, codeLabel }: StaffDirectory
   const alumni = person.alumni?.trim();
 
   return (
-    <article className="group flex h-full min-w-0 flex-col rounded-[1.75rem] border border-slate-200/90 bg-white p-3 shadow-[0_8px_24px_-20px_rgba(15,44,70,0.35)] transition-[border-color,box-shadow] duration-300 hover:border-blue-200 hover:shadow-[0_14px_32px_-20px_rgba(7,82,140,0.35)]">
-      <div className="relative aspect-[20/21] w-full overflow-hidden rounded-[1.2rem] bg-blue-50">
+    <article className="group flex h-full min-w-0 items-start gap-3 rounded-[1.5rem] sm:gap-4 border border-slate-200/90 bg-white p-3 shadow-[0_8px_24px_-20px_rgba(15,44,70,0.35)] transition-[border-color,box-shadow] duration-300 hover:border-blue-200 hover:shadow-[0_14px_32px_-20px_rgba(7,82,140,0.35)]">
+      <div className="relative aspect-[4/5] w-[36%] max-w-36 shrink-0 overflow-hidden rounded-[1rem] bg-blue-50">
         <Image
           src={person.image}
           alt={person.name}
           fill
-          sizes="(max-width: 639px) calc(100vw - 80px), (max-width: 1023px) 42vw, (max-width: 1279px) 28vw, 260px"
+          sizes="(max-width: 639px) 34vw, 144px"
           unoptimized={coreUnoptimized(person.image)}
           className="object-cover object-top motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035]"
         />
       </div>
 
-      <div className="flex flex-1 flex-col px-2 pb-2 pt-5 sm:px-3">
-        <h3 className="break-words text-base font-bold leading-snug tracking-tight text-ink sm:text-lg">
+      <div className="flex min-w-0 flex-1 self-stretch flex-col py-1 pr-1">
+        <h3 className="break-words text-sm font-bold leading-snug tracking-tight text-ink sm:text-base">
           {person.name}
         </h3>
-        <p className="mt-1 break-words text-sm font-medium leading-snug text-primary">
+        <p className="mt-1 break-words text-xs font-medium leading-snug text-primary sm:text-sm">
           {person.role}
         </p>
         {alumni && (
@@ -37,10 +37,10 @@ export default function StaffDirectoryCard({ person, codeLabel }: StaffDirectory
         )}
 
         {person.code != null && person.code !== "" && (
-          <div className="mt-auto pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
+          <div className="mt-auto pt-3">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-100 pt-2 text-xs">
               <span className="text-muted">{codeLabel}</span>
-              <span className="break-all rounded-lg bg-blue-50 px-2.5 py-1 font-semibold tabular-nums text-primary">
+              <span className="break-all rounded-lg bg-blue-50 px-2 py-0.5 font-semibold tabular-nums text-primary">
                 {person.code}
               </span>
             </div>

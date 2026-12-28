@@ -205,11 +205,11 @@ export default async function TeachersPage() {
             <h2 className="text-2xl font-semibold text-ink">{coreText(content, "teachers.directory.heading")}</h2>
             <p className="text-sm text-muted">{result && coreTemplate(content, "teachers.directory.count", { jumlah: teachers.length })}</p>
           </div>
-          <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-5">
             {teachers.map((person, index) => (
               <Reveal
                 key={`${person.id}-${index}`}
-                delay={(index % 4) * 0.05}
+                delay={(index % 3) * 0.05}
                 className="h-full"
               >
                 <StaffDirectoryCard
