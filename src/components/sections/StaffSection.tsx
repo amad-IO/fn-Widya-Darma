@@ -7,7 +7,7 @@ import StaffMarquee from "@/components/shared/StaffMarquee";
 import { Button } from "@/components/ui/button";
 import { getPublicTeachers } from "@/lib/public-teachers";
 import type { CmsContent } from "@/lib/site-content";
-import { coreLink, coreList, coreMediaPath, coreTemplate, coreText, coreUnoptimized, getPrincipal } from "@/lib/site-content-core";
+import { coreLink, coreList, coreMediaPath, coreText, coreUnoptimized, getPrincipal } from "@/lib/site-content-core";
 
 const sectionClass = "school-section relative py-16 sm:py-24";
 
@@ -62,15 +62,10 @@ export default async function StaffSection({
             <span className="block">
               {coreText(content, "staff.title")}
             </span>
-            <span className={`block font-semibold ${showPrincipalWelcome ? "text-primary" : "text-slate-400"}`}>
+            <span className="block font-semibold text-primary">
               {coreText(content, "staff.accent")}
             </span>
           </h2>
-          {!showPrincipalWelcome && teachers.length > 0 && (
-            <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-              {coreTemplate(content, "staff.description", { jumlah: teachers.length, sekolah: coreText(content, "school.name") })}
-            </p>
-          )}
         </Reveal>
 
         {showPrincipalWelcome && (

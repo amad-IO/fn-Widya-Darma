@@ -208,7 +208,6 @@ export const coreContentGroups: CmsGroup[] = [
       field("staff.label", "Label bagian", "Profil Guru"),
       field("staff.title", "Judul baris pertama", "Pendidik berdedikasi, membimbing"),
       field("staff.accent", "Judul baris aksen", "generasi berprestasi"),
-      field("staff.description", "Kalimat pengantar", "{jumlah} guru dalam keluarga {sekolah}.", "text", "Gunakan {jumlah} dan {sekolah} untuk mengisi data otomatis."),
       field("staff.button", "Teks tombol", "Lihat semua guru"),
       field("staff.buttonHref", "Tujuan tombol pratinjau guru", "/guru", "url"),
       field("home.staff.featured", "Urutan guru unggulan Beranda", [], "json", "Daftar ID guru sesuai urutan, contoh [2, 4]. Kosong memakai urutan direktori."),
