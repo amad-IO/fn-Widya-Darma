@@ -224,7 +224,6 @@ function activity(title: string, desc: string, image = "", alt = "", position = 
 }
 
 export const extracurricularDefaults = [
-  activity("Pramuka", "Melatih kemandirian, kepemimpinan, dan kerja sama melalui kegiatan kepramukaan."),
   activity("Karawitan", "Mengenal dan berlatih seni musik tradisional.",
     "/images/widya-darma/karawitan.webp", "Anggota Karawitan SMA Widya Darma berfoto bersama seusai kegiatan"),
   activity("Tartil", "Berlatih membaca Al-Qur’an dengan tartil.",
@@ -241,7 +240,10 @@ export const extracurricularDefaults = [
     "/images/widya-darma/music-club.webp", "Siswa bernyanyi dan memainkan keyboard"),
   activity("English Club", "Melatih keterampilan berbahasa Inggris lewat kegiatan kelompok.",
     "/images/widya-darma/english-club.webp", "Anggota English Club SMA Widya Darma berfoto bersama"),
-  activity("KIR Club", "Mengenal penelitian dan mengembangkan keterampilan menulis karya ilmiah."),
+  activity("Pramuka", "Melatih kemandirian, kepemimpinan, dan kerja sama melalui kegiatan kepramukaan.",
+    "/images/48.webp", "Siswa berseragam Pramuka mengangkat bendera semaphore", "50% 58%"),
+  activity("KIR Club", "Mengenal penelitian dan mengembangkan keterampilan menulis karya ilmiah.",
+    "/images/33.webp", "Siswa dan guru melihat buku bersama di perpustakaan"),
 ];
 
 export const deputyDefaults = leadership.slice(1).map(({ name, role, image }) => ({
