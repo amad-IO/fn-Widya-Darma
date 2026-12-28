@@ -165,7 +165,7 @@ export function PublicationPreview({ content }: { content: CmsContent }) {
           </p>
           <h2 className="mt-5 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl lg:text-[2.5rem]">
             {coreText(content, "home.publications.title")}
-            <span className="block text-slate-400">{coreText(content, "home.publications.accent")}</span>
+            <span className="block text-primary">{coreText(content, "home.publications.accent")}</span>
           </h2>
           <p className="mt-3 text-sm leading-6 text-muted">
             {coreText(content, "home.publications.description")}

@@ -62,7 +62,7 @@ export default async function StaffSection({
             <span className="block">
               {coreText(content, "staff.title")}
             </span>
-            <span className="block font-semibold text-slate-400">
+            <span className={`block font-semibold ${showPrincipalWelcome ? "text-primary" : "text-slate-400"}`}>
               {coreText(content, "staff.accent")}
             </span>
           </h2>
