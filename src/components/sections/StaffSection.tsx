@@ -51,23 +51,6 @@ export default async function StaffSection({
       aria-label="Profil guru dan tenaga pendidik"
     >
       <div className="container-width">
-        <Reveal className="mx-auto mb-12 max-w-4xl text-center sm:mb-16 lg:max-w-5xl">
-          <p className="mx-auto inline-flex rounded-full border border-slate-300 bg-white/95 px-6 py-2.5 text-xs font-semibold text-ink shadow-sm sm:text-sm">
-            {coreText(content, "staff.label")}
-          </p>
-          <h2 className="mt-6 text-3xl font-bold leading-[1.18] tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-[3.25rem]">
-            <span className="block">
-              {coreText(content, "staff.title")}
-            </span>
-            <span className="block font-semibold text-slate-400">
-              {coreText(content, "staff.accent")}
-            </span>
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-            {teachers.length === 0 ? <TeacherNotice failed={result === null} /> : coreTemplate(content, "staff.description", { jumlah: teachers.length, sekolah: coreText(content, "school.name") })}
-          </p>
-        </Reveal>
-
         {showPrincipalWelcome && (
           <Reveal className="mx-auto mb-14 grid max-w-5xl items-center gap-8 sm:mb-16 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-12 lg:gap-16">
             <div className="relative mx-auto aspect-[4/5] w-full max-w-[320px] overflow-hidden rounded-[50px_0_50px_0] border-2 border-white bg-blue-50 shadow-[0_16px_36px_-24px_rgba(32,44,69,0.35)]">
@@ -84,10 +67,10 @@ export default async function StaffSection({
 
             <div>
               <SectionLabel>{principal.label}</SectionLabel>
-              <h3 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl lg:text-4xl">
+              <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl lg:text-4xl">
                 {principal.title}{" "}
                 <span className="text-primary">{principal.accent}</span>
-              </h3>
+              </h2>
               <div className="mt-5 space-y-4 text-sm leading-7 text-muted">
                 {principal.paragraphs.map((paragraph, index) => (
                   <p key={index} className="whitespace-pre-line">{paragraph}</p>
@@ -100,6 +83,23 @@ export default async function StaffSection({
             </div>
           </Reveal>
         )}
+
+        <Reveal className="mx-auto mb-12 max-w-4xl text-center sm:mb-16 lg:max-w-5xl">
+          <p className="mx-auto inline-flex rounded-full border border-slate-300 bg-white/95 px-6 py-2.5 text-xs font-semibold text-ink shadow-sm sm:text-sm">
+            {coreText(content, "staff.label")}
+          </p>
+          <h2 className="mt-6 text-3xl font-bold leading-[1.18] tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-[3.25rem]">
+            <span className="block">
+              {coreText(content, "staff.title")}
+            </span>
+            <span className="block font-semibold text-slate-400">
+              {coreText(content, "staff.accent")}
+            </span>
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+            {teachers.length === 0 ? <TeacherNotice failed={result === null} /> : coreTemplate(content, "staff.description", { jumlah: teachers.length, sekolah: coreText(content, "school.name") })}
+          </p>
+        </Reveal>
       </div>
 
       <StaffMarquee
