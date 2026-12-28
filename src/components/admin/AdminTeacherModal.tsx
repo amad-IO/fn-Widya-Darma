@@ -210,7 +210,6 @@ export default function AdminTeacherModal({
                   image: image || fallbackPhoto,
                   code: code.trim(),
                   alumni: educationEntries[0],
-                  experience: bioText,
                 }}
                 codeLabel={codeLabel}
               />
